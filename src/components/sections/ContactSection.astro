@@ -207,6 +207,7 @@ const topics = [
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(body),
+        keepalive: true, // 完了表示のあとにページを離れても、送信を最後まで届ける
       });
       return res.ok;
     } catch {
@@ -253,7 +254,7 @@ const topics = [
       }
 
       const honey = String(data.get("_honey") || "");
-      const [mailOk, notifyOk] = await Promise.all([
+      const sends = [
         postJson(MAIL_ENDPOINT, {
           _subject: `SAIMONウェブサイトからのお問い合わせ（${topicText}）`,
           _template: "table",
@@ -278,10 +279,23 @@ const topics = [
           utmCampaign: params.get("utm_campaign") || "site-contact",
           pageUrl: window.location.href,
         }),
-      ]);
+      ];
+      // メールの中継は返事まで10秒ほどかかることがある。どちらかが通った時点で完了を出し、残りは裏で送り切る。
+      const anyOk = await new Promise<boolean>((resolve) => {
+        let pending = sends.length;
+        sends.forEach((p) =>
+          p.then((ok) => {
+            if (ok) resolve(true);
+            else if (--pending === 0) resolve(false);
+          }),
+        );
+      });
+      Promise.all(sends).then(([mailOk, notifyOk]) => {
+        trackFormEvent("contact_submit_detail", { mail_ok: mailOk, notify_ok: notifyOk });
+      });
 
-      if (mailOk || notifyOk) {
-        trackFormEvent("contact_submit", { topics: topicText, mail_ok: mailOk, notify_ok: notifyOk });
+      if (anyOk) {
+        trackFormEvent("contact_submit", { topics: topicText });
         showModal(true);
         contactForm.reset();
       } else {
