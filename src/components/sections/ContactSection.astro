@@ -3,6 +3,17 @@ import SectionHeading from "../common/SectionHeading.astro";
 import { company } from "../../data/company";
 
 const base = import.meta.env.BASE_URL;
+// サービスのページに置くときは、そのサービスを最初から選んだ状態にできる（例: defaultTopic="ai-training"）
+const { defaultTopic = "" } = Astro.props;
+// 用件は文章で書かせず、押して選んでもらう。URL に ?topic=<id> を付けると最初から選ばれた状態になる。
+const topics = [
+  { id: "ai-training", label: "AI研修" },
+  { id: "insta", label: "インスタ運用" },
+  { id: "design", label: "デザイン" },
+  { id: "ai-advisor", label: "AI顧問" },
+  { id: "ai-check", label: "AIに紹介されるか調べたい" },
+  { id: "other", label: "まだ決まっていない" },
+];
 
 ---
 
@@ -12,145 +23,104 @@ const base = import.meta.env.BASE_URL;
       <SectionHeading titleEn="CONTACT" titleJa="お問い合わせ" light={true} />
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 animate-fade-up" data-animate>
-      <!-- Left: Form (3 columns) -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-16 animate-fade-up" data-animate>
+      <!-- 左: かんたんフォーム（必須はお名前とメールだけ） -->
       <div class="lg:col-span-3">
-        <form
-          id="contact-form"
-          action="https://formsubmit.co/info@sai-mon.co.jp"
-          method="POST"
-          class="space-y-6"
-        >
-          <!-- Formsubmit.co settings -->
-          <input type="hidden" name="_subject" value="SAIMONウェブサイトからのお問い合わせ" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="text" name="_honey" style="display:none" />
+        <p class="text-white/80 text-base leading-relaxed mb-8">必須はお名前とメールアドレスだけです。内容が決まっていなくても、そのまま送れます。</p>
+        <form id="contact-form" action="https://formsubmit.co/info@sai-mon.co.jp" method="POST" class="space-y-7" novalidate>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" />
 
-          <!-- 会社名 -->
+          <!-- 用件: 文章で書かず、押して選ぶ -->
+          <fieldset>
+            <legend class="block text-sm font-bold text-white/80 mb-3">
+              ご相談の内容<span class="text-white/40 font-normal ml-1">（任意・いくつでも）</span>
+            </legend>
+            <div class="flex flex-wrap gap-2.5">
+              {topics.map((topic) => (
+                <label class="contact-topic">
+                  <input type="checkbox" name="topics" value={topic.label} data-topic={topic.id} checked={topic.id === defaultTopic} class="sr-only" />
+                  <span>{topic.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div>
-            <label for="company-name" class="block text-sm font-bold text-white/80 mb-2">
-              会社名
-              <span class="text-white/40 font-normal ml-1">（任意）</span>
-            </label>
-            <input
-              type="text"
-              id="company-name"
-              name="company_name"
-              class="w-full px-4 py-3 bg-white text-text-primary rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none"
-              placeholder="株式会社○○"
-            />
+            <label for="name" class="block text-sm font-bold text-white/80 mb-2">お名前 <span class="text-teal">*</span></label>
+            <input type="text" id="name" name="name" required autocomplete="name" class="w-full px-4 py-3.5 bg-white text-text-primary text-base rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none" placeholder="山田 太郎" />
           </div>
 
-          <!-- お名前 -->
           <div>
-            <label for="name" class="block text-sm font-bold text-white/80 mb-2">
-              お名前 <span class="text-teal">*</span>
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              required
-              class="w-full px-4 py-3 bg-white text-text-primary rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none"
-              placeholder="山田 太郎"
-            />
+            <label for="email" class="block text-sm font-bold text-white/80 mb-2">メールアドレス <span class="text-teal">*</span></label>
+            <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" class="w-full px-4 py-3.5 bg-white text-text-primary text-base rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none" placeholder="example@company.co.jp" />
           </div>
 
-          <!-- メールアドレス -->
           <div>
-            <label for="email" class="block text-sm font-bold text-white/80 mb-2">
-              メールアドレス <span class="text-teal">*</span>
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              class="w-full px-4 py-3 bg-white text-text-primary rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none"
-              placeholder="example@company.co.jp"
-            />
+            <label for="message" class="block text-sm font-bold text-white/80 mb-2">ひとこと<span class="text-white/40 font-normal ml-1">（任意）</span></label>
+            <textarea id="message" name="message" rows="3" class="w-full px-4 py-3.5 bg-white text-text-primary text-base rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none resize-vertical" placeholder="空欄のままでも送れます"></textarea>
           </div>
 
-          <!-- お問い合わせ内容 -->
+          <details class="contact-more">
+            <summary class="text-sm text-white/70 cursor-pointer">会社名も伝える<span class="text-white/40 ml-1">（任意）</span></summary>
+            <input type="text" id="company-name" name="company_name" autocomplete="organization" aria-label="会社名" class="w-full px-4 py-3.5 bg-white text-text-primary text-base rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none mt-3" placeholder="株式会社○○" />
+          </details>
+
+          <p id="contact-error" class="hidden text-sm text-white bg-red-500/90 rounded-[var(--radius-button)] px-4 py-3" role="alert"></p>
+
           <div>
-            <label for="message" class="block text-sm font-bold text-white/80 mb-2">
-              お問い合わせ内容 <span class="text-teal">*</span>
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows="5"
-              required
-              class="w-full px-4 py-3 bg-white text-text-primary rounded-[var(--radius-button)] border-none focus:ring-2 focus:ring-teal focus:outline-none resize-vertical"
-              placeholder="お問い合わせ内容をご記入ください"
-            ></textarea>
+            <button type="submit" class="w-full bg-teal text-white py-4 text-base font-bold rounded-[var(--radius-button)] hover:bg-teal-light transition-colors duration-300 cursor-pointer">送信する</button>
+            <p class="text-xs text-white/60 leading-relaxed mt-3">
+              送信すると、<a href={`${base}privacy-policy/`} target="_blank" rel="noopener noreferrer" class="text-teal underline underline-offset-4 hover:text-teal-light">プライバシーポリシー</a>に同意したことになります。
+            </p>
           </div>
-
-          <!-- プライバシーポリシー同意 -->
-          <div class="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="privacy-agree"
-              name="privacy_agree"
-              required
-              class="mt-1 w-4 h-4 rounded border-white/30 text-teal focus:ring-teal focus:ring-offset-0 bg-white/10"
-            />
-            <label for="privacy-agree" class="text-sm text-white/70 leading-relaxed">
-              <a
-                href={`${base}privacy-policy/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-teal underline underline-offset-4 hover:text-teal-light transition-colors duration-200"
-              >
-                プライバシーポリシー
-              </a>
-              に同意の上、送信してください。
-            </label>
-          </div>
-
-          <!-- 送信ボタン -->
-          <button
-            type="submit"
-            class="w-full bg-teal text-white py-4 font-bold rounded-[var(--radius-button)] hover:bg-teal-light transition-colors duration-300 mt-6 cursor-pointer"
-          >
-            送信する
-          </button>
-
         </form>
       </div>
 
-      <!-- Right: Contact Info (2 columns) -->
+      <!-- 右: 送ったあとのこと -->
       <div class="lg:col-span-2">
-        <h3 class="text-white font-bold text-lg mb-6">直接のご連絡</h3>
-
-        <div class="text-white/70 text-sm space-y-4">
+        <h3 class="text-white font-bold text-lg mb-5">送信したあと</h3>
+        <ol class="text-white/75 text-sm leading-relaxed space-y-3 list-decimal pl-5">
+          <li>1〜2営業日以内に、代表の齋本からメールでお返事します。</li>
+          <li>必要な場合だけ、オンラインで30分ほどお話を伺います。</li>
+          <li>ご相談とお見積もりは無料です。</li>
+        </ol>
+        <div class="mt-8 pt-6 border-t border-white/10 text-white/70 text-sm space-y-4">
           <div>
-            <p class="text-white/40 text-xs uppercase tracking-wider mb-1">Address</p>
+            <p class="text-white/40 text-xs tracking-wider mb-1">メールで直接</p>
+            <a href={`mailto:${company.email}`} class="hover:text-teal transition-colors duration-200">{company.email}</a>
+          </div>
+          <div>
+            <p class="text-white/40 text-xs tracking-wider mb-1">所在地</p>
             <p>{company.postalCode}</p>
             <p>{company.address}</p>
           </div>
-
-          <div>
-            <p class="text-white/40 text-xs uppercase tracking-wider mb-1">Email</p>
-            <a
-              href={`mailto:${company.email}`}
-              class="hover:text-teal transition-colors duration-200"
-            >
-              {company.email}
-            </a>
-          </div>
-        </div>
-
-        <div class="mt-8 pt-6 border-t border-white/10">
-          <p class="text-white/50 text-sm leading-relaxed">
-            通常1-2営業日以内にご返信いたします。
-          </p>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .contact-topic span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--radius-button);
+    color: rgb(255 255 255 / 0.9);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .contact-topic:hover span { border-color: var(--color-teal-light); }
+  .contact-topic input:checked + span { background: var(--color-teal); border-color: var(--color-teal); color: #fff; }
+  .contact-topic input:focus-visible + span { outline: 2px solid var(--color-teal-light); outline-offset: 2px; }
+  .contact-more summary::marker { color: rgb(255 255 255 / 0.5); }
+</style>
 
 <!-- Result Modal -->
 <div id="form-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
@@ -195,12 +165,12 @@ const base = import.meta.env.BASE_URL;
       modalIcon.className = "w-16 h-16 rounded-full mx-auto mb-5 flex items-center justify-center bg-teal/10";
       modalIcon.innerHTML = '<svg class="w-8 h-8 text-teal" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
       modalTitle.textContent = "送信完了";
-      modalMessage.textContent = "お問い合わせありがとうございます。担当者より折り返しご連絡いたします。";
+      modalMessage.textContent = "ありがとうございます。1〜2営業日以内に、齋本からメールでお返事します。";
     } else {
       modalIcon.className = "w-16 h-16 rounded-full mx-auto mb-5 flex items-center justify-center bg-red-50";
       modalIcon.innerHTML = '<svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
       modalTitle.textContent = "送信失敗";
-      modalMessage.textContent = "送信に失敗しました。お手数ですが、もう一度お試しください。";
+      modalMessage.textContent = "送信できませんでした。お手数ですが、info@sai-mon.co.jp まで直接ご連絡ください。";
     }
 
     modal.classList.remove("opacity-0", "pointer-events-none");
@@ -220,39 +190,107 @@ const base = import.meta.env.BASE_URL;
   modalClose?.addEventListener("click", closeModal);
   modalBackdrop?.addEventListener("click", closeModal);
 
+  // メール（formsubmit）と、LINE通知つきの受付API の両方に送る。どちらかが通れば受付成功とする。
+  const MAIL_ENDPOINT = "https://formsubmit.co/ajax/info@sai-mon.co.jp";
+  const NOTIFY_ENDPOINT = "https://recruit-hp-form-api.vercel.app/api/contact";
+  const errorBox = document.getElementById("contact-error");
+
+  function showError(text: string) {
+    if (!errorBox) return;
+    errorBox.textContent = text;
+    errorBox.classList.toggle("hidden", !text);
+  }
+
+  async function postJson(url: string, body: Record<string, unknown>) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   if (contactForm) {
+    // ?topic=ai-check のようなリンクから来たら、その用件を選んだ状態にする
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get("topic");
+    if (preset) {
+      contactForm.querySelectorAll<HTMLInputElement>('input[name="topics"]').forEach((el) => {
+        if (el.dataset.topic === preset) el.checked = true;
+      });
+    }
+
     contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const data = new FormData(contactForm);
+      const name = String(data.get("name") || "").trim();
+      const email = String(data.get("email") || "").trim();
+      const message = String(data.get("message") || "").trim();
+      const companyName = String(data.get("company_name") || "").trim();
+      const picked = data.getAll("topics").map(String);
+      const topicText = picked.length ? picked.join("、") : "（選択なし）";
+
+      if (!name) {
+        showError("お名前を入力してください。");
+        (contactForm.elements.namedItem("name") as HTMLInputElement | null)?.focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError("メールアドレスを確かめてください。");
+        (contactForm.elements.namedItem("email") as HTMLInputElement | null)?.focus();
+        return;
+      }
+      showError("");
+
       const submitBtn = contactForm.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "送信中...";
       }
 
-      try {
-        const formData = new FormData(contactForm);
-        const response = await fetch(contactForm.action, {
-          method: "POST",
-          body: formData,
-          headers: { Accept: "application/json" },
-        });
+      const honey = String(data.get("_honey") || "");
+      const [mailOk, notifyOk] = await Promise.all([
+        postJson(MAIL_ENDPOINT, {
+          _subject: `SAIMONウェブサイトからのお問い合わせ（${topicText}）`,
+          _template: "table",
+          _captcha: "false",
+          _honey: honey,
+          ご相談の内容: topicText,
+          お名前: name,
+          メールアドレス: email,
+          会社名: companyName || "（未記入）",
+          ひとこと: message || "（未記入）",
+          送信ページ: window.location.href,
+        }),
+        postJson(NOTIFY_ENDPOINT, {
+          source: "サイト問い合わせ",
+          company: companyName,
+          name,
+          email,
+          challenges: `用件: ${topicText}${message ? "\n" + message : ""}`,
+          consent: true,
+          website: honey,
+          utmSource: params.get("utm_source") || "",
+          utmCampaign: params.get("utm_campaign") || "site-contact",
+          pageUrl: window.location.href,
+        }),
+      ]);
 
-        if (response.ok) {
-          trackFormEvent("contact_submit");
-          showModal(true);
-          contactForm.reset();
-        } else {
-          trackFormEvent("contact_submit_error", { reason: `http_${response.status}` });
-          showModal(false);
-        }
-      } catch {
-        trackFormEvent("contact_submit_error", { reason: "network" });
+      if (mailOk || notifyOk) {
+        trackFormEvent("contact_submit", { topics: topicText, mail_ok: mailOk, notify_ok: notifyOk });
+        showModal(true);
+        contactForm.reset();
+      } else {
+        trackFormEvent("contact_submit_error", { reason: "both_failed" });
         showModal(false);
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "送信する";
-        }
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "送信する";
       }
     });
   }
