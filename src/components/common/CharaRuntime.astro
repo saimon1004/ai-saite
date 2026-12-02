@@ -1,0 +1,76 @@
+---
+// サイとモン（SAIMON調査室のキャラクター）の見た目と動き。使うページに1回だけ置く。
+// 絵は src/lib/chara.ts の actor() / chara() が作る。
+---
+
+<style is:global>
+  /* サイとモン（文字列で差し込むので全体指定。クラス名は actor / chara / duo を使う） */
+  .chara { display: flex; align-items: flex-end; gap: 10px; max-width: 100%; }
+  .chara-flip { flex-direction: row-reverse; }
+  .actor { position: relative; display: block; width: 92px; height: 92px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .actor-body { position: absolute; inset: 0; transform-origin: 50% 93%; animation: actor-sway 4.6s ease-in-out infinite; }
+  .actor-tiger .actor-body { animation-duration: 3.4s; animation-delay: -1.2s; }
+  .actor img, .actor svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .actor .face .opened { opacity: 0; }
+  /* まばたき */
+  .actor [id$="eye-l"], .actor [id$="eye-r"] { transform-box: fill-box; transform-origin: center; animation: actor-blink 4.8s infinite; }
+  .actor-tiger [id$="eye-l"], .actor-tiger [id$="eye-r"] { animation-duration: 3.9s; animation-delay: -0.7s; }
+  /* 画面に入ったとき・押したとき: 跳ねて、しゃべる */
+  .is-in .actor { animation: actor-hop 0.62s cubic-bezier(0.3, 0, 0.3, 1) 1; }
+  .is-in .actor-tiger { animation-delay: 0.12s; }
+  .is-talking .actor .closed { animation: actor-mouth-closed 0.26s steps(1) 7; }
+  .is-talking .actor .opened { animation: actor-mouth-open 0.26s steps(1) 7; }
+  .actor.is-poke { animation: actor-hop 0.5s cubic-bezier(0.3, 0, 0.3, 1) 1; }
+  .chara-bubble { position: relative; margin: 0 0 22px; padding: 10px 14px 11px; background: #fff; border: 2px solid var(--color-navy); border-radius: 8px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--color-navy); text-wrap: balance; word-break: auto-phrase; transform-origin: 0 100%; }
+  .chara-flip .chara-bubble { transform-origin: 100% 100%; }
+  .js-chara .chara-bubble { opacity: 0; transform: scale(0.85) translateY(6px); }
+  .js-chara .is-in .chara-bubble { opacity: 1; transform: none; transition: opacity 0.25s 0.3s, transform 0.3s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .chara-bubble::after { content: ""; position: absolute; bottom: 10px; left: -8px; width: 12px; height: 12px; background: #fff; border-left: 2px solid var(--color-navy); border-bottom: 2px solid var(--color-navy); transform: rotate(45deg); }
+  .chara-flip .chara-bubble::after { left: auto; right: -8px; border-left: 0; border-bottom: 0; border-right: 2px solid var(--color-navy); border-top: 2px solid var(--color-navy); }
+  .chara-name { display: block; font-size: 11px; font-weight: 700; color: var(--color-teal-dark); line-height: 1.3; }
+  .duo { display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+  .duo .actor { width: 104px; height: 104px; }
+  @keyframes actor-sway { 0%, 100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-2px); } }
+  @keyframes actor-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+  @keyframes actor-hop { 0% { transform: translateY(0) scale(1, 1); } 18% { transform: translateY(0) scale(1.06, 0.92); } 50% { transform: translateY(-16px) scale(0.97, 1.04); } 82% { transform: translateY(0) scale(1.04, 0.95); } 100% { transform: translateY(0) scale(1, 1); } }
+  @keyframes actor-mouth-open { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @keyframes actor-mouth-closed { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .actor, .actor-body, .actor [id$="eye-l"], .actor [id$="eye-r"], .actor .closed, .actor .opened { animation: none !important; }
+    .js-chara .chara-bubble { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  // サイとモン: 画面に入ったら跳ねてしゃべる。押すと、もう一度跳ねてしゃべる。
+  document.documentElement.classList.add("js-chara");
+  const talk = (el: Element) => {
+    el.classList.remove("is-talking");
+    void (el as HTMLElement).offsetWidth; // 同じ動きをやり直すための再計算
+    el.classList.add("is-talking");
+    window.setTimeout(() => el.classList.remove("is-talking"), 2000);
+  };
+  const groups = document.querySelectorAll("[data-chara]");
+  const seen = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        window.setTimeout(() => talk(entry.target), 350);
+        seen.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.6 },
+  );
+  groups.forEach((g) => {
+    seen.observe(g);
+    g.querySelectorAll(".actor").forEach((a) => {
+      a.addEventListener("click", () => {
+        a.classList.remove("is-poke");
+        void (a as HTMLElement).offsetWidth;
+        a.classList.add("is-poke");
+        talk(g);
+      });
+    });
+  });
+</script>
