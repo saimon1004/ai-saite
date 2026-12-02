@@ -67,7 +67,7 @@ export const delegateSolutions: Solution[] = [
     image: "insta-auto/assets/feed-salad.jpg",
     href: "/insta-auto/",
     target: "Instagramに手が回らない飲食店",
-    price: "月額3万円（税別）／1店舗・初期費用0円",
+    price: "月額15,000円（税別）から／1店舗・初期費用0円",
     badge: { label: "NEW", tone: "new" },
   },
   {
