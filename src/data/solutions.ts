@@ -92,11 +92,11 @@ export const delegateSolutions: Solution[] = [
   },
   {
     title: "顧問・伴走支援",
-    serviceName: "AI活用の顧問・業務委託",
-    description: "研修後のAI活用を月額で継続サポート。定着支援から業務改善の相談まで、社外のAI顧問として伴走します。",
+    serviceName: "AI顧問",
+    description: "社外のAI担当として、月額で継続サポート。毎月の定例・チャット相談・仕組みの作成まで、AI活用の定着に伴走します。",
     image: "solutions/solution-advisor.jpg",
-    href: "/contact/",
+    href: "/ai-advisor/",
     target: "AI活用を社内に定着させたい企業",
-    price: "個別見積",
+    price: "月額3万円〜（税別）・最低6ヶ月",
   },
 ];

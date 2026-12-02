@@ -1,0 +1,3 @@
+<svg class="face" viewBox="0 0 1280 1280" xmlns="http://www.w3.org/2000/svg" fill="#071d40" stroke="#071d40" stroke-linecap="round" stroke-linejoin="round"><g id="t-eye-l"><ellipse cx="427" cy="522" rx="34" ry="48" transform="rotate(15 427 522)"/></g><g id="t-eye-r"><ellipse cx="742" cy="530" rx="34" ry="47" transform="rotate(15 742 530)"/></g>
+  <path id="t-brow" d="M710 441 Q755 420 790 457" fill="none" stroke-width="16"/>
+  <g id="t-mouth" transform="translate(620 704)"><path class="closed" d="M-45 0 Q5 45 55 -14" fill="none" stroke-width="16"/><g class="opened"><path d="M-60 -5 Q0 12 60 -5 Q57 86 0 86 Q-56 85 -60 -5Z"/><path d="M-36 62 Q0 36 36 62 Q0 92 -36 62Z" fill="#fff9f0" stroke="none"/></g></g></svg>

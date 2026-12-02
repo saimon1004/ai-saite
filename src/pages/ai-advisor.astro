@@ -1,0 +1,550 @@
+---
+import SinglePageLayout from "../layouts/SinglePageLayout.astro";
+import PageBanner from "../components/common/PageBanner.astro";
+import Budoux from "../components/common/Budoux.astro";
+import { company } from "../data/company";
+import rhinoFace from "../assets/characters/rhino-face.svg?raw";
+import tigerFace from "../assets/characters/tiger-face.svg?raw";
+
+// AI顧問の専用ページ。2026-12-01 の30マス調査で「AI顧問とは」の質問に自社が出ず、
+// 紹介された会社はほぼ全社が専用ページ（内容・料金・条件が明記されたもの）を持っていたため作成。
+// 料金と条件は 2026-12-02 に齋本さんが決定（月3万・4万・5万／最低6ヶ月）。
+
+const base = import.meta.env.BASE_URL;
+const pageUrl = `${company.url}/ai-advisor/`;
+const contactHref = "/contact/?topic=ai-advisor";
+
+const tasks = [
+  { title: "毎月の定例ミーティング", body: "月1回、オンラインで60分。先月試したことをふり返り、次に取り組むテーマを決めます。" },
+  { title: "チャットでの相談", body: "「これはAIでできる？」「この指示の出し方で合っている？」といった日々の疑問に、チャットでお答えします。" },
+  { title: "仕組みを作ってお渡し", body: "毎月くり返す作業を、AIで回る仕組みにしてお渡しします。使い方の説明と、手直しまで含みます。" },
+  { title: "社内向けのミニ研修", body: "定例の時間を、社員のみなさん向けの短い勉強会に切り替えられます。新しいAIの使い方を、実際の業務を題材にお伝えします。" },
+];
+
+const plans = [
+  {
+    name: "ライト",
+    stage: "知る",
+    price: 30000,
+    priceLabel: "月額3万円",
+    summary: "まず自分で使えるようになりたい方へ",
+    lecture: "60分",
+    chat: "営業日24時間以内に返信",
+    practice: "宿題と添削",
+    review: "—",
+    system: "—",
+    hours: "月2〜3時間",
+  },
+  {
+    name: "スタンダード",
+    stage: "回せる",
+    price: 40000,
+    priceLabel: "月額4万円",
+    summary: "業務の中でAIを回せるようにしたい方へ",
+    lecture: "60分",
+    chat: "営業日24時間以内に返信",
+    practice: "毎月のテーマを、画面を共有しながら一緒に組む（60分）",
+    review: "月2件まで",
+    system: "—",
+    hours: "月4時間",
+    recommended: true,
+  },
+  {
+    name: "プロ",
+    stage: "持っている",
+    price: 50000,
+    priceLabel: "月額5万円",
+    summary: "自社専用の仕組みまで持ちたい方へ",
+    lecture: "60分",
+    chat: "急ぎは当日中に返信",
+    practice: "毎月のテーマを、画面を共有しながら一緒に組む（60分）",
+    review: "件数の上限なし",
+    system: "3ヶ月に1本、SAIMONが作って納品",
+    hours: "月6時間",
+  },
+];
+
+const rows: { label: string; key: keyof (typeof plans)[number] }[] = [
+  { label: "毎月の定例（ミニ研修に変更可）", key: "lecture" },
+  { label: "チャットでの相談", key: "chat" },
+  { label: "実践", key: "practice" },
+  { label: "資料や指示文の添削", key: "review" },
+  { label: "仕組みの納品", key: "system" },
+  { label: "稼働の目安", key: "hours" },
+];
+
+const steps = [
+  { title: "無料相談", body: "いまの業務と、AIでやってみたいことを30分ほど伺います。合いそうなプランをお伝えします。" },
+  { title: "初回ミーティング", body: "最初の3ヶ月で取り組むテーマを決めます。使うAIツールは、いまお使いのものに合わせます。" },
+  { title: "毎月の伴走", body: "定例・チャット・実践を毎月くり返します。6ヶ月で、社内で回る状態を目指します。" },
+];
+
+const examples = [
+  {
+    who: "Web解析の会社",
+    tag: "レポート作成",
+    what: "毎月お客さまに出すレポートづくりを見直しました。数字の集計はプログラム、考察の下書きはAI、最後の判断は人、と役割を分け、同じ手順で毎月作れる形にしました。",
+  },
+  {
+    who: "石垣島のアクティビティ事業の会社",
+    tag: "社内の手続き",
+    what: "毎月の手当の申告を、先月の内容が入った状態からスマホで出せる仕組みにしました。社内規定をAIに質問できる仕組みも試作しています。",
+  },
+  {
+    who: "冠婚葬祭・飲食のグループ会社",
+    tag: "全社への定着",
+    what: "社員向けのAI研修のあと、月次でAI活用の推進を支援しています。規模が大きいため、このページのプランではなく個別のお見積もりです。",
+  },
+];
+
+const faqs = [
+  {
+    q: "AI顧問とは何ですか？",
+    a: "社外のAI担当として、月額で継続的に相談に乗り、AIの使いどころ探しから社内への定着までを一緒に進めるサービスです。単発の研修と違い、実際の業務に合わせて毎月見直していきます。",
+  },
+  {
+    q: "AI研修を受けていなくても頼めますか？",
+    a: "はい。研修を受けていない会社でも始められます。最初の定例で、いまの使い方に合わせて進め方を決めます。",
+  },
+  {
+    q: "AI研修とAI顧問は、どう違いますか？",
+    a: "AI研修は、決まった期間で使い方を学ぶ場です。AI顧問は、学んだあとの実務で出てくる疑問や、新しい業務への広げ方を、毎月の伴走で支えます。",
+  },
+  {
+    q: "どのAIツールを使いますか？",
+    a: "ChatGPT、Claude、Gemini など、いまお使いのものに合わせます。これから選ぶ場合は、業務の内容に合うものを一緒に選びます。",
+  },
+  {
+    q: "契約期間と、プランの変更について教えてください。",
+    a: "最低契約期間は6ヶ月です。プランは月単位で変更できます。",
+  },
+  {
+    q: "対面でも対応できますか？",
+    a: "オンラインが基本です。対面をご希望の場合は、ご相談ください。",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "AI顧問",
+      alternateName: "AI活用の顧問・伴走支援",
+      serviceType: "AI顧問",
+      description:
+        "社外のAI担当として、月額で継続的に伴走するサービス。毎月の定例ミーティング、チャットでの相談、仕組みの作成と納品、社内向けのミニ研修を行う。",
+      url: pageUrl,
+      provider: { "@id": `${company.url}/#organization` },
+      areaServed: { "@type": "Country", name: "日本" },
+      audience: { "@type": "BusinessAudience", audienceType: "AI活用を社内に定着させたい中小企業" },
+      offers: plans.map((p) => ({
+        "@type": "Offer",
+        name: `${p.name}プラン`,
+        description: p.summary,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: p.price,
+          priceCurrency: "JPY",
+          unitText: "月",
+          valueAddedTaxIncluded: false,
+        },
+        url: pageUrl,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "サービス一覧", item: `${company.url}/services/` },
+        { "@type": "ListItem", position: 3, name: "AI顧問", item: pageUrl },
+      ],
+    },
+  ],
+};
+
+const icon = (d: string) =>
+  `<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+const taskIcons = [
+  icon("M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"),
+  icon("M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"),
+  icon("M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z"),
+  icon("M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"),
+];
+const check = `<svg class="mt-0.5 w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`;
+const arrow = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>`;
+
+// 調査室のサイ（室長・落ち着いて解説）とモン（調査員・すぐ試す）を、要所に小さく登場させる。
+// 絵は調査室の動画と同じ「体の画像＋顔のSVG」。顔のSVGは目と口が別の部品なので、まばたきと口の動きを付けられる。
+const faces = { rhino: rhinoFace, tiger: tigerFace };
+const names = { rhino: "サイ", tiger: "モン" };
+const actor = (who: "rhino" | "tiger") =>
+  `<span class="actor actor-${who}" role="img" aria-label="${names[who]}"><span class="actor-body"><img src="${base}characters/${who}-base.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />${faces[who]}</span></span>`;
+const chara = (who: "rhino" | "tiger", line: string, opts: { flip?: boolean } = {}) =>
+  `<div class="chara${opts.flip ? " chara-flip" : ""}" data-chara>${actor(who)}<p class="chara-bubble"><span class="chara-name">${names[who]}</span>${line}</p></div>`;
+
+const facts = [
+  { value: "月額3万円〜", label: "初期費用なし" },
+  { value: "6ヶ月", label: "最低契約期間" },
+  { value: "3プラン", label: "段階で選べる" },
+];
+const cycle = ["定例で決める", "業務で試す", "チャットで相談", "翌月に見直す"];
+// プランごとの「できること」。上位プランは下位プランの内容を含む
+const planPoints: Record<string, string[]> = {
+  ライト: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（営業日24時間以内に返信）", "宿題と添削"],
+  スタンダード: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（営業日24時間以内に返信）", "毎月のテーマを画面共有で一緒に組む 60分", "資料や指示文の添削 月2件まで"],
+  プロ: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（急ぎは当日中に返信）", "毎月のテーマを画面共有で一緒に組む 60分", "資料や指示文の添削 上限なし", "仕組みを作って納品 3ヶ月に1本"],
+};
+---
+
+<SinglePageLayout
+  title="AI顧問｜月額3万円からの伴走支援"
+  description="株式会社SAIMONのAI顧問。社外のAI担当として、毎月の定例・チャット相談・仕組みの作成と納品・社内向けミニ研修で、AI活用の定着まで伴走します。月額3万円・4万円・5万円（税別）の3プラン、最低契約6ヶ月。"
+  jsonLd={jsonLd}
+>
+  <PageBanner
+    eyebrow="AI Advisor"
+    title="AI顧問"
+    lead="AIの使いどころ探しから、社内への定着、仕組みづくりまで。月額3万円から、社外のAI担当として伴走します。"
+    image="solutions/solution-advisor.jpg"
+    breadcrumb={[{ label: "ホーム", href: "/" }, { label: "サービス一覧", href: "/services/" }, { label: "AI顧問" }]}
+  />
+
+  <!-- 要点の帯 -->
+  <section class="bg-navy-dark text-white" aria-label="AI顧問の要点">
+    <div class="saimon-shell">
+      <dl class="grid grid-cols-3 divide-x divide-white/15">
+        {facts.map((f) => (
+          <div class="px-2 py-5 sm:py-7 text-center">
+            <dd class="font-heading font-black text-xl sm:text-3xl whitespace-nowrap">{f.value}</dd>
+            <dt class="mt-1 text-[11px] sm:text-sm text-white/70 whitespace-nowrap">{f.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- AI顧問とは -->
+  <section class="saimon-section bg-white" aria-labelledby="about-heading">
+    <div class="saimon-shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div>
+        <p class="saimon-eyebrow">About</p>
+        <h2 id="about-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">AI顧問とは</h2>
+        <p class="mt-5 text-base leading-loose text-text-primary">AI顧問は、社外のAI担当として、月額で継続的に相談に乗るサービスです。AIを「一度学んで終わり」にせず、実際の業務に合わせて毎月見直し、社内で回る状態になるまで伴走します。</p>
+        <h3 class="mt-8 text-lg font-heading font-black text-navy">こんな会社に向いています</h3>
+        <ul class="mt-4 space-y-3 text-base leading-relaxed text-text-primary">
+          {[
+            "ChatGPT などを入れたが、一部の人しか使っていない",
+            "AIに詳しい人が社内におらず、何から始めるか決められない",
+            "研修は受けたが、日々の業務にどう入れるかで止まっている",
+            "毎月くり返している作業を、AIで軽くしたい",
+          ].map((line) => (
+            <li class="flex gap-3"><span class="text-teal-dark" set:html={check} /><span>{line}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 毎月まわる流れの図 -->
+      <figure class="cycle" aria-labelledby="cycle-caption">
+        <div class="cycle-ring">
+          <div class="cycle-core">
+            <span class="block text-xs font-bold tracking-widest text-teal-light">EVERY MONTH</span>
+            <span class="mt-1 block font-heading font-black text-white text-xl leading-snug">毎月、<br />ひと回り</span>
+          </div>
+          {cycle.map((c, i) => (
+            <div class={`cycle-node cycle-node-${i + 1}`}>
+              <span class="cycle-no">{i + 1}</span>
+              <span class="cycle-label">{c}</span>
+            </div>
+          ))}
+        </div>
+        <figcaption id="cycle-caption" class="mt-6 flex justify-center" set:html={chara("rhino", "単発で終わらせず、毎月くり返します。")} />
+      </figure>
+    </div>
+  </section>
+
+  <!-- できること -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="tasks-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">What we do</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="tasks-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">AI顧問でできること</h2>
+        <Fragment set:html={chara("tiger", "聞くだけじゃなく、一緒に作るよ！", { flip: true })} />
+      </div>
+      <ul class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {tasks.map((t, i) => (
+          <li class="task">
+            <span class="task-icon" set:html={taskIcons[i]} />
+            <h3 class="mt-4 text-lg font-heading font-black text-navy">{t.title}</h3>
+            <p class="mt-2 text-sm leading-loose text-text-primary">{t.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section class="saimon-section bg-white" aria-labelledby="price-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Plans</p>
+      <h2 id="price-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">料金とプラン</h2>
+      <div class="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <p class="text-base leading-relaxed text-text-primary">3つのプランは、「知る」「回せる」「持っている」の段階に合わせています。</p>
+        <Fragment set:html={chara("rhino", "迷ったら、スタンダードがおすすめです。", { flip: true })} />
+      </div>
+
+      <!-- 段階の図 -->
+      <ol class="stages mt-7" aria-label="3つの段階">
+        {plans.map((p, i) => (
+          <li class={`stage stage-${i + 1}`}>
+            <span class="stage-no">STEP {i + 1}</span>
+            <span class="stage-name">{p.stage}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        {plans.map((p) => (
+          <section class:list={["plan", p.recommended && "plan-rec"]}>
+            {p.recommended && <span class="plan-badge">おすすめ</span>}
+            <p class="plan-stage">{p.stage}</p>
+            <h3 class="plan-name">{p.name}</h3>
+            <p class="plan-price"><span class="plan-price-pre">月額</span>{p.price / 10000}<span class="plan-price-unit">万円</span></p>
+            <p class="plan-summary">{p.summary}</p>
+            <ul class="plan-points">
+              {planPoints[p.name].map((pt) => (
+                <li><span class="plan-check" set:html={check} /><span>{pt}</span></li>
+              ))}
+            </ul>
+            <p class="plan-hours">稼働の目安：{p.hours}</p>
+          </section>
+        ))}
+      </div>
+
+      <ul class="mt-6 space-y-1.5 text-sm leading-relaxed text-text-secondary list-disc pl-5">
+        <li>金額はすべて税別・月額です。初期費用はかかりません。</li>
+        <li>最低契約期間は6ヶ月です。プランは月単位で変更できます。</li>
+        <li>社員数が多い場合や、開発を伴う場合は、個別にお見積もりします。</li>
+      </ul>
+
+      <a href={contactHref} class="mt-8 inline-flex items-center gap-2 bg-teal text-white font-bold text-sm px-8 py-3.5 rounded-md hover:bg-teal-dark transition-colors">
+        AI顧問について相談する<Fragment set:html={arrow} />
+      </a>
+    </div>
+  </section>
+
+  <!-- 進め方 -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="flow-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Flow</p>
+      <h2 id="flow-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">始めるまでの流れ</h2>
+      <ol class="flow mt-9">
+        {steps.map((s, i) => (
+          <li class="flow-step">
+            <span class="flow-no">{i + 1}</span>
+            <h3 class="mt-4 text-lg font-heading font-black text-navy">{s.title}</h3>
+            <p class="mt-2 text-sm leading-loose text-text-primary">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 支援の例 -->
+  <section class="saimon-section bg-navy text-white" aria-labelledby="examples-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow !text-teal-light">Examples</p>
+      <h2 id="examples-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-white">支援の例</h2>
+      <ul class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {examples.map((e) => (
+          <li class="example">
+            <span class="example-tag">{e.tag}</span>
+            <h3 class="mt-3 text-lg font-heading font-black leading-snug text-white">{e.who}</h3>
+            <p class="mt-3 text-sm leading-loose text-white/80">{e.what}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-5 text-xs text-white/50">お客さまとの取り決めにより、社名は伏せています。</p>
+    </div>
+  </section>
+
+  <!-- よくある質問 -->
+  <section class="saimon-section bg-white" aria-labelledby="faq-heading">
+    <div class="saimon-shell max-w-4xl">
+      <p class="saimon-eyebrow">FAQ</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="faq-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">よくある質問</h2>
+        <Fragment set:html={chara("tiger", "ほかの質問も、気軽に聞いてね。", { flip: true })} />
+      </div>
+      <div class="mt-7 border-t border-navy/15">
+        {faqs.map((f, i) => (
+          <details class="faq" open={i === 0}>
+            <summary><span class="faq-q">Q</span><span class="faq-title">{f.q}</span><span class="faq-mark" aria-hidden="true"></span></summary>
+            <p class="faq-a">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-navy-dark py-11 sm:py-14">
+    <div class="saimon-shell text-center">
+      <div class="duo" data-chara set:html={actor("rhino") + actor("tiger")} />
+      <h2 class="jp-budoux mt-3 text-xl sm:text-2xl font-heading font-black text-white">まずは、いまの業務を聞かせてください</h2>
+      <p class="mt-3 text-sm text-white/75">ご相談は無料です。お名前とメールアドレスだけで送れます。</p>
+      <a href={contactHref} class="mt-6 inline-flex items-center gap-2 bg-teal text-white font-bold text-sm px-8 py-3.5 rounded-md hover:bg-teal-dark transition-colors">
+        無料で相談する<Fragment set:html={arrow} />
+      </a>
+    </div>
+  </section>
+
+  <Budoux />
+</SinglePageLayout>
+
+<style is:global>
+  /* サイとモン（set:html で入れるため、このページ内だけで使う名前にして全体指定にしている） */
+  .chara { display: flex; align-items: flex-end; gap: 10px; max-width: 100%; }
+  .chara-flip { flex-direction: row-reverse; }
+  .actor { position: relative; display: block; width: 92px; height: 92px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .actor-body { position: absolute; inset: 0; transform-origin: 50% 93%; animation: actor-sway 4.6s ease-in-out infinite; }
+  .actor-tiger .actor-body { animation-duration: 3.4s; animation-delay: -1.2s; }
+  .actor img, .actor svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .actor .face .opened { opacity: 0; }
+  /* まばたき */
+  .actor [id$="eye-l"], .actor [id$="eye-r"] { transform-box: fill-box; transform-origin: center; animation: actor-blink 4.8s infinite; }
+  .actor-tiger [id$="eye-l"], .actor-tiger [id$="eye-r"] { animation-duration: 3.9s; animation-delay: -0.7s; }
+  /* 画面に入ったとき・押したとき: 跳ねて、しゃべる */
+  .is-in .actor { animation: actor-hop 0.62s cubic-bezier(0.3, 0, 0.3, 1) 1; }
+  .is-in .actor-tiger { animation-delay: 0.12s; }
+  .is-talking .actor .closed { animation: actor-mouth-closed 0.26s steps(1) 7; }
+  .is-talking .actor .opened { animation: actor-mouth-open 0.26s steps(1) 7; }
+  .actor.is-poke { animation: actor-hop 0.5s cubic-bezier(0.3, 0, 0.3, 1) 1; }
+  .chara-bubble { position: relative; margin: 0 0 22px; padding: 10px 14px 11px; background: #fff; border: 2px solid var(--color-navy); border-radius: 8px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--color-navy); text-wrap: balance; word-break: auto-phrase; transform-origin: 0 100%; }
+  .chara-flip .chara-bubble { transform-origin: 100% 100%; }
+  .js-chara .chara-bubble { opacity: 0; transform: scale(0.85) translateY(6px); }
+  .js-chara .is-in .chara-bubble { opacity: 1; transform: none; transition: opacity 0.25s 0.3s, transform 0.3s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .chara-bubble::after { content: ""; position: absolute; bottom: 10px; left: -8px; width: 12px; height: 12px; background: #fff; border-left: 2px solid var(--color-navy); border-bottom: 2px solid var(--color-navy); transform: rotate(45deg); }
+  .chara-flip .chara-bubble::after { left: auto; right: -8px; border-left: 0; border-bottom: 0; border-right: 2px solid var(--color-navy); border-top: 2px solid var(--color-navy); }
+  .chara-name { display: block; font-size: 11px; font-weight: 700; color: var(--color-teal-dark); line-height: 1.3; }
+  .duo { display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+  .duo .actor { width: 104px; height: 104px; }
+  @keyframes actor-sway { 0%, 100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-2px); } }
+  @keyframes actor-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+  @keyframes actor-hop { 0% { transform: translateY(0) scale(1, 1); } 18% { transform: translateY(0) scale(1.06, 0.92); } 50% { transform: translateY(-16px) scale(0.97, 1.04); } 82% { transform: translateY(0) scale(1.04, 0.95); } 100% { transform: translateY(0) scale(1, 1); } }
+  @keyframes actor-mouth-open { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @keyframes actor-mouth-closed { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .actor, .actor-body, .actor [id$="eye-l"], .actor [id$="eye-r"], .actor .closed, .actor .opened { animation: none !important; }
+    .js-chara .chara-bubble { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+
+<script>
+  // サイとモン: 画面に入ったら跳ねてしゃべる。押すと、もう一度跳ねてしゃべる。
+  document.documentElement.classList.add("js-chara");
+  const talk = (el: Element) => {
+    el.classList.remove("is-talking");
+    void (el as HTMLElement).offsetWidth; // 同じ動きをやり直すための再計算
+    el.classList.add("is-talking");
+    window.setTimeout(() => el.classList.remove("is-talking"), 2000);
+  };
+  const groups = document.querySelectorAll("[data-chara]");
+  const seen = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        window.setTimeout(() => talk(entry.target), 350);
+        seen.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.6 },
+  );
+  groups.forEach((g) => {
+    seen.observe(g);
+    g.querySelectorAll(".actor").forEach((a) => {
+      a.addEventListener("click", () => {
+        a.classList.remove("is-poke");
+        void (a as HTMLElement).offsetWidth;
+        a.classList.add("is-poke");
+        talk(g);
+      });
+    });
+  });
+</script>
+
+<style>
+  /* 毎月まわる流れの図 */
+  .cycle-ring { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin-inline: auto; }
+  .cycle-ring::before { content: ""; position: absolute; inset: 13%; border: 2px dashed rgb(13 0 132 / 0.25); border-radius: 50%; }
+  .cycle-core { position: absolute; inset: 30%; border-radius: 50%; background: var(--color-navy); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cycle-node { position: absolute; width: 46%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transform: translate(-50%, -50%); }
+  .cycle-node-1 { left: 50%; top: 11%; }
+  .cycle-node-2 { left: 89%; top: 50%; width: 30%; }
+  .cycle-node-3 { left: 50%; top: 89%; }
+  .cycle-node-4 { left: 11%; top: 50%; width: 30%; }
+  .cycle-no { width: 34px; height: 34px; border-radius: 50%; background: var(--color-teal); color: #fff; font-family: var(--font-heading, inherit); font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px #fff; }
+  .cycle-label { background: #fff; padding: 2px 6px; font-size: 14px; font-weight: 700; color: var(--color-navy); line-height: 1.4; }
+
+  /* できること */
+  .task { background: #fff; border: 1px solid rgb(13 0 132 / 0.12); border-radius: 8px; padding: 24px 22px 26px; }
+  .task-icon { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 8px; background: rgb(49 185 181 / 0.14); color: var(--color-teal-dark); }
+
+  /* 段階の図: 右へ行くほど高くなる階段 */
+  .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: end; }
+  .stage { display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 14px; color: #fff; border-radius: 6px 6px 0 0; }
+  .stage-1 { height: 54px; background: rgb(13 0 132 / 0.55); }
+  .stage-2 { height: 74px; background: rgb(13 0 132 / 0.78); }
+  .stage-3 { height: 94px; background: var(--color-navy); }
+  .stage-no { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; opacity: 0.75; }
+  .stage-name { font-size: 16px; font-weight: 900; white-space: nowrap; }
+
+  /* プラン */
+  .plan { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid rgb(13 0 132 / 0.18); border-radius: 8px; padding: 28px 24px 24px; }
+  .plan-rec { border: 2px solid var(--color-teal); box-shadow: 0 14px 30px -18px rgb(13 0 132 / 0.45); }
+  .plan-badge { position: absolute; top: -13px; left: 22px; background: var(--color-teal); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+  .plan-stage { font-size: 13px; font-weight: 700; color: var(--color-teal-dark); }
+  .plan-name { margin-top: 2px; font-size: 20px; font-weight: 900; color: var(--color-navy); }
+  .plan-price { margin-top: 12px; font-weight: 900; font-size: 52px; line-height: 1; color: var(--color-navy); white-space: nowrap; }
+  .plan-price-pre { font-size: 15px; margin-right: 6px; }
+  .plan-price-unit { font-size: 20px; margin-left: 3px; }
+  .plan-summary { margin-top: 12px; padding-bottom: 16px; border-bottom: 1px solid rgb(13 0 132 / 0.12); font-size: 14px; line-height: 1.7; color: var(--color-text-secondary, #555); }
+  .plan-points { margin-top: 16px; display: grid; gap: 11px; font-size: 14px; line-height: 1.65; flex: 1; align-content: start; }
+  .plan-points li { display: flex; gap: 9px; }
+  .plan-check { color: var(--color-teal-dark); }
+  .plan-hours { margin-top: 20px; padding: 9px 12px; background: var(--color-surface-dim); border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--color-navy); }
+
+  /* 流れ */
+  .flow { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  .flow-step { position: relative; }
+  .flow-no { position: relative; z-index: 1; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-navy); color: #fff; font-weight: 900; font-size: 18px; }
+  @media (min-width: 768px) {
+    .flow { grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .flow-step:not(:last-child)::after { content: ""; position: absolute; top: 21px; left: 56px; right: -36px; height: 2px; background: rgb(13 0 132 / 0.2); }
+  }
+
+  /* 支援の例 */
+  .example { border: 1px solid rgb(255 255 255 / 0.18); border-radius: 8px; padding: 24px 22px; background: rgb(255 255 255 / 0.05); }
+  .example-tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-navy); background: var(--color-teal-light); padding: 3px 10px; border-radius: 999px; }
+
+  /* よくある質問 */
+  .faq { border-bottom: 1px solid rgb(13 0 132 / 0.15); }
+  .faq summary { display: flex; align-items: center; gap: 14px; padding: 18px 4px; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq-q { font-weight: 900; font-size: 18px; color: var(--color-teal-dark); }
+  .faq-title { flex: 1; font-weight: 900; font-size: 16px; line-height: 1.6; color: var(--color-navy); }
+  .faq-mark { position: relative; width: 16px; height: 16px; flex: none; }
+  .faq-mark::before, .faq-mark::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: var(--color-navy); transition: transform 0.2s; }
+  .faq-mark::after { transform: rotate(90deg); }
+  .faq[open] .faq-mark::after { transform: rotate(0deg); }
+  .faq-a { padding: 0 4px 20px 36px; font-size: 15px; line-height: 2; color: var(--color-text-primary, #222); }
+</style>

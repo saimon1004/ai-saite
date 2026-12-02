@@ -1,0 +1,4 @@
+<svg class="face" viewBox="0 0 1280 1280" xmlns="http://www.w3.org/2000/svg" fill="#071d40" stroke="#071d40" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="r-eye-clip"><rect id="r-eye-window" x="0" y="0" width="1280" height="1280"/></clipPath></defs>
+  <g id="r-eyes" clip-path="url(#r-eye-clip)"><g id="r-eye-l"><ellipse cx="492" cy="500" rx="76" ry="55" fill="#fff9f0"/><ellipse class="r-pupil" cx="525" cy="500" rx="32" ry="45"/></g><g id="r-eye-r"><ellipse cx="810" cy="494" rx="61" ry="51" fill="#fff9f0"/><ellipse class="r-pupil" cx="837" cy="494" rx="28" ry="42"/></g></g>
+  <path id="r-brow" d="M425 325 Q475 290 540 309" fill="none" stroke-width="18"/>
+  <g id="r-mouth" transform="translate(750 758)"><path class="closed" d="M-52 0 Q0 47 58 -7" fill="none" stroke-width="15"/><g class="opened"><path d="M-60 -5 Q0 -17 60 -5 Q54 85 0 85 Q-54 85 -60 -5Z"/><path d="M-35 60 Q0 36 35 60 Q0 90 -35 60Z" fill="#fff9f0" stroke="none"/></g></g></svg>
