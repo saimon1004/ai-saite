@@ -17,6 +17,13 @@ const footerOnlyLinks = [
   { label: "代表プロフィール", labelEn: "TEAM", href: "#team" },
   { label: "会社概要", labelEn: "COMPANY", href: "#company" },
 ];
+// 広報「SAIMON調査室」（YouTube・X・Instagram・note）。各アカウント側からもこのサイトへリンクしている。
+const labLinks = [
+  { label: "YouTube", href: "https://www.youtube.com/channel/UCycbd3KJCI_dsHlUc2tkf4A" },
+  { label: "X", href: "https://x.com/saimon_lab" },
+  { label: "Instagram", href: "https://www.instagram.com/saimon_lab_2020/" },
+  { label: "note", href: "https://note.com/saimon_lab" },
+];
 ---
 
 <footer class="bg-navy text-text-on-dark">
@@ -65,6 +72,14 @@ const footerOnlyLinks = [
           {company.email}
         </a>
       </div>
+    </div>
+
+    <!-- 広報「SAIMON調査室」の各アカウント -->
+    <div class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-on-dark/60">
+      <span class="text-text-on-dark/80">広報：SAIMON調査室</span>
+      {labLinks.map((l) => (
+        <a href={l.href} target="_blank" rel="noopener" class="hover:text-teal transition-colors duration-200">{l.label}</a>
+      ))}
     </div>
 
     <!-- Bottom Bar -->

@@ -43,6 +43,13 @@ const jsonLd = {
         streetAddress: "龍造寺町4-3",
       },
       email: company.email,
+      // 広報「SAIMON調査室」の公式アカウント（同じ会社のものだと検索エンジンとAIに伝える）
+      sameAs: [
+        "https://www.youtube.com/channel/UCycbd3KJCI_dsHlUc2tkf4A",
+        "https://x.com/saimon_lab",
+        "https://www.instagram.com/saimon_lab_2020/",
+        "https://note.com/saimon_lab",
+      ],
       description: siteConfig.defaultDescription,
       // AI検索が「SAIMONは何を提供しているか」をサービスページと結び付けられるようにする
       makesOffer: [...learnSolutions, ...delegateSolutions].map((s) => ({
