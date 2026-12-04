@@ -5,7 +5,8 @@ import SinglePageLayout from "../layouts/SinglePageLayout.astro";
 import Budoux from "../components/common/Budoux.astro";
 import { siX, siYoutube, siInstagram, siNote } from "simple-icons";
 import { company } from "../data/company";
-import { labChannels, labEpisodes, labVisibility } from "../data/lab";
+import { labChannels, labEpisodes } from "../data/lab";
+import LabBoard from "../components/lab/LabBoard.astro";
 
 const base = import.meta.env.BASE_URL;
 const icons = { youtube: siYoutube, x: siX, instagram: siInstagram, note: siNote };
@@ -154,22 +155,7 @@ const jsonLd = {
     </section>
 
     <!-- 挑戦の記録 -->
-    <section class="band ink" aria-labelledby="vis-title">
-      <div class="wrap vis">
-        <div class="vis-copy">
-          <p class="eyebrow">FILE 03 ・ CHALLENGE</p>
-          <h2 id="vis-title" class="jp-budoux">SAIMONは、AIに紹介される会社になれるか。</h2>
-          <p class="jp-budoux">同じ15の質問を、ChatGPTとGoogleのAIモードに聞き直します。答えにSAIMONの名前が挙がったマスを、ここに記録していきます。</p>
-        </div>
-        <figure class="meter">
-          <p class="meter-num"><strong>{labVisibility.hits}</strong><span>/ {labVisibility.total}</span></p>
-          <div class="cells" role="img" aria-label={`${labVisibility.total}マス中${labVisibility.hits}マスで名前が挙がった`}>
-            {Array.from({ length: labVisibility.total }, (_, i) => <span class={i < labVisibility.hits ? "hit" : ""} />)}
-          </div>
-          <figcaption>{labVisibility.measuredOn} 時点 ・ 次の計測 {labVisibility.next}</figcaption>
-        </figure>
-      </div>
-    </section>
+    <LabBoard />
 
     <!-- 2匹の紹介 -->
     <section class="band paper" aria-labelledby="cast-title">
@@ -419,7 +405,7 @@ const jsonLd = {
   .kinari { background: var(--kinari); }
   .ink { background: var(--ink-deep); color: #f3efe4; }
   .sec-head { margin-bottom: 32px; }
-  .sec-head h2, .vis h2 {
+  .sec-head h2 {
     margin-top: 10px;
     font-size: 2.25rem;
     font-weight: 900;
@@ -565,19 +551,6 @@ const jsonLd = {
   .day.on .day-k { background: var(--blue); color: #fff; }
   .day.on.is-note .day-k { background: var(--yellow); color: var(--ink); }
 
-  /* ---------- 挑戦の記録 ---------- */
-  .vis { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
-  .vis .eyebrow { color: var(--yellow); }
-  .vis-copy p:not(.eyebrow) { margin-top: 16px; line-height: 1.95; color: #c9cfd9; max-width: 32rem; }
-  .meter { margin: 0; }
-  .meter-num { font-family: "Inter", sans-serif; font-weight: 900; line-height: 1; display: flex; align-items: baseline; gap: 10px; }
-  .meter-num strong { font-size: 5.5rem; color: #fff; }
-  .meter-num span { font-size: 2rem; color: #7f8ba0; }
-  .cells { margin-top: 20px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 26rem; }
-  .cells span { aspect-ratio: 1; border-radius: 6px; border: 2px solid #3a4d6e; }
-  .cells span.hit { background: var(--blue); border-color: var(--blue); }
-  .meter figcaption { margin-top: 16px; font-size: 0.875rem; color: #9aa5b8; font-weight: 500; }
-
   /* ---------- ふたり ---------- */
   .members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
   .member { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: center; padding: 32px 24px 32px 0; }
@@ -622,7 +595,6 @@ const jsonLd = {
     .services .ledger-name { grid-column: 1; }
     .services .ledger-role { grid-column: 1; grid-row: auto; margin-top: 0; }
     .services .ledger-arrow { grid-column: 2; grid-row: 1 / 4; }
-    .vis { grid-template-columns: 1fr; gap: 32px; }
   }
   @media (max-width: 760px) {
     .hero { padding-top: 28px; }
@@ -642,7 +614,7 @@ const jsonLd = {
     .stage { height: 56px; }
     .band { padding-block: 44px; }
     .sec-head { margin-bottom: 24px; }
-    .sec-head h2, .vis h2, .cta h2 { font-size: 1.625rem; }
+    .sec-head h2, .cta h2 { font-size: 1.625rem; }
     .ledger-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; padding: 18px 4px; }
     .ledger-row > .ledger-arrow { display: none; }
     .ledger-icon { grid-row: 1 / 3; width: 44px; height: 44px; }

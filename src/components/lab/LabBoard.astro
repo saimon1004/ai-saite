@@ -1,0 +1,444 @@
+---
+// 調査室ページ「挑戦の記録」: 30マス調査をめくれるボードで見せる。
+// JS が無い／動きを減らす設定のときは、最初から全部めくれた状態で表示する。
+import { labBoard, labVisibility } from "../../data/lab";
+
+const base = import.meta.env.BASE_URL;
+const ais = [
+  { key: "chatgpt", name: "ChatGPT" },
+  { key: "google", name: "GoogleのAIモード" },
+] as const;
+const totalNames = labBoard.reduce((n, q) => n + q.chatgpt.names + q.google.names, 0);
+const hitKey = (() => {
+  for (const a of ais) {
+    const i = labBoard.findIndex((q) => q[a.key].hit);
+    if (i >= 0) return `${a.key}-${i}`;
+  }
+  return "";
+})();
+const nextIso = labVisibility.next.replaceAll(".", "-");
+---
+
+<section class="board-sec" id="challenge" aria-labelledby="vis-title" data-next={nextIso}>
+  <div class="wrap">
+    <div class="board-head">
+      <div class="head-copy">
+        <p class="eyebrow">FILE 03 ・ CHALLENGE</p>
+        <h2 id="vis-title" class="jp-budoux">SAIMONは、AIに紹介される会社になれるか。</h2>
+        <p class="jp-budoux">同じ15の質問を、ChatGPTとGoogleのAIモードに聞き直す公開実験。答えにSAIMONの名前が挙がったマスだけが、青く光ります。</p>
+      </div>
+      <div class="score" aria-live="polite">
+        <p class="score-main"><span class="odo" data-count={labVisibility.hits}>{labVisibility.hits}</span><span class="score-of">/ {labVisibility.total}</span></p>
+        <p class="score-sub">マスで名前が挙がった</p>
+        <p class="score-names"><span class="nb">AIが挙げた名前</span><wbr /><span class="nb"><b class="names-count" data-count={totalNames}>{totalNames}</b>件のうち、</span><wbr /><span class="nb">SAIMONは<b class="hl">{labVisibility.hits}件</b></span></p>
+      </div>
+    </div>
+
+    <div class="board-stage">
+      <div class="cast" aria-hidden="true">
+        <div class="actor actor-rhino">
+          <p class="say say-rhino" data-before="めくってみよう。" data-after={`次は${labVisibility.next.slice(5).replace(".", "/")}。`}>めくってみよう。</p>
+          <img src={`${base}lab/rhino.webp`} alt="" width="640" height="607" />
+        </div>
+        <div class="actor actor-tiger">
+          <p class="say say-tiger" data-before="どこだ…？" data-after="1マスあった！">1マスあった！</p>
+          <img class="tiger-img" src={`${base}lab/tiger-talk.webp`} alt="" width="635" height="640" />
+        </div>
+      </div>
+
+      <div class="boards">
+        {ais.map((a) => (
+          <div class="board" data-ai={a.key}>
+            <p class="board-name">{a.name}</p>
+            <ul class="tiles" aria-label={`${a.name}の15マス`}>
+              {labBoard.map((q, i) => {
+                const c = q[a.key];
+                const key = `${a.key}-${i}`;
+                return (
+                  <li>
+                    <button
+                      type="button"
+                      class:list={["tile", { "is-hit": c.hit, "is-selected": key === hitKey }]}
+                      data-key={key}
+                      data-ai-name={a.name}
+                      data-question={q.question}
+                      data-names={c.names}
+                      data-hit={c.hit ? "1" : "0"}
+                      data-note={"note" in c ? c.note : ""}
+                      aria-pressed={key === hitKey ? "true" : "false"}
+                      aria-label={`${a.name}・${q.topic.replace("|", "")}：${c.hit ? "SAIMONの名前あり" : "名前なし"}`}
+                    >
+                      <span class="tile-inner">
+                        <span class="face face-back" aria-hidden="true">?</span>
+                        <span class="face face-front">
+                          <span class="t-topic">
+                            {q.topic.split("|").map((part, j) => (
+                              <Fragment>{j > 0 && <wbr />}<span class="nb">{part}</span></Fragment>
+                            ))}
+                          </span>
+                          {c.hit ? <span class="t-badge">SAIMON</span> : <span class="t-names">{c.names}件</span>}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <span class="sparks" aria-hidden="true"></span>
+      </div>
+
+      <div class="memo" aria-live="polite">
+        <p class="memo-label">調査メモ</p>
+        <p class="memo-ai"></p>
+        <p class="memo-q jp-budoux"></p>
+        <p class="memo-a jp-budoux"></p>
+      </div>
+    </div>
+
+    <div class="board-foot">
+      <p class="next"><span class="next-chip">次の計測</span><span>{labVisibility.next}</span><span class="next-days" hidden></span></p>
+      <p class="board-fine jp-budoux">{labVisibility.measuredOn} に、AIの個人設定なし・各1回で聞いた結果です。答えは聞くたびに変わり、品質の順位ではありません。「件」は答えに名前が挙がった会社・団体の数です。</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .board-sec {
+    --kinari: #f5f0e3;
+    --ink: #102748;
+    --deep: #0b1c36;
+    --blue: #0066ff;
+    --yellow: #ffcf55;
+    position: relative;
+    background-color: var(--deep);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1.4px, transparent 1.7px);
+    background-size: 28px 28px;
+    color: #f3efe4;
+    padding-block: 72px;
+    overflow: hidden;
+  }
+  .wrap { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+  .nb { white-space: nowrap; }
+  .eyebrow { font-family: "Inter", sans-serif; font-weight: 900; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--yellow); }
+
+  .board-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .head-copy h2 { margin-top: 10px; font-size: 2.25rem; font-weight: 900; line-height: 1.35; letter-spacing: -0.01em; }
+  .head-copy p:last-child { margin-top: 16px; line-height: 1.95; color: #c9cfd9; max-width: 34rem; }
+  .score { justify-self: end; text-align: right; }
+  .score-main { font-family: "Inter", sans-serif; font-weight: 900; line-height: 0.9; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; }
+  .odo { font-size: 7rem; color: #fff; font-variant-numeric: tabular-nums; display: inline-block; }
+  .score-of { font-size: 2.25rem; color: #7f8ba0; }
+  .score-sub { margin-top: 8px; font-weight: 700; color: #c9cfd9; }
+  .score-names { margin-top: 14px; font-size: 0.9375rem; color: #9aa5b8; line-height: 1.7; }
+  .score-names b { font-family: "Inter", sans-serif; font-size: 1.25rem; color: #fff; font-variant-numeric: tabular-nums; }
+  .score-names b.hl { color: var(--yellow); font-family: inherit; font-size: 1rem; }
+
+  /* ---------- ボード ---------- */
+  .board-stage {
+    position: relative;
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas: "boards boards" "memo cast";
+    gap: 28px 40px;
+    align-items: end;
+  }
+  .boards { grid-area: boards; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .board { background: #13284a; border: 2px solid #2b4470; border-radius: 8px; padding: 16px 16px 18px; }
+  .board-name { font-family: "Inter", "Noto Sans JP", sans-serif; font-weight: 900; font-size: 0.875rem; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .board-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+  .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 0.9;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .tile-inner {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.18s ease;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 9px 9px 7px;
+  }
+  .face-back {
+    display: none;
+    background: #1d3a66;
+    border: 2px dashed #4f6a96;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--yellow);
+  }
+  .face-front { background: var(--kinari); border: 2px solid #0b1c36; box-shadow: 0 3px 0 #06101f; }
+  .t-topic { font-size: 0.75rem; font-weight: 700; line-height: 1.35; color: #435676; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+  .t-names { align-self: flex-end; font-family: "Inter", "Noto Sans JP", sans-serif; font-size: 0.875rem; font-weight: 900; color: #8a97ab; }
+  .tile.is-hit .face-front { background: var(--blue); border-color: #fff; box-shadow: 0 0 0 3px var(--yellow), 0 3px 0 #06101f; }
+  .tile.is-hit .t-topic { color: #fff; }
+  .t-badge { align-self: flex-start; font-family: "Inter", sans-serif; font-size: 0.6875rem; font-weight: 900; color: var(--ink); background: var(--yellow); padding: 2px 5px; border-radius: 3px; }
+  .tile:hover .tile-inner, .tile:focus-visible .tile-inner { transform: translateY(-3px); }
+  .tile.is-selected .face-front { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .tile:focus-visible { outline: none; }
+  .tile:focus-visible .face-front { outline: 3px solid #fff; outline-offset: 2px; }
+
+  /* めくり終わったら、名前が無かったマスを少し沈めて青いマスを目立たせる */
+  .board-sec.is-done .tile:not(.is-hit) .face-front { opacity: 0.58; transition: opacity 0.6s ease; }
+  .board-sec.is-done .tile:not(.is-hit):hover .face-front,
+  .board-sec.is-done .tile:not(.is-hit).is-selected .face-front { opacity: 1; }
+  .board-sec.is-done .tile.is-hit::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 10px;
+    border: 3px solid var(--yellow);
+    animation: ring 1.8s ease-out infinite;
+    pointer-events: none;
+  }
+  @keyframes ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+
+  /* めくる前（JS が付ける） */
+  .board-sec.is-armed .tile-inner { transition: none; }
+  .board-sec.is-armed .face-back { display: flex; }
+  .board-sec.is-armed .face-front { visibility: hidden; }
+  .board-sec.is-armed .tile.is-open .face-back { display: none; }
+  .board-sec.is-armed .tile.is-open .face-front { visibility: visible; }
+  .board-sec.is-armed .tile { pointer-events: none; }
+
+  .sparks { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; }
+  .sparks :global(i) { position: absolute; width: 8px; height: 8px; border-radius: 2px; }
+
+  /* ---------- メモ ---------- */
+  .memo { grid-area: memo; align-self: end; background: var(--kinari); color: var(--ink); border-radius: 8px; padding: 16px 18px 18px; border: 2px solid #0b1c36; box-shadow: 5px 5px 0 #06101f; min-height: 9.5rem; }
+  .memo-label { font-size: 0.75rem; font-weight: 900; color: var(--blue); letter-spacing: 0.06em; }
+  .memo-ai { margin-top: 6px; font-family: "Inter", "Noto Sans JP", sans-serif; font-size: 0.8125rem; font-weight: 900; color: #435676; }
+  .memo-q { margin-top: 6px; font-weight: 900; line-height: 1.6; }
+  .memo-a { margin-top: 10px; font-size: 0.875rem; line-height: 1.75; color: #435676; }
+  .memo-a :global(b) { color: var(--blue); white-space: nowrap; }
+
+  /* ---------- キャラ ---------- */
+  .cast { grid-area: cast; position: relative; height: 230px; }
+  .actor { position: absolute; bottom: 0; width: 46%; }
+  .actor img { width: 100%; height: auto; display: block; }
+  .actor-rhino { left: 0; }
+  .actor-tiger { right: 0; width: 44%; }
+  .say {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: #fffdf7;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 900;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 2px solid #0b1c36;
+  }
+  .say::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; margin-left: -5px; background: #fffdf7; border-right: 2px solid #0b1c36; border-bottom: 2px solid #0b1c36; transform: rotate(45deg); }
+  .actor-rhino { animation: idle 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  .actor-tiger { animation: idle 3.6s ease-in-out -1.8s infinite; transform-origin: 50% 100%; }
+  @keyframes idle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2deg); } }
+
+  /* ---------- 下段 ---------- */
+  .board-foot { margin-top: 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
+  .next { display: flex; align-items: center; gap: 10px; font-family: "Inter", "Noto Sans JP", sans-serif; font-weight: 900; white-space: nowrap; }
+  .next-chip { font-size: 0.75rem; background: var(--yellow); color: var(--ink); padding: 3px 8px; border-radius: 4px; }
+  .next-days { font-size: 0.8125rem; color: #9aa5b8; font-weight: 700; }
+  .board-fine { font-size: 0.8125rem; color: #8f9bb0; line-height: 1.8; max-width: 44rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .actor-rhino, .actor-tiger, .board-sec.is-done .tile.is-hit::after { animation: none; }
+  }
+
+  @media (max-width: 960px) {
+    .board-head { grid-template-columns: 1fr; gap: 24px; }
+    .score { justify-self: start; text-align: left; }
+    .score-main { justify-content: flex-start; }
+    .board-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+    .boards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .board-sec { padding-block: 44px; }
+    .head-copy h2 { font-size: 1.625rem; }
+    .odo { font-size: 5rem; }
+    .score-of { font-size: 1.75rem; }
+    .board-stage { margin-top: 28px; grid-template-columns: 1fr; grid-template-areas: "cast" "boards" "memo"; gap: 16px; }
+    .boards { grid-template-columns: 1fr; gap: 14px; }
+    .tiles { gap: 6px; }
+    .tile { aspect-ratio: 1 / 0.86; }
+    .face { padding: 4px; }
+    .face-front { align-items: center; justify-content: center; gap: 2px; }
+    .t-topic { display: none; }
+    .t-names { align-self: center; font-size: 0.9375rem; color: #6b7a91; }
+    .t-badge { align-self: center; font-size: 0.5625rem; padding: 2px 4px; }
+    .cast { height: 150px; max-width: 300px; width: 100%; margin-inline: auto; margin-top: 40px; }
+    .memo { min-height: 0; }
+    .board-foot { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  const sec = document.querySelector<HTMLElement>(".board-sec");
+  if (sec) {
+    const tiles = [...sec.querySelectorAll<HTMLButtonElement>(".tile")];
+    const memoAi = sec.querySelector<HTMLElement>(".memo-ai")!;
+    const memoQ = sec.querySelector<HTMLElement>(".memo-q")!;
+    const memoA = sec.querySelector<HTMLElement>(".memo-a")!;
+    const odo = sec.querySelector<HTMLElement>(".odo")!;
+    const namesEl = sec.querySelector<HTMLElement>(".names-count")!;
+    const sayR = sec.querySelector<HTMLElement>(".say-rhino")!;
+    const sayT = sec.querySelector<HTMLElement>(".say-tiger")!;
+    const tiger = sec.querySelector<HTMLElement>(".actor-tiger")!;
+    const sparks = sec.querySelector<HTMLElement>(".sparks")!;
+    const hitTile = tiles.find((t) => t.dataset.hit === "1");
+
+    // 調査メモ
+    const show = (t: HTMLButtonElement) => {
+      tiles.forEach((x) => {
+        x.classList.toggle("is-selected", x === t);
+        x.setAttribute("aria-pressed", x === t ? "true" : "false");
+      });
+      memoAi.textContent = t.dataset.aiName ?? "";
+      memoQ.textContent = `「${t.dataset.question}」`;
+      const n = t.dataset.names;
+      memoA.innerHTML =
+        t.dataset.hit === "1"
+          ? `答えに挙がった会社・団体 ${n}件。<b>SAIMONは${t.dataset.note || "名前あり"}。</b>`
+          : `答えに挙がった会社・団体 ${n}件。SAIMONの名前は、ありませんでした。`;
+    };
+    tiles.forEach((t) => {
+      t.addEventListener("click", () => show(t));
+      t.addEventListener("mouseenter", () => show(t));
+      t.addEventListener("focus", () => show(t));
+    });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (hitTile && reduce) {
+      show(hitTile);
+      sec.classList.add("is-done");
+    }
+
+    // 次の計測まで
+    const next = sec.dataset.next;
+    const daysEl = sec.querySelector<HTMLElement>(".next-days");
+    if (next && daysEl) {
+      const d = Math.ceil((new Date(`${next}T00:00:00+09:00`).getTime() - Date.now()) / 86400000);
+      if (d > 0) {
+        daysEl.textContent = `あと${d}日`;
+        daysEl.hidden = false;
+      }
+    }
+
+    if (!reduce) {
+      memoAi.textContent = "15の質問 × 2つのAI";
+      memoQ.textContent = "……調査中";
+      memoA.textContent = "";
+      gsap.registerPlugin(ScrollTrigger);
+      const misses = tiles.filter((t) => t !== hitTile);
+      const hitInner = hitTile?.querySelector(".tile-inner");
+      // 横に縮めて表裏を入れ替え、広げて戻す（3Dの裏面処理に頼らないので Safari でも同じに見える）
+      const flip = (t: HTMLElement, open = 0.22, back = "back.out(1.8)") => {
+        const inner = t.querySelector(".tile-inner")!;
+        return gsap
+          .timeline()
+          .to(inner, { scaleX: 0, duration: 0.16, ease: "power2.in" })
+          .call(() => t.classList.add("is-open"))
+          .to(inner, { scaleX: 1, duration: open, ease: back });
+      };
+      const totalNames = Number(namesEl.dataset.count);
+      const counter = { v: 0, n: 0 };
+
+      sec.classList.add("is-armed");
+      odo.textContent = "0";
+      namesEl.textContent = "0";
+      const hlEl = sec.querySelector<HTMLElement>(".score-names .hl");
+      const hlText = hlEl?.textContent ?? "";
+      if (hlEl) hlEl.textContent = "0件";
+      sayR.textContent = sayR.dataset.before ?? "";
+      sayT.textContent = sayT.dataset.before ?? "";
+
+      const burst = () => {
+        if (!hitTile) return;
+        const box = sec.querySelector<HTMLElement>(".boards")!.getBoundingClientRect();
+        const r = hitTile.getBoundingClientRect();
+        const cx = r.left - box.left + r.width / 2;
+        const cy = r.top - box.top + r.height / 2;
+        const colors = ["#ffcf55", "#0066ff", "#ffffff", "#ffcf55", "#7fb2ff"];
+        for (let i = 0; i < 26; i++) {
+          const s = document.createElement("i");
+          s.style.background = colors[i % colors.length];
+          s.style.left = `${cx}px`;
+          s.style.top = `${cy}px`;
+          sparks.appendChild(s);
+          const a = (Math.PI * 2 * i) / 26 + Math.random() * 0.3;
+          const dist = 50 + Math.random() * 70;
+          gsap.fromTo(
+            s,
+            { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
+            {
+              x: Math.cos(a) * dist,
+              y: Math.sin(a) * dist + 30,
+              rotation: Math.random() * 360,
+              scale: 0.4,
+              opacity: 0,
+              duration: 1 + Math.random() * 0.5,
+              ease: "power2.out",
+              onComplete: () => s.remove(),
+            },
+          );
+        }
+      };
+
+      const tl = gsap.timeline({ paused: true });
+      misses.forEach((t, i) => tl.add(flip(t), i * 0.05));
+      tl.to(counter, { n: totalNames, duration: misses.length * 0.05 + 0.4, ease: "none", onUpdate: () => (namesEl.textContent = String(Math.round(counter.n))) }, 0)
+        .call(() => (sayT.textContent = "あれ？"), [], ">-0.6");
+      if (hitInner && hitTile) {
+        tl.to(hitTile, { scale: 1.18, duration: 0.25, ease: "power2.out" }, "+=0.35")
+          .add(flip(hitTile, 0.4, "back.out(2.6)"), "<")
+          .to(hitTile, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" })
+          .call(burst, [], "<")
+          .to(counter, { v: 1, duration: 0.5, ease: "power1.out", onUpdate: () => (odo.textContent = String(Math.round(counter.v))) }, "<")
+          .fromTo(odo, { scale: 1 }, { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, ease: "power1.out" }, "<0.2")
+          .call(() => {
+            sayT.textContent = sayT.dataset.after ?? "";
+            if (hlEl) hlEl.textContent = hlText;
+          }, [], "<")
+          .to(tiger, { y: -26, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 3 }, "<")
+          .call(() => (sayR.textContent = sayR.dataset.after ?? ""), [], "+=0.6");
+      }
+      tl.call(() => {
+        if (hitTile) show(hitTile);
+        sec.classList.remove("is-armed");
+        sec.classList.add("is-done");
+        gsap.set(tiles.map((t) => t.querySelector(".tile-inner")), { clearProps: "transform" });
+      });
+
+      ScrollTrigger.create({
+        trigger: sec.querySelector(".boards"),
+        start: "top 72%",
+        once: true,
+        onEnter: () => tl.play(),
+      });
+    }
+  }
+</script>

@@ -75,3 +75,26 @@ export const labVisibility = {
   total: 30,
   next: "2026.12.19",
 };
+
+// 30マス調査（2026-12-01）の中身。元データ: ~/projects/saimon/saimon-kouhou/data/ai-check/2026-12-01/*-summary.json の 1〜15 問目
+// （16問目の「株式会社SAIMONはどんな会社？」は社名を直接聞くので30マスに入れない）。names はAIの答えに名前が挙がった会社・団体の数。topic の「|」は改行してよい位置。
+export interface LabCell { hit: boolean; names: number; note?: string }
+export interface LabQuestion { topic: string; question: string; chatgpt: LabCell; google: LabCell }
+
+export const labBoard: LabQuestion[] = [
+  { topic: "AI研修の|助成金", question: "AI研修に使える助成金はある？条件は？", chatgpt: { hit: false, names: 5 }, google: { hit: false, names: 4 } },
+  { topic: "生成AI研修|のおすすめ", question: "企業向けの生成AI研修、おすすめは？", chatgpt: { hit: false, names: 14 }, google: { hit: false, names: 10 } },
+  { topic: "AI研修の|費用", question: "AI研修の費用の相場は？", chatgpt: { hit: false, names: 19 }, google: { hit: false, names: 9 } },
+  { topic: "ChatGPTの|セキュリティ", question: "ChatGPTを社内で使うとき、セキュリティは大丈夫？", chatgpt: { hit: false, names: 5 }, google: { hit: false, names: 10 } },
+  { topic: "AI顧問|とは", question: "AI顧問とは？どんなサービス？", chatgpt: { hit: false, names: 16 }, google: { hit: false, names: 8 } },
+  { topic: "AI導入の|相談先", question: "中小企業がAIの導入を相談できるところは？", chatgpt: { hit: false, names: 9 }, google: { hit: false, names: 12 } },
+  { topic: "インスタ代行|の相場", question: "インスタ運用代行の相場は？", chatgpt: { hit: false, names: 15 }, google: { hit: false, names: 8 } },
+  { topic: "インスタ代行|のおすすめ", question: "インスタ運用代行、おすすめの会社は？", chatgpt: { hit: false, names: 16 }, google: { hit: false, names: 10 } },
+  { topic: "インスタ集客|のコツ", question: "インスタで集客するコツは？", chatgpt: { hit: false, names: 4 }, google: { hit: false, names: 8 } },
+  { topic: "デザインの|サブスク", question: "デザインのサブスク、おすすめを比較して。", chatgpt: { hit: true, names: 10, note: "6番目に登場" }, google: { hit: false, names: 7 } },
+  { topic: "チラシ作成|の相場", question: "チラシの作成を依頼すると、料金の相場は？", chatgpt: { hit: false, names: 9 }, google: { hit: false, names: 8 } },
+  { topic: "中小企業|の採用", question: "中小企業の採用が難しい。どうすればいい？", chatgpt: { hit: false, names: 5 }, google: { hit: false, names: 9 } },
+  { topic: "採用サイト|制作会社", question: "採用サイトの制作会社の選び方は？", chatgpt: { hit: false, names: 11 }, google: { hit: false, names: 6 } },
+  { topic: "大阪の|AI研修", question: "大阪でAI研修をしてくれる会社は？", chatgpt: { hit: false, names: 10 }, google: { hit: false, names: 11 } },
+  { topic: "大阪の|インスタ代行", question: "大阪でインスタ運用代行を頼める会社は？", chatgpt: { hit: false, names: 12 }, google: { hit: false, names: 8 } },
+];
