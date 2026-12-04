@@ -1,6 +1,7 @@
 // SAIMON調査室（/lab/）のデータ。各SNSのプロフィールのリンク先はこのページにそろえる。
 // 計画書: ~/Claude Code/tasks/saimon-kouhou-plan.md
 // 新しい回を公開したら episodes の先頭に足す（youtubeId を入れると「動画を見る」がその回に向く）。
+// 投稿の曜日は ~/Claude Code/tasks/saimon-kouhou-plan.md に合わせる（2026-12-02〜 動画 月火木金・note 水土）。
 
 export interface LabChannel {
   key: "youtube" | "x" | "instagram" | "note";
@@ -20,8 +21,8 @@ export const labChannels: LabChannel[] = [
     handle: "@saimon調査室",
     url: "https://www.youtube.com/@saimon調査室",
     role: "調査の動画をまとめて見られる場所",
-    cadence: "火・金",
-    days: [1, 4],
+    cadence: "月・火・木・金",
+    days: [0, 1, 3, 4],
   },
   {
     key: "instagram",
@@ -29,8 +30,8 @@ export const labChannels: LabChannel[] = [
     handle: "@saimon_lab_2020",
     url: "https://www.instagram.com/saimon_lab_2020/",
     role: "リールと図解で、調査の要点を",
-    cadence: "火・金",
-    days: [1, 4],
+    cadence: "月・火・木・金",
+    days: [0, 1, 3, 4],
   },
   {
     key: "x",
@@ -46,8 +47,8 @@ export const labChannels: LabChannel[] = [
     handle: "saimon_lab",
     url: "https://note.com/saimon_lab",
     role: "動画に入りきらない調査の全文",
-    cadence: "木",
-    days: [3],
+    cadence: "水・土",
+    days: [2, 5],
   },
 ];
 
@@ -63,12 +64,22 @@ export interface LabEpisode {
 
 export const labEpisodes: LabEpisode[] = [
   {
+    no: 2,
+    series: "挑戦編",
+    title: "質問を15個つくって、AIに聞いた",
+    researchedOn: "2026.12.01",
+    summary: "お客さまがAIに聞きそうな15の質問を、ChatGPTとGoogleのAIモードに。30マスのうち、SAIMONの名前が出たのは1マスだけでした。",
+    image: "lab/ep02.webp",
+    youtubeId: "uIfgfKv2Cac",
+  },
+  {
     no: 1,
     series: "挑戦編",
     title: "ChatGPTに「大阪のAI研修会社」を聞いてみた",
     researchedOn: "2026.11.29",
     summary: "TOP5に、SAIMONの名前はありませんでした。ここから、AIに候補として挙げてもらえる会社を目指します。",
     image: "lab/ep01.webp",
+    youtubeId: "l6K18wWO8uE",
   },
 ];
 

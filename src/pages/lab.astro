@@ -23,12 +23,12 @@ const heroLines = [["rhino", "公開実験、記録中です。"], ["tiger", `�
 
 const dayNames = ["月", "火", "水", "木", "金", "土", "日"];
 const week = [
-  { d: "月" },
+  { d: "月", kind: "動画" },
   { d: "火", kind: "動画" },
-  { d: "水" },
-  { d: "木", kind: "note" },
+  { d: "水", kind: "note" },
+  { d: "木", kind: "動画" },
   { d: "金", kind: "動画" },
-  { d: "土" },
+  { d: "土", kind: "note" },
   { d: "日" },
 ];
 
@@ -231,7 +231,7 @@ const jsonLd = {
                           <div class="tabs"><span>ホーム</span><span class="on">ショート</span><span>動画</span></div>
                           <div class="yt-grid">
                             <div class="yt-short"><img src={`${base}${latest.image}`} alt="" loading="lazy" /><span class="yt-cap">{latest.title}</span></div>
-                            <div class="yt-short next"><span class="next-mark">NEXT</span><span class="next-day">火・金に公開</span></div>
+                            <div class="yt-short next"><span class="next-mark">NEXT</span><span class="next-day">月・火・木・金</span></div>
                             <div class="yt-short soon soon-ink"><span>調査中</span></div>
                             <div class="yt-short soon soon-dot"><span>?</span></div>
                           </div>
@@ -253,10 +253,10 @@ const jsonLd = {
                             <span class="tile tile-img"><img src={`${base}${latest.image}`} alt="" loading="lazy" /></span>
                             <span class="tile tile-ink">調査中</span>
                             <span class="tile tile-yellow">?</span>
-                            <span class="tile tile-blue">火</span>
+                            <span class="tile tile-blue">#3</span>
                             <span class="tile tile-paper">AI</span>
-                            <span class="tile tile-ink2">金</span>
-                            <span class="tile tile-yellow2">#2</span>
+                            <span class="tile tile-ink2">週4</span>
+                            <span class="tile tile-yellow2">#1</span>
                             <span class="tile tile-ink">近日</span>
                             <span class="tile tile-blue2">?</span>
                           </div>
@@ -276,7 +276,7 @@ const jsonLd = {
                             <img class="ava sm" src={`${base}lab/rhino.webp`} alt="" loading="lazy" />
                             <div class="x-post-body">
                               <p class="x-post-meta"><strong>SAIMON調査室</strong> <span>{c.handle}</span></p>
-                              <p class="x-post-text">ChatGPTに「大阪のAI研修会社」を聞いてみた。TOP5に、SAIMONの名前はありませんでした。</p>
+                              <p class="x-post-text">お客さんが聞きそうな質問を15個つくって、ChatGPTとGoogleのAIモードに聞きました。30マス中、SAIMONの名前が出たのは1マスだけ。</p>
                               <span class="x-media"><img src={`${base}${latest.image}`} alt="" loading="lazy" /></span>
                             </div>
                           </div>
@@ -299,9 +299,9 @@ const jsonLd = {
                           <p class="bio">{c.role}</p>
                           <span class="pill pill-outline">フォロー</span>
                           <div class="note-card">
-                            <div class="note-thumb"><span>調査の全文</span><b>#{latest.no}</b></div>
-                            <p class="note-title">{latest.title}</p>
-                            <p class="note-meta">毎週木曜に更新</p>
+                            <div class="note-thumb"><span>SAIMON調査室</span><b>#1</b></div>
+                            <p class="note-title">調査室はじめます</p>
+                            <p class="note-meta">毎週 水・土に更新</p>
                           </div>
                           <div class="note-card ghost">
                             <div class="note-thumb"><span>次の調査</span><b>?</b></div>
