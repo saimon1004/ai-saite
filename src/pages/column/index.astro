@@ -1,0 +1,54 @@
+---
+import SinglePageLayout from "../../layouts/SinglePageLayout.astro";
+import PageBanner from "../../components/common/PageBanner.astro";
+import Budoux from "../../components/common/Budoux.astro";
+import { company } from "../../data/company";
+import { columns } from "../../data/columns";
+
+const pageUrl = `${company.url}/column/`;
+const list = [...columns].sort((a, b) => (b.updated ?? b.published).localeCompare(a.updated ?? a.published));
+const fmt = (d: string) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}年${Number(m)}月${Number(dd)}日`);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      url: pageUrl,
+      name: `コラム｜${company.name}`,
+      inLanguage: "ja",
+      publisher: { "@id": `${company.url}/#organization` },
+      hasPart: list.map((c) => ({ "@type": "Article", headline: c.title, url: `${pageUrl}${c.slug}/` })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "コラム", item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<SinglePageLayout title="コラム｜株式会社SAIMON" description="AI研修の費用と助成金、インスタ運用代行の相場、AI顧問とは何かなど、よく聞かれる質問に、料金と公的な資料をもとに答えるコラムです。" jsonLd={jsonLd}>
+  <PageBanner eyebrow="Column" title="コラム" lead="よく聞かれる質問に、料金と公的な資料をもとに答えます。" image="solutions/solution-training.jpg" breadcrumb={[{ label: "ホーム", href: "/" }, { label: "コラム" }]} />
+
+  <section class="saimon-section bg-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <ul class="divide-y divide-border border-y border-border">
+        {list.map((c) => (
+          <li class="py-6">
+            <a href={`/column/${c.slug}/`} class="group block">
+              <p class="text-xs text-text-secondary">{fmt(c.updated ?? c.published)}</p>
+              <h2 class="jp-budoux mt-1 text-lg sm:text-xl font-heading font-black text-navy group-hover:text-teal transition-colors">{c.title}</h2>
+              <p class="jp-budoux mt-2 text-sm leading-relaxed text-text-primary">{c.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Budoux />
+</SinglePageLayout>
