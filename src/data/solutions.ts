@@ -53,7 +53,7 @@ export const learnSolutions: Solution[] = [
     image: "recruit-hp/assets/hero-ai-jitsumu-poster.png",
     href: "/recruit-hp/",
     target: "採用HPを自社で更新したい人事担当",
-    price: "1社80万円〜（2名・3日間）",
+    price: "1社80万円〜（税別・2名・3日間）",
     badge: { label: "人気", tone: "popular" },
   },
 ];
