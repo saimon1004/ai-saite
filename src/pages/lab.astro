@@ -159,11 +159,11 @@ const jsonLd = {
         <div class="vis-copy">
           <p class="eyebrow">FILE 03 ・ CHALLENGE</p>
           <h2 id="vis-title" class="jp-budoux">SAIMONは、AIに紹介される会社になれるか。</h2>
-          <p class="jp-budoux">同じ4つの質問を、同じ3つのAIに毎月聞き直します。名前が挙がった回数を、ここに記録していきます。</p>
+          <p class="jp-budoux">同じ15の質問を、ChatGPTとGoogleのAIモードに聞き直します。答えにSAIMONの名前が挙がったマスを、ここに記録していきます。</p>
         </div>
         <figure class="meter">
           <p class="meter-num"><strong>{labVisibility.hits}</strong><span>/ {labVisibility.total}</span></p>
-          <div class="cells" role="img" aria-label={`${labVisibility.total}回中${labVisibility.hits}回、名前が挙がった`}>
+          <div class="cells" role="img" aria-label={`${labVisibility.total}マス中${labVisibility.hits}マスで名前が挙がった`}>
             {Array.from({ length: labVisibility.total }, (_, i) => <span class={i < labVisibility.hits ? "hit" : ""} />)}
           </div>
           <figcaption>{labVisibility.measuredOn} 時点 ・ 次の計測 {labVisibility.next}</figcaption>
@@ -573,7 +573,7 @@ const jsonLd = {
   .meter-num { font-family: "Inter", sans-serif; font-weight: 900; line-height: 1; display: flex; align-items: baseline; gap: 10px; }
   .meter-num strong { font-size: 5.5rem; color: #fff; }
   .meter-num span { font-size: 2rem; color: #7f8ba0; }
-  .cells { margin-top: 20px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 26rem; }
+  .cells { margin-top: 20px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 26rem; }
   .cells span { aspect-ratio: 1; border-radius: 6px; border: 2px solid #3a4d6e; }
   .cells span.hit { background: var(--blue); border-color: var(--blue); }
   .meter figcaption { margin-top: 16px; font-size: 0.875rem; color: #9aa5b8; font-weight: 500; }

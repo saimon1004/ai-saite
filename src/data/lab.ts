@@ -67,10 +67,11 @@ export const labEpisodes: LabEpisode[] = [
   },
 ];
 
-// 挑戦編の計測（同じ4つの質問を、同じ3つのAIに聞く）
+// 挑戦編の計測（同じ15の質問を、ChatGPT と Google のAIモードに聞く＝30マス）
+// 記録: ~/projects/saimon/saimon-kouhou/data/ai-check/ 、経緯: ~/Claude Code/tasks/saimon-kaizen-log.md
 export const labVisibility = {
-  measuredOn: "2026.11.20",
-  hits: 3,
-  total: 12,
+  measuredOn: "2026.12.01",
+  hits: 1,
+  total: 30,
   next: "2026.12.19",
 };
