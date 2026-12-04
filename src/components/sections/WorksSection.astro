@@ -1,32 +1,40 @@
 ---
-// サブスクデザインLP（/subsc-design/）で公開済みの制作実績と同じ匿名表記を使用
+// サブスクデザインLP（/subsc-design/#works）と同じく、SAIMON調査室で実際につくった制作物を載せる
 const base = import.meta.env.BASE_URL;
 
 interface Work {
   tag: string;
-  client: string;
+  caption: string;
   image: string;
   alt: string;
+  width: number;
+  height: number;
 }
 
 const works: Work[] = [
   {
-    tag: "結婚式場LP",
-    client: "大手冠婚葬祭グループ様",
-    image: "subsc-design/assets/work-wedding.jpg",
-    alt: "温かな光に包まれた結婚式場のイメージ",
+    tag: "ショート動画",
+    caption: "#2 15の質問をAIに聞いた回",
+    image: "subsc-design/assets/works/ep02.webp",
+    alt: "SAIMON調査室 #2 の動画の画面",
+    width: 540,
+    height: 960,
   },
   {
-    tag: "葬儀保険LP",
-    client: "少額短期保険様",
-    image: "subsc-design/assets/work-flower.jpg",
-    alt: "白い菊とユリの上品なアレンジメントのイメージ",
+    tag: "ショート動画",
+    caption: "#1 大阪のAI研修会社を聞いた回",
+    image: "subsc-design/assets/works/ep01.webp",
+    alt: "SAIMON調査室 #1 の動画の画面",
+    width: 540,
+    height: 960,
   },
   {
-    tag: "イベントチラシ",
-    client: "互助会代理店様",
-    image: "subsc-design/assets/work-event.jpg",
-    alt: "ネイビーと金の招待状・ギフトのイメージ",
+    tag: "報告書PDF",
+    caption: "無料AI推薦チェックの報告書（見本）",
+    image: "subsc-design/assets/works/ai-check-report.webp",
+    alt: "無料AI推薦チェックの報告書の表紙",
+    width: 900,
+    height: 1273,
   },
 ];
 ---
@@ -36,28 +44,34 @@ const works: Work[] = [
     <div class="text-center mb-8">
       <p class="saimon-eyebrow">制作実績</p>
       <h2 class="mt-3 text-2xl sm:text-3xl font-heading font-black text-navy leading-tight" style="text-wrap: balance;">
-        <span class="whitespace-nowrap">「任せる」の実績——</span><wbr /><span class="whitespace-nowrap">プロがつくると</span><wbr /><span class="whitespace-nowrap">こうなる</span>
+        <span class="whitespace-nowrap">SAIMON調査室で、</span><wbr /><span class="whitespace-nowrap">実際につくったもの</span>
       </h2>
       <p class="mt-4 max-w-2xl mx-auto text-sm text-text-secondary leading-relaxed">
-        サブスクデザインで制作したLP・クリエイティブの一部をご紹介します。
+        <span class="whitespace-nowrap">自社の発信の動画・報告書も、</span><wbr /><span class="whitespace-nowrap">サブスクデザインと同じ流れでつくっています。</span>
       </p>
     </div>
     <div class="grid gap-5 sm:grid-cols-3">
       {works.map((w) => (
         <article class="saimon-card overflow-hidden">
-          <div class="aspect-[3/2] overflow-hidden">
-            <img src={`${base}${w.image}`} alt={w.alt} class="h-full w-full object-cover" loading="lazy" width="900" height="599" />
+          <div class="aspect-[4/5] overflow-hidden bg-navy/5">
+            <img src={`${base}${w.image}`} alt={w.alt} class="h-full w-full object-cover object-top" loading="lazy" width={w.width} height={w.height} />
           </div>
           <div class="p-5">
             <p class="text-xs font-bold text-teal">{w.tag}</p>
-            <p class="mt-1 text-sm font-heading font-black text-navy">{w.client}</p>
+            <p class="mt-1 text-sm font-heading font-black text-navy">{w.caption}</p>
           </div>
         </article>
       ))}
     </div>
-    <div class="mt-8 text-center">
-      <a href="/subsc-design/" class="inline-flex items-center gap-2 text-sm font-bold text-teal hover:text-teal-dark transition-colors">
+    <div class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3">
+      <a href="/subsc-design/#works" class="inline-flex items-center gap-2 text-sm font-bold text-teal hover:text-teal-dark transition-colors">
         サブスクデザインの詳細を見る
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+      <a href="/lab/" class="inline-flex items-center gap-2 text-sm font-bold text-teal hover:text-teal-dark transition-colors">
+        SAIMON調査室を見る
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
         </svg>
