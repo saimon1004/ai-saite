@@ -122,19 +122,116 @@ const jsonLd = {
             <div class="peek-actor" set:html={actor("tiger")} />
           </div>
         </header>
-        <ol class="ledger">
+        <ul class="phones">
           {labChannels.map((c) => (
-            <li class="rv">
-              <a class="ledger-row" href={encodeURI(c.url)} target="_blank" rel="noopener">
-                <span class={`ledger-icon is-${c.key}`}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[c.key].path} /></svg>
-                </span>
-                <span class="ledger-name">
-                  <strong>{c.name}</strong>
-                  <span class="handle">{c.handle}</span>
-                </span>
-                <span class="ledger-role jp-budoux">{c.role}</span>
-                <span class="ledger-cadence">
+            <li class={`ph-item rv is-${c.key}`}>
+              <a class="ph-link" href={encodeURI(c.url)} target="_blank" rel="noopener" aria-label={`${c.name}（${c.handle}）を開く`}>
+                <div class="device" aria-hidden="true">
+                  <span class="island"></span>
+                  <div class={`screen scr-${c.key}`}>
+                    <div class="status"><span>9:41</span><span class="st-icons"><i></i><i></i><i></i></span></div>
+                    <div class="scroller">
+                      {c.key === "youtube" && (
+                        <Fragment>
+                          <div class="app-bar"><span class="yt-logo"><svg viewBox="0 0 24 24"><path d={siYoutube.path} /></svg>YouTube</span><span class="bar-dots"><i></i><i></i></span></div>
+                          <div class="yt-banner"><span class="yt-banner-logo">S<b>AI</b>MON <em>調査室</em></span></div>
+                          <div class="prof">
+                            <img class="ava" src={`${base}lab/rhino.webp`} alt="" loading="lazy" />
+                            <div class="prof-txt"><strong>SAIMON調査室</strong><span>{c.handle}</span></div>
+                          </div>
+                          <p class="bio">{c.role}</p>
+                          <span class="pill pill-black">チャンネル登録</span>
+                          <div class="tabs"><span>ホーム</span><span class="on">ショート</span><span>動画</span></div>
+                          <div class="yt-grid">
+                            <div class="yt-short"><img src={`${base}${latest.image}`} alt="" loading="lazy" /><span class="yt-cap">{latest.title}</span></div>
+                            <div class="yt-short next"><span class="next-mark">NEXT</span><span class="next-day">火・金に公開</span></div>
+                            <div class="yt-short soon soon-ink"><span>調査中</span></div>
+                            <div class="yt-short soon soon-dot"><span>?</span></div>
+                          </div>
+                        </Fragment>
+                      )}
+                      {c.key === "instagram" && (
+                        <Fragment>
+                          <div class="app-bar"><strong class="ig-handle">{c.handle.replace("@", "")}</strong><span class="bar-dots"><i></i><i></i></span></div>
+                          <div class="ig-head">
+                            <span class="ig-ring"><img class="ava" src={`${base}lab/tiger.webp`} alt="" loading="lazy" /></span>
+                            <div class="ig-name"><strong>SAIMON調査室</strong><span>AIに聞いて、試して、見せる。</span></div>
+                          </div>
+                          <p class="bio">{c.role}</p>
+                          <div class="ig-btns"><span class="pill pill-blue">フォロー</span><span class="pill pill-gray">メッセージ</span></div>
+                          <div class="ig-hl">
+                            {["AI研修", "インスタ", "デザイン", "調査"].map((h, i) => <span class={`hl hl-${i}`}><i></i>{h}</span>)}
+                          </div>
+                          <div class="ig-grid">
+                            <span class="tile tile-img"><img src={`${base}${latest.image}`} alt="" loading="lazy" /></span>
+                            <span class="tile tile-ink">調査中</span>
+                            <span class="tile tile-yellow">?</span>
+                            <span class="tile tile-blue">火</span>
+                            <span class="tile tile-paper">AI</span>
+                            <span class="tile tile-ink2">金</span>
+                            <span class="tile tile-yellow2">#2</span>
+                            <span class="tile tile-ink">近日</span>
+                            <span class="tile tile-blue2">?</span>
+                          </div>
+                        </Fragment>
+                      )}
+                      {c.key === "x" && (
+                        <Fragment>
+                          <div class="x-banner"></div>
+                          <div class="x-head">
+                            <img class="ava" src={`${base}lab/tiger.webp`} alt="" loading="lazy" />
+                            <span class="pill pill-white">フォロー</span>
+                          </div>
+                          <div class="x-name"><strong>SAIMON調査室</strong><span>{c.handle}</span></div>
+                          <p class="bio">{c.role}</p>
+                          <div class="tabs x-tabs"><span class="on">ポスト</span><span>返信</span><span>メディア</span></div>
+                          <div class="x-post">
+                            <img class="ava sm" src={`${base}lab/rhino.webp`} alt="" loading="lazy" />
+                            <div class="x-post-body">
+                              <p class="x-post-meta"><strong>SAIMON調査室</strong> <span>{c.handle}</span></p>
+                              <p class="x-post-text">ChatGPTに「大阪のAI研修会社」を聞いてみた。TOP5に、SAIMONの名前はありませんでした。</p>
+                              <span class="x-media"><img src={`${base}${latest.image}`} alt="" loading="lazy" /></span>
+                            </div>
+                          </div>
+                          <div class="x-post">
+                            <img class="ava sm" src={`${base}lab/tiger.webp`} alt="" loading="lazy" />
+                            <div class="x-post-body">
+                              <p class="x-post-meta"><strong>SAIMON調査室</strong> <span>{c.handle}</span></p>
+                              <p class="x-post-text">次の計測は12月19日。同じ15の質問を、もう一度AIに聞きます。</p>
+                            </div>
+                          </div>
+                        </Fragment>
+                      )}
+                      {c.key === "note" && (
+                        <Fragment>
+                          <div class="app-bar"><span class="note-logo"><svg viewBox="0 0 24 24"><path d={siNote.path} /></svg>note</span><span class="bar-dots"><i></i><i></i></span></div>
+                          <div class="note-creator">
+                            <img class="ava" src={`${base}lab/rhino.webp`} alt="" loading="lazy" />
+                            <div class="prof-txt"><strong>SAIMON調査室</strong><span>{c.handle}</span></div>
+                          </div>
+                          <p class="bio">{c.role}</p>
+                          <span class="pill pill-outline">フォロー</span>
+                          <div class="note-card">
+                            <div class="note-thumb"><span>調査の全文</span><b>#{latest.no}</b></div>
+                            <p class="note-title">{latest.title}</p>
+                            <p class="note-meta">毎週木曜に更新</p>
+                          </div>
+                          <div class="note-card ghost">
+                            <div class="note-thumb"><span>次の調査</span><b>?</b></div>
+                          </div>
+                        </Fragment>
+                      )}
+                    </div>
+                    <div class="navbar"><i class="on"></i><i></i><i class="plus"></i><i></i><i class="me"></i></div>
+                    <span class="home-bar"></span>
+                  </div>
+                </div>
+                <div class="ph-cap">
+                  <span class={`ledger-icon is-${c.key}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[c.key].path} /></svg></span>
+                  <span class="ph-cap-txt"><strong>{c.name}</strong><span class="handle">{c.handle}</span></span>
+                  <svg class="ledger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+                </div>
+                <div class="ph-when">
                   {c.days ? (
                     <span class="mini-week" aria-label={`毎週 ${c.cadence}`}>
                       {dayNames.map((d, i) => <i class={c.days!.includes(i) ? "on" : ""}>{d}</i>)}
@@ -142,12 +239,11 @@ const jsonLd = {
                   ) : (
                     <span class="cad-text">{c.cadence}</span>
                   )}
-                </span>
-                <svg class="ledger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+                </div>
               </a>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
 
@@ -785,6 +881,159 @@ const jsonLd = {
     .cta-cast .cast-slot { bottom: 44px; }
     .cta-cast .slot-tiger { bottom: 40px; }
   }
+
+  /* ===== 調査の置き場所: スマホ4台（2026-12-04） ===== */
+  .phones { list-style: none; margin: 8px 0 0; padding: 24px 0 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; align-items: start; }
+  .ph-item:nth-child(even) { margin-top: 48px; }
+  .ph-link { display: block; color: var(--ink); text-decoration: none; }
+  .ph-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; border-radius: 12px; }
+  .device {
+    position: relative; width: 100%; max-width: 260px; margin-inline: auto; aspect-ratio: 9 / 19.2;
+    padding: 9px; border-radius: 42px;
+    background: linear-gradient(145deg, #3b4150 0%, #171a21 38%, #2a2f3a 70%, #0e1015 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.16), inset 0 0 0 4px #0b0d12, 0 2px 0 #0b0d12, 0 34px 50px -24px rgba(16,39,72,0.55), 0 14px 22px -14px rgba(16,39,72,0.4);
+    transform: perspective(1200px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) translateY(var(--ty, 0));
+    transition: transform 0.5s cubic-bezier(0.25, 1.2, 0.4, 1), box-shadow 0.5s;
+  }
+  .device::before, .device::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #2a2f3a; }
+  .device::before { left: -3px; top: 22%; height: 9%; box-shadow: 0 -38px 0 #2a2f3a; }
+  .device::after { right: -3px; top: 28%; height: 14%; }
+  .ph-link:hover .device { --ty: -12px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.2), inset 0 0 0 4px #0b0d12, 0 2px 0 #0b0d12, 0 48px 60px -26px rgba(16,39,72,0.6), 0 18px 26px -14px rgba(16,39,72,0.45); }
+  .island { position: absolute; z-index: 3; top: 17px; left: 50%; width: 30%; height: 4.4%; margin-left: -15%; border-radius: 999px; background: #000; }
+  .screen { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: #fff; color: #0f0f0f; container-type: inline-size; isolation: isolate; }
+  .screen::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 32%); mix-blend-mode: soft-light; }
+  .status { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; height: 12cqw; padding: 1cqw 8cqw 0 10cqw; font: 700 4.6cqw/1 "Inter", sans-serif; }
+  .status { background: #fff; transition: background 0.4s; }
+  .scr-x .status { background: transparent; }
+  .ph-link:hover .scr-x .status { background: #000; }
+  .st-icons { display: flex; gap: 1.4cqw; align-items: flex-end; }
+  .st-icons i { display: block; width: 1.6cqw; background: currentColor; border-radius: 1px; }
+  .st-icons i:nth-child(1) { height: 2cqw; } .st-icons i:nth-child(2) { height: 3cqw; } .st-icons i:nth-child(3) { width: 6cqw; height: 3cqw; border-radius: 1.2cqw; }
+  .scroller { padding-top: 13cqw; font-size: 4.2cqw; line-height: 1.45; transition: transform 2.6s cubic-bezier(0.45, 0, 0.2, 1); }
+  .ph-link:hover .scroller { transform: translateY(-24%); }
+  .scroller img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* 共通パーツ */
+  .app-bar { display: flex; justify-content: space-between; align-items: center; padding: 2cqw 5cqw 3cqw; }
+  .bar-dots { display: flex; gap: 3cqw; } .bar-dots i { display: block; width: 4.6cqw; height: 4.6cqw; border-radius: 50%; border: 0.6cqw solid currentColor; opacity: 0.7; }
+  .ava { width: 17cqw !important; height: 17cqw !important; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: #f5f0e3; border: 0.6cqw solid #fff; flex: none; }
+  .ava.sm { width: 10cqw !important; height: 10cqw !important; }
+  .prof, .note-creator { display: flex; align-items: center; gap: 3.5cqw; padding: 3cqw 5cqw 0; }
+  .prof-txt { display: flex; flex-direction: column; min-width: 0; }
+  .prof-txt strong, .ig-name strong, .x-name strong { font-size: 5cqw; font-weight: 800; }
+  .prof-txt span, .x-name span { font-size: 3.6cqw; color: #606060; }
+  .bio { margin: 2.5cqw 5cqw 0; font-size: 3.6cqw; color: #3a3a3a; line-height: 1.5; }
+  .pill { display: block; margin: 3cqw 5cqw 0; padding: 2.2cqw 0; border-radius: 999px; text-align: center; font-size: 3.8cqw; font-weight: 800; }
+  .pill-black { background: #0f0f0f; color: #fff; }
+  .pill-blue { background: #0095f6; color: #fff; border-radius: 2cqw; }
+  .pill-gray { background: #efefef; color: #0f0f0f; border-radius: 2cqw; }
+  .pill-white { margin: 0; padding: 1.8cqw 4.6cqw; background: #eff3f4; color: #0f1419; }
+  .pill-outline { border: 0.5cqw solid #0f0f0f; color: #0f0f0f; }
+  .tabs { display: flex; margin-top: 4cqw; border-bottom: 0.4cqw solid #e5e5e5; font-size: 3.7cqw; font-weight: 700; color: #707070; }
+  .tabs span { flex: 1; text-align: center; padding: 2.4cqw 0; }
+  .tabs .on { color: #0f0f0f; box-shadow: inset 0 -0.8cqw 0 currentColor; }
+
+  /* YouTube */
+  .yt-logo, .note-logo { display: flex; align-items: center; gap: 1.2cqw; font: 800 5.2cqw/1 "Inter", sans-serif; letter-spacing: -0.03em; }
+  .yt-logo svg { width: 7cqw; height: 7cqw; fill: #ff0000; }
+  .yt-banner { margin: 0 5cqw; height: 18cqw; border-radius: 3cqw; display: grid; place-items: center; background-color: #f5f0e3; background-image: radial-gradient(#c4cfd2 0.5cqw, transparent 0.6cqw); background-size: 3.4cqw 3.4cqw; }
+  .yt-banner-logo { font: 900 5.6cqw/1 "Inter", sans-serif; color: #102748; letter-spacing: -0.02em; }
+  .yt-banner-logo b { color: #0066ff; font-weight: 900; }
+  .yt-banner-logo em { font-style: normal; font-size: 3.6cqw; color: #fff; background: #102748; padding: 0.8cqw 1.6cqw; border-radius: 1cqw; vertical-align: 0.6cqw; font-family: "Noto Sans JP", sans-serif; }
+  .yt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; padding: 2cqw; }
+  .yt-short { position: relative; aspect-ratio: 9 / 16; border-radius: 2.4cqw; overflow: hidden; background: #f2f2f2; }
+  .yt-cap { position: absolute; inset: auto 0 0; padding: 6cqw 2cqw 2cqw; font-size: 3cqw; font-weight: 700; color: #fff; line-height: 1.35; background: linear-gradient(transparent, rgba(0,0,0,0.75)); }
+  .yt-short.next { display: grid; place-content: center; gap: 1.6cqw; text-align: center; border: 0.5cqw dashed #b9b9b9; background: #fafafa; }
+  .next-mark { font: 900 6cqw/1 "Inter", sans-serif; color: #0066ff; letter-spacing: 0.04em; }
+  .next-day { font-size: 3cqw; font-weight: 700; color: #606060; }
+
+  /* Instagram */
+  .ig-handle { font: 800 5cqw/1 "Inter", sans-serif; }
+  .ig-head { display: flex; align-items: center; gap: 4cqw; padding: 1cqw 5cqw 0; }
+  .ig-ring { padding: 0.9cqw; border-radius: 50%; background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); flex: none; }
+  .ig-ring .ava { display: block; }
+  .ig-name { display: flex; flex-direction: column; } .ig-name span { font-size: 3.5cqw; color: #555; }
+  .ig-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; margin: 3cqw 5cqw 0; } .ig-btns .pill { margin: 0; }
+  .ig-hl { display: flex; gap: 3.4cqw; padding: 4cqw 5cqw 3cqw; font-size: 2.9cqw; }
+  .hl { display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; white-space: nowrap; }
+  .hl i { display: block; width: 13cqw; height: 13cqw; border-radius: 50%; border: 0.5cqw solid #dbdbdb; box-shadow: inset 0 0 0 1cqw #fff; }
+  .hl-0 i { background: #102748; } .hl-1 i { background: #0066ff; } .hl-2 i { background: #ffcf55; } .hl-3 i { background: #f5f0e3; }
+  .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6cqw; border-top: 0.4cqw solid #efefef; padding-top: 0.6cqw; }
+  .tile { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; font: 900 6cqw/1 "Inter", "Noto Sans JP", sans-serif; }
+  .tile-ink { background: #102748; color: #fff; font-size: 4cqw; } .tile-yellow { background: #ffcf55; color: #102748; } .tile-blue { background: #0066ff; color: #fff; }
+  .tile-paper { background-color: #f5f0e3; color: #102748; background-image: radial-gradient(#c4cfd2 0.5cqw, transparent 0.6cqw); background-size: 3.4cqw 3.4cqw; } .tile-ink2 { background: #0b1c36; color: #ffcf55; }
+
+  /* X（ダーク） */
+  .scr-x { background: #000; color: #e7e9ea; }
+  .scr-x .status { color: #fff; }
+  .scr-x .scroller { padding-top: 0; }
+  .x-banner { height: 30cqw; background-color: #0066ff; background-image: radial-gradient(rgba(255,255,255,0.28) 0.6cqw, transparent 0.7cqw); background-size: 3.6cqw 3.6cqw; }
+  .x-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 5cqw; margin-top: -8.5cqw; }
+  .x-head .ava { border-color: #000; border-width: 1cqw; }
+  .x-name { display: flex; flex-direction: column; padding: 2cqw 5cqw 0; } .x-name span { color: #71767b; }
+  .scr-x .bio { color: #e7e9ea; }
+  .x-tabs { border-color: #2f3336; color: #71767b; } .x-tabs .on { color: #e7e9ea; box-shadow: inset 0 -0.8cqw 0 #1d9bf0; }
+  .x-post { display: flex; gap: 2.6cqw; padding: 3.4cqw 4cqw; border-bottom: 0.4cqw solid #2f3336; }
+  .x-post .ava { border: 0; }
+  .x-post-body { min-width: 0; }
+  .x-post-meta { margin: 0; font-size: 3.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .x-post-meta span { color: #71767b; }
+  .x-post-text { margin: 1cqw 0 0; font-size: 3.6cqw; line-height: 1.5; }
+  .x-media { display: block; margin-top: 2.4cqw; aspect-ratio: 4 / 3; border-radius: 3cqw; overflow: hidden; border: 0.4cqw solid #2f3336; }
+  .x-media img { object-position: 50% 22%; }
+
+  /* note */
+  .note-logo svg { width: 6cqw; height: 6cqw; fill: #000; }
+  .note-card { margin: 4cqw 5cqw 0; border-radius: 2.6cqw; overflow: hidden; border: 0.4cqw solid #e6e6e6; }
+  .note-thumb { position: relative; aspect-ratio: 1.91 / 1; display: grid; place-content: center; gap: 1cqw; text-align: center; background: #102748; color: #fff; }
+  .note-thumb span { font-size: 3.4cqw; font-weight: 700; color: #ffcf55; } .note-thumb b { font: 900 9cqw/1 "Inter", sans-serif; }
+  .note-title { margin: 0; padding: 2.4cqw 3cqw 0; font-size: 3.7cqw; font-weight: 800; line-height: 1.45; }
+  .note-meta { margin: 0; padding: 1cqw 3cqw 2.6cqw; font-size: 3cqw; color: #8a8a8a; }
+  .note-card.ghost .note-thumb { background: #f5f0e3; color: #102748; } .note-card.ghost .note-thumb span { color: #435676; }
+
+  /* 端末の下 */
+  .ph-cap { display: grid; grid-template-columns: 40px minmax(0, 1fr) 22px; align-items: center; gap: 12px; max-width: 260px; margin: 22px auto 0; }
+  .ph-cap .ledger-icon { width: 40px; height: 40px; border-radius: 10px; }
+  .ph-cap .ledger-icon svg { width: 20px; height: 20px; }
+  .ph-cap-txt { display: flex; flex-direction: column; min-width: 0; }
+  .ph-cap-txt strong { font: 900 1.0625rem/1.2 "Inter", "Noto Sans JP", sans-serif; }
+  .ph-cap-txt .handle { font-size: 0.8125rem; }
+  .ph-link:hover .ledger-arrow { transform: translate(3px, -3px); color: var(--blue); }
+  .ph-when { max-width: 260px; margin: 10px auto 0; padding-left: 52px; }
+
+
+  .navbar { position: absolute; z-index: 2; inset: auto 0 0; display: flex; justify-content: space-around; align-items: center; height: 17cqw; padding-bottom: 4cqw; background: #fff; border-top: 0.4cqw solid #ececec; }
+  .navbar i { display: block; width: 5.6cqw; height: 5.6cqw; border-radius: 1.4cqw; border: 0.6cqw solid #0f0f0f; opacity: 0.55; }
+  .navbar i.on { background: #0f0f0f; opacity: 1; }
+  .navbar i.plus { border-radius: 50%; width: 7.6cqw; height: 7.6cqw; }
+  .navbar i.me { border-radius: 50%; background: #0066ff; border-color: #0066ff; opacity: 1; }
+  .home-bar { position: absolute; z-index: 3; left: 50%; bottom: 1.6cqw; width: 34%; height: 1.3cqw; margin-left: -17%; border-radius: 999px; background: #0f0f0f; }
+  .scr-x .navbar { background: #000; border-color: #2f3336; }
+  .scr-x .navbar i { border-color: #e7e9ea; } .scr-x .navbar i.on { background: #e7e9ea; } .scr-x .navbar i.me { background: #1d9bf0; border-color: #1d9bf0; }
+  .scr-x .home-bar { background: #e7e9ea; }
+  .scr-youtube .navbar i.me { background: #ff0000; border-color: #ff0000; }
+  .scr-instagram .navbar i.me { background: conic-gradient(#feda75, #d62976, #4f5bd5, #feda75); border: 0; }
+  .scr-note .navbar i.me { background: #41c9b4; border-color: #41c9b4; }
+  .scroller { padding-bottom: 20cqw; }
+  .yt-short.soon { display: grid; place-items: center; font: 900 5cqw/1 "Inter", "Noto Sans JP", sans-serif; }
+  .soon-ink { background: #102748 !important; color: #ffcf55; font-size: 4cqw !important; }
+  .soon-dot { background-color: #f5f0e3 !important; color: #102748; background-image: radial-gradient(#c4cfd2 0.5cqw, transparent 0.6cqw); background-size: 3.4cqw 3.4cqw; }
+  .tile-yellow2 { background: #ffe39a; color: #102748; } .tile-blue2 { background: #d6e6ff; color: #0066ff; }
+  @media (prefers-reduced-motion: reduce) {
+    .device, .scroller { transition: none; }
+    .ph-link:hover .scroller { transform: none; }
+  }
+  @media (max-width: 1100px) {
+    .phones { gap: 20px; }
+  }
+  @media (max-width: 960px) {
+    .phones { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 24px 16px 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .phones::-webkit-scrollbar { display: none; }
+    .ph-item { flex: 0 0 min(250px, 64vw); scroll-snap-align: center; }
+    .ph-item:nth-child(even) { margin-top: 0; }
+  }
+  @media (max-width: 760px) {
+    .ph-when { padding-left: 52px; }
+  }
 </style>
 
 
@@ -873,6 +1122,16 @@ const jsonLd = {
         phone.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
       });
       phone?.addEventListener("pointerleave", () => (phone.style.transform = ""));
+      lab.querySelectorAll<HTMLElement>(".ph-link").forEach((link) => {
+        const dev = link.querySelector<HTMLElement>(".device");
+        if (!dev) return;
+        link.addEventListener("pointermove", (ev) => {
+          const r = dev.getBoundingClientRect();
+          dev.style.setProperty("--ry", `${((ev.clientX - r.left) / r.width - 0.5) * 16}deg`);
+          dev.style.setProperty("--rx", `${-((ev.clientY - r.top) / r.height - 0.5) * 10}deg`);
+        });
+        link.addEventListener("pointerleave", () => { dev.style.removeProperty("--ry"); dev.style.removeProperty("--rx"); });
+      });
 
       type Pupil = { el: SVGEllipseElement; cx: number; cy: number; max: number };
       const actors = [...lab.querySelectorAll<HTMLElement>(".actor")].map((a) => {
