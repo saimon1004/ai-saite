@@ -71,14 +71,14 @@ const menuItems = navItems.slice(0, -1);
   <!-- Mobile Fullscreen Menu -->
   <div
     id="mobile-menu"
-    class="fixed inset-0 z-[999] bg-[#0d0084] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"
+    class="fixed inset-0 z-[999] bg-[#0d0084] flex flex-col items-center justify-center-safe overflow-y-auto py-20 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"
     aria-hidden="true"
   >
-    <nav class="flex flex-col items-center gap-8" aria-label="モバイルナビゲーション">
+    <nav class="flex flex-col items-center gap-5 sm:gap-8" aria-label="モバイルナビゲーション">
       {navItems.map((item) => (
         <a
           href={item.href.startsWith("/") ? item.href : `${base}${item.href}`}
-          class="mobile-nav-link text-white text-2xl sm:text-3xl font-heading font-bold tracking-wider hover:text-teal-light transition-colors"
+          class="mobile-nav-link text-white text-xl sm:text-3xl font-heading font-bold tracking-wider hover:text-teal-light transition-colors"
           data-nav-link
         >
           {item.labelEn}

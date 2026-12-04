@@ -12,5 +12,6 @@ export const navigation: NavItem[] = [
   { label: "サブスクデザイン", labelEn: "DESIGN", href: "/subsc-design/" },
   { label: "顔の見えるFAQ", labelEn: "VIDEO FAQ", href: "/video-faq/" },
   { label: "導入事例", labelEn: "CASES", href: "/cases/" },
+  { label: "SAIMON調査室", labelEn: "LAB", href: "/lab/" },
   { label: "お問い合わせ", labelEn: "CONTACT", href: "/contact/" },
 ];

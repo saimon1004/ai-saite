@@ -1,0 +1,672 @@
+---
+// SAIMON調査室（広報）の入口ページ。全SNSのプロフィールのリンク先をここにそろえる。
+// 見た目は動画・SNSヘッダーと同じ「生成り×ドット方眼×ネイビー×青」。中身は src/data/lab.ts。
+import SinglePageLayout from "../layouts/SinglePageLayout.astro";
+import Budoux from "../components/common/Budoux.astro";
+import { siX, siYoutube, siInstagram, siNote } from "simple-icons";
+import { company } from "../data/company";
+import { labChannels, labEpisodes, labVisibility } from "../data/lab";
+
+const base = import.meta.env.BASE_URL;
+const icons = { youtube: siYoutube, x: siX, instagram: siInstagram, note: siNote };
+const latest = labEpisodes[0];
+const youtube = labChannels.find((c) => c.key === "youtube")!;
+const latestUrl = latest.youtubeId ? `https://www.youtube.com/shorts/${latest.youtubeId}` : youtube.url;
+
+const week = [
+  { d: "月" },
+  { d: "火", kind: "動画" },
+  { d: "水" },
+  { d: "木", kind: "note" },
+  { d: "金", kind: "動画" },
+  { d: "土" },
+  { d: "日" },
+];
+
+const services = [
+  { name: "AI IMPACT LAB", kind: "AI研修", desc: "実務で使えるAIを、社員が自分で使えるようになる研修。", href: "/ai-training/" },
+  { name: "おまかせグラム", kind: "インスタ運用", desc: "写真を送って承認するだけ。投稿はAIと私たちが用意します。", href: "/insta-auto/" },
+  { name: "サブスクデザイン", kind: "デザイン制作", desc: "バナー・チラシ・LPを、月額定額で何度でも。", href: "/subsc-design/" },
+  { name: "AI顧問", kind: "顧問・伴走", desc: "AIの使いどころ探しから社内への定着まで、継続して伴走します。", href: "/ai-advisor/" },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      name: "SAIMON調査室",
+      url: `${company.url}/lab/`,
+      about: { "@id": `${company.url}/#organization` },
+      mainEntity: {
+        "@type": "Organization",
+        "@id": `${company.url}/#organization`,
+        name: company.name,
+        sameAs: labChannels.map((c) => encodeURI(c.url)),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "SAIMON調査室", item: `${company.url}/lab/` },
+      ],
+    },
+  ],
+};
+---
+
+<SinglePageLayout
+  title="SAIMON調査室｜公式SNS"
+  description="株式会社SAIMON（大阪市中央区）の広報担当、サイとモンの「SAIMON調査室」。AIに聞いたこと・試したことを、YouTube・Instagram・X・noteで発信しています。"
+  ogImage="lab/og.png"
+  jsonLd={jsonLd}
+  chatbot={false}
+>
+  <Budoux />
+  <div class="lab">
+    <!-- ヒーロー -->
+    <section class="hero" aria-labelledby="lab-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="lab-title" class="sign">
+            <span class="logo" aria-hidden="true">S<b>AI</b>MON</span><span class="room">調査室</span>
+            <span class="sr-only">SAIMON調査室</span>
+          </h1>
+          <p class="tagline"><span class="nb">今日の<u>気になる</u>、</span><wbr /><span class="nb">調べます。</span></p>
+          <p class="lead jp-budoux">株式会社SAIMONの広報担当、サイとモンです。AIに聞いたこと、試したことを、そのまま見せます。</p>
+          <ul class="follow" aria-label="SAIMON調査室のSNS">
+            {labChannels.map((c) => (
+              <li>
+                <a href={encodeURI(c.url)} target="_blank" rel="noopener" class={`follow-btn is-${c.key}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[c.key].path} /></svg>
+                  <span>{c.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="hero-cast" aria-hidden="true">
+          <p class="bubble">SAIMON調査室です。</p>
+          <img class="cast-rhino" src={`${base}lab/rhino-talk.webp`} alt="" width="640" height="607" />
+          <img class="cast-tiger" src={`${base}lab/tiger.webp`} alt="" width="635" height="640" />
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true"></div>
+    </section>
+
+    <!-- 媒体の一覧 -->
+    <section class="band paper" aria-labelledby="ch-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow">FILE 01 ・ CHANNELS</p>
+          <h2 id="ch-title" class="jp-budoux">調査の置き場所</h2>
+        </header>
+        <ol class="ledger">
+          {labChannels.map((c) => (
+            <li>
+              <a class="ledger-row" href={encodeURI(c.url)} target="_blank" rel="noopener">
+                <span class={`ledger-icon is-${c.key}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[c.key].path} /></svg>
+                </span>
+                <span class="ledger-name">
+                  <strong>{c.name}</strong>
+                  <span class="handle">{c.handle}</span>
+                </span>
+                <span class="ledger-role jp-budoux">{c.role}</span>
+                <span class="ledger-cadence">{c.cadence}</span>
+                <svg class="ledger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 最新の調査 -->
+    <section class="band kinari" aria-labelledby="latest-title">
+      <div class="wrap latest">
+        <a class="phone" href={encodeURI(latestUrl)} target="_blank" rel="noopener" aria-label={`${latest.title}をYouTubeで見る`}>
+          <img src={`${base}${latest.image}`} alt="" width="540" height="960" loading="lazy" />
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" /></svg></span>
+        </a>
+        <div class="latest-body">
+          <p class="eyebrow">FILE 02 ・ LATEST</p>
+          <h2 id="latest-title" class="sr-only">最新の調査</h2>
+          <p class="ep-meta"><span class="ep-tag">{latest.series}</span><span>#{latest.no}</span><span>調査日 {latest.researchedOn}</span></p>
+          <h3 class="ep-title jp-budoux">{latest.title}</h3>
+          <p class="ep-summary jp-budoux">{latest.summary}</p>
+          <a class="btn-ink" href={encodeURI(latestUrl)} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siYoutube.path} /></svg>YouTubeで見る
+          </a>
+          <p class="fine jp-budoux">紹介する順位は、AIの1回の回答例です。品質の順位ではありません。</p>
+
+          <div class="week" aria-label="発信の曜日">
+            {week.map((w) => (
+              <div class={`day ${w.kind ? "on" : ""} ${w.kind === "note" ? "is-note" : ""}`}>
+                <span class="day-d">{w.d}</span>
+                <span class="day-k">{w.kind ?? "・"}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 挑戦の記録 -->
+    <section class="band ink" aria-labelledby="vis-title">
+      <div class="wrap vis">
+        <div class="vis-copy">
+          <p class="eyebrow">FILE 03 ・ CHALLENGE</p>
+          <h2 id="vis-title" class="jp-budoux">SAIMONは、AIに紹介される会社になれるか。</h2>
+          <p class="jp-budoux">同じ4つの質問を、同じ3つのAIに毎月聞き直します。名前が挙がった回数を、ここに記録していきます。</p>
+        </div>
+        <figure class="meter">
+          <p class="meter-num"><strong>{labVisibility.hits}</strong><span>/ {labVisibility.total}</span></p>
+          <div class="cells" role="img" aria-label={`${labVisibility.total}回中${labVisibility.hits}回、名前が挙がった`}>
+            {Array.from({ length: labVisibility.total }, (_, i) => <span class={i < labVisibility.hits ? "hit" : ""} />)}
+          </div>
+          <figcaption>{labVisibility.measuredOn} 時点 ・ 次の計測 {labVisibility.next}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2匹の紹介 -->
+    <section class="band paper" aria-labelledby="cast-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow">FILE 04 ・ MEMBERS</p>
+          <h2 id="cast-title" class="jp-budoux">調査室のふたり</h2>
+          <p class="sec-lead jp-budoux">サイとモン、2匹あわせてサイモン。</p>
+        </header>
+        <div class="members">
+          <article class="member">
+            <img src={`${base}lab/rhino.webp`} alt="サイのイラスト。青いサイがメガネをかけている" width="640" height="607" loading="lazy" />
+            <div>
+              <p class="member-role">室長</p>
+              <h3>サイ</h3>
+              <p class="jp-budoux">落ち着いて解説する係。AIの答えを、公式サイトと照らし合わせて確かめます。</p>
+            </div>
+          </article>
+          <article class="member">
+            <img src={`${base}lab/tiger.webp`} alt="モンのイラスト。白いトラが青いバンダナを巻いている" width="635" height="640" loading="lazy" />
+            <div>
+              <p class="member-role">調査員</p>
+              <h3>モン</h3>
+              <p class="jp-budoux">気になったら、すぐ試す係。名前は縞模様の「紋」から。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 会社とサービス -->
+    <section class="band kinari" aria-labelledby="co-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow">FILE 05 ・ COMPANY</p>
+          <h2 id="co-title" class="jp-budoux">調査室のある会社</h2>
+          <p class="sec-lead jp-budoux">株式会社SAIMON（大阪市中央区・2020年設立・代表 齋本竜也）。中小企業のAI活用と発信を支える4つのサービスを提供しています。</p>
+        </header>
+        <ul class="ledger services">
+          {services.map((s) => (
+            <li>
+              <a class="ledger-row" href={s.href}>
+                <span class="svc-kind">{s.kind}</span>
+                <span class="ledger-name"><strong>{s.name}</strong></span>
+                <span class="ledger-role jp-budoux">{s.desc}</span>
+                <svg class="ledger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 問い合わせ -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <div>
+          <h2 id="cta-title" class="jp-budoux">調べてほしいこと、相談したいこと。</h2>
+          <p class="jp-budoux">AIの使い方、発信のこと、サービスのこと。お気軽にどうぞ。</p>
+          <a class="btn-blue" href="/contact/">お問い合わせ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        </div>
+        <div class="cta-cast" aria-hidden="true">
+          <img src={`${base}lab/rhino.webp`} alt="" width="640" height="607" loading="lazy" />
+          <img src={`${base}lab/tiger-talk.webp`} alt="" width="635" height="640" loading="lazy" />
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true"></div>
+      <p class="wrap fine cta-fine jp-budoux">動画・記事の掲載内容について、修正・削除のご希望は <a href="mailto:official@sai-mon.co.jp">official@sai-mon.co.jp</a> までご連絡ください。</p>
+    </section>
+  </div>
+</SinglePageLayout>
+
+<style>
+  .lab {
+    --kinari: #f5f0e3;
+    --paper: #fbf8f1;
+    --ink: #102748;
+    --ink-deep: #0b1c36;
+    --sub: #435676;
+    --blue: #0066ff;
+    --yellow: #ffcf55;
+    --stage: #dae6f1;
+    --stage-line: #a4b8cc;
+    --rule: #d9d2c1;
+    --dot: #c4cfd2;
+    color: var(--ink);
+    font-feature-settings: "palt";
+  }
+  .wrap {
+    width: min(100% - 2rem, 70rem);
+    margin-inline: auto;
+  }
+  .nb { white-space: nowrap; }
+  .eyebrow {
+    font-family: "Inter", sans-serif;
+    font-weight: 900;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+  }
+
+  /* ---------- ヒーロー ---------- */
+  .hero {
+    position: relative;
+    background-color: var(--kinari);
+    background-image: radial-gradient(var(--dot) 1.6px, transparent 1.9px);
+    background-size: 32px 32px;
+    padding-top: 56px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+  }
+  .hero-copy { padding-bottom: 72px; }
+  .sign {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+  }
+  .logo {
+    font-family: "Inter", sans-serif;
+    font-weight: 900;
+    font-size: 3rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #0f1d3a;
+  }
+  .logo b { color: var(--blue); font-weight: 900; }
+  .room {
+    background: var(--ink);
+    color: #fff9e8;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    padding: 10px 16px;
+    border-radius: 8px;
+  }
+  .tagline {
+    margin-top: 28px;
+    font-size: 3.25rem;
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .tagline u {
+    text-decoration: none;
+    background: linear-gradient(transparent 66%, var(--yellow) 66%, var(--yellow) 92%, transparent 92%);
+  }
+  .lead {
+    margin-top: 20px;
+    max-width: 30rem;
+    font-size: 1.0625rem;
+    line-height: 1.9;
+    color: var(--sub);
+    font-weight: 500;
+  }
+  .follow {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+  }
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 20px 0 16px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: #fffdf7;
+    color: var(--ink);
+    font-family: "Inter", "Noto Sans JP", sans-serif;
+    font-weight: 900;
+    font-size: 0.9375rem;
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .follow-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+  .follow-btn.is-youtube svg { fill: #ff0000; }
+  .follow-btn.is-instagram svg { fill: #e4405f; }
+  .follow-btn:hover { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); background: #fff; }
+  .follow-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  .hero-cast {
+    position: relative;
+    height: 400px;
+  }
+  .hero-cast img { position: absolute; bottom: 52px; height: auto; }
+  .cast-rhino { left: 2%; width: 50%; }
+  .cast-tiger { right: 0; width: 46%; bottom: 46px !important; }
+  .bubble {
+    position: absolute;
+    left: 6%;
+    top: 0;
+    background: #fffdf7;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 900;
+    font-size: 1.0625rem;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 var(--ink);
+    animation: bob 3.2s ease-in-out infinite;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 38px;
+    bottom: -11px;
+    width: 18px;
+    height: 18px;
+    background: #fffdf7;
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: rotate(45deg) skew(8deg, 8deg);
+  }
+  .cast-rhino { animation: sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .cast-tiger { animation: sway 4s ease-in-out -2s infinite; transform-origin: 50% 100%; }
+  @keyframes sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-1.6deg); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .cast-rhino, .cast-tiger, .bubble { animation: none; }
+  }
+  .stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 72px;
+    background: var(--stage);
+    border-top: 3px solid var(--stage-line);
+  }
+
+  /* ---------- 共通の帯 ---------- */
+  .band { padding-block: 72px; }
+  .paper { background: var(--paper); }
+  .kinari { background: var(--kinari); }
+  .ink { background: var(--ink-deep); color: #f3efe4; }
+  .sec-head { margin-bottom: 32px; }
+  .sec-head h2, .vis h2 {
+    margin-top: 10px;
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .sec-lead {
+    margin-top: 12px;
+    max-width: 40rem;
+    color: var(--sub);
+    line-height: 1.9;
+  }
+
+  /* ---------- 台帳（媒体・サービスの一覧） ---------- */
+  .ledger { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+  .ledger > li { border-bottom: 1px solid var(--rule); }
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 52px minmax(10rem, 14rem) minmax(0, 1fr) 6.5rem 24px;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 12px;
+    color: var(--ink);
+    transition: background-color 0.15s ease;
+  }
+  .ledger-row:hover { background: #fff; }
+  .ledger-row:hover .ledger-arrow { transform: translate(3px, -3px); color: var(--blue); }
+  .ledger-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .ledger-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: var(--ink);
+  }
+  .ledger-icon svg { width: 24px; height: 24px; fill: #fff; }
+  .ledger-icon.is-youtube { background: #ff0000; }
+  .ledger-icon.is-instagram { background: #e4405f; }
+  .ledger-icon.is-x { background: #000; }
+  .ledger-icon.is-note { background: #fff; border: 2px solid var(--ink); }
+  .ledger-icon.is-note svg { fill: #000; }
+  .ledger-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ledger-name strong { font-family: "Inter", "Noto Sans JP", sans-serif; font-size: 1.25rem; font-weight: 900; }
+  .handle { font-size: 0.875rem; color: var(--sub); font-weight: 500; overflow-wrap: anywhere; }
+  .ledger-role { color: var(--sub); line-height: 1.7; }
+  .ledger-cadence {
+    justify-self: start;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ledger-arrow {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+  .services .ledger-row { grid-template-columns: 7.5rem minmax(10rem, 14rem) minmax(0, 1fr) 24px; }
+  .svc-kind {
+    justify-self: start;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* ---------- 最新の調査 ---------- */
+  .latest {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+  }
+  .phone {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--kinari);
+    box-shadow: 8px 8px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .phone img { width: 100%; height: 100%; object-fit: cover; }
+  .phone:hover { transform: translate(3px, 3px); box-shadow: 5px 5px 0 var(--ink); }
+  .play {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(16 39 72 / 0.86);
+  }
+  .play svg { width: 22px; height: 22px; fill: #fff; margin-left: 4px; }
+  .ep-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; font-size: 0.875rem; font-weight: 700; color: var(--sub); }
+  .ep-tag { background: var(--yellow); color: var(--ink); padding: 3px 10px; border-radius: 4px; border: 1.5px solid var(--ink); }
+  .ep-title { margin-top: 14px; font-size: 1.875rem; font-weight: 900; line-height: 1.45; }
+  .ep-summary { margin-top: 14px; line-height: 1.95; max-width: 34rem; }
+  .btn-ink, .btn-blue {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    height: 52px;
+    padding: 0 24px;
+    border-radius: 8px;
+    font-weight: 900;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-ink { background: var(--ink); color: #fff; box-shadow: 0 4px 0 #050f20; }
+  .btn-ink svg { width: 22px; height: 22px; fill: #ff4d4d; }
+  .btn-ink:hover, .btn-blue:hover { transform: translateY(2px); box-shadow: 0 2px 0 #050f20; }
+  .fine { margin-top: 14px; font-size: 0.8125rem; color: var(--sub); line-height: 1.8; }
+  .week {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    max-width: 30rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fffdf7;
+  }
+  .day { display: grid; grid-template-rows: auto auto; text-align: center; border-left: 1px solid var(--rule); }
+  .day:first-child { border-left: 0; }
+  .day-d { padding: 6px 0; font-size: 0.8125rem; font-weight: 700; border-bottom: 1px solid var(--rule); }
+  .day-k { padding: 10px 0; font-size: 0.75rem; font-weight: 900; color: #b5bdc9; }
+  .day.on .day-k { background: var(--blue); color: #fff; }
+  .day.on.is-note .day-k { background: var(--yellow); color: var(--ink); }
+
+  /* ---------- 挑戦の記録 ---------- */
+  .vis { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .vis .eyebrow { color: var(--yellow); }
+  .vis-copy p:not(.eyebrow) { margin-top: 16px; line-height: 1.95; color: #c9cfd9; max-width: 32rem; }
+  .meter { margin: 0; }
+  .meter-num { font-family: "Inter", sans-serif; font-weight: 900; line-height: 1; display: flex; align-items: baseline; gap: 10px; }
+  .meter-num strong { font-size: 5.5rem; color: #fff; }
+  .meter-num span { font-size: 2rem; color: #7f8ba0; }
+  .cells { margin-top: 20px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 26rem; }
+  .cells span { aspect-ratio: 1; border-radius: 6px; border: 2px solid #3a4d6e; }
+  .cells span.hit { background: var(--blue); border-color: var(--blue); }
+  .meter figcaption { margin-top: 16px; font-size: 0.875rem; color: #9aa5b8; font-weight: 500; }
+
+  /* ---------- ふたり ---------- */
+  .members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+  .member { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: center; padding: 32px 24px 32px 0; }
+  .member + .member { border-left: 1px solid var(--rule); padding-left: 32px; }
+  .member img { width: 100%; height: auto; }
+  .member-role { display: inline-block; font-size: 0.8125rem; font-weight: 900; color: #fff; background: var(--blue); padding: 3px 10px; border-radius: 4px; }
+  .member h3 { margin-top: 8px; font-size: 2.5rem; font-weight: 900; line-height: 1.2; }
+  .member p:last-child { margin-top: 10px; line-height: 1.9; color: var(--sub); }
+
+  /* ---------- 問い合わせ ---------- */
+  .cta {
+    position: relative;
+    background-color: var(--kinari);
+    background-image: radial-gradient(var(--dot) 1.6px, transparent 1.9px);
+    background-size: 32px 32px;
+    padding-top: 72px;
+    overflow: hidden;
+  }
+  .cta-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 24px; }
+  .cta-grid > div:first-child { padding-bottom: 104px; }
+  .cta h2 { font-size: 2.25rem; font-weight: 900; line-height: 1.4; }
+  .cta h2 + p { margin-top: 14px; color: var(--sub); line-height: 1.9; }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 0 #0040a8; }
+  .btn-blue svg, .btn-ink svg.arrow { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-blue:hover { box-shadow: 0 2px 0 #0040a8; }
+  .cta-cast { position: relative; height: 280px; }
+  .cta-cast img { position: absolute; bottom: 60px; width: 44%; height: auto; }
+  .cta-cast img:first-child { left: 6%; }
+  .cta-cast img:last-child { right: 4%; width: 40%; bottom: 56px; }
+  .cta .stage { bottom: auto; top: auto; position: relative; margin-top: -72px; }
+  .cta-fine { position: relative; padding-block: 20px 28px; margin-top: 0; background: transparent; }
+  .cta-fine a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .cta > .stage + .cta-fine { background: none; }
+
+  /* ---------- タブレット・スマホ ---------- */
+  @media (max-width: 960px) {
+    .ledger-row { grid-template-columns: 48px minmax(0, 1fr) auto 22px; gap: 14px; }
+    .ledger-role { grid-column: 2 / 4; grid-row: 2; font-size: 0.875rem; margin-top: -6px; }
+    .ledger-icon { width: 48px; height: 48px; }
+    .services .ledger-row { grid-template-columns: minmax(0, 1fr) 22px; gap: 6px 14px; }
+    .services .svc-kind { grid-column: 1; }
+    .services .ledger-name { grid-column: 1; }
+    .services .ledger-role { grid-column: 1; grid-row: auto; margin-top: 0; }
+    .services .ledger-arrow { grid-column: 2; grid-row: 1 / 4; }
+    .vis { grid-template-columns: 1fr; gap: 32px; }
+  }
+  @media (max-width: 760px) {
+    .hero { padding-top: 28px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 0; }
+    .hero-copy { padding-bottom: 8px; }
+    .logo { font-size: 2.25rem; }
+    .room { font-size: 1.125rem; padding: 8px 12px; }
+    .tagline { margin-top: 16px; font-size: 2.125rem; }
+    .lead { font-size: 1rem; margin-top: 14px; }
+    .follow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+    .follow-btn { width: 100%; height: 44px; justify-content: center; }
+    .hero-cast { height: 190px; max-width: 300px; margin-inline: auto; width: 100%; }
+    .bubble { display: none; }
+    .hero-cast img { bottom: 40px; }
+    .cast-tiger { bottom: 36px !important; }
+    .bubble { font-size: 0.875rem; padding: 6px 12px; left: 2%; }
+    .stage { height: 56px; }
+    .band { padding-block: 44px; }
+    .sec-head { margin-bottom: 24px; }
+    .sec-head h2, .vis h2, .cta h2 { font-size: 1.625rem; }
+    .ledger-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; padding: 18px 4px; }
+    .ledger-row > .ledger-arrow { display: none; }
+    .ledger-icon { grid-row: 1 / 3; width: 44px; height: 44px; }
+    .ledger-icon svg { width: 20px; height: 20px; }
+    .ledger-name { grid-column: 2; }
+    .ledger-cadence { grid-column: 3; grid-row: 1; }
+    .ledger-role { grid-column: 2 / 4; grid-row: 2; margin-top: 0; }
+    .services .ledger-row { grid-template-columns: minmax(0, 1fr) 22px; }
+    .services .ledger-row > .ledger-arrow { display: block; }
+    .latest { grid-template-columns: 1fr; gap: 32px; }
+    .phone { width: min(240px, 70%); margin-inline: auto; }
+    .ep-title { font-size: 1.375rem; }
+    .week { max-width: none; }
+    .meter-num strong { font-size: 4rem; }
+    .members { grid-template-columns: 1fr; }
+    .member { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 24px 0; }
+    .member + .member { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
+    .member h3 { font-size: 1.875rem; }
+    .cta { padding-top: 44px; }
+    .cta-grid { grid-template-columns: 1fr; }
+    .cta-grid > div:first-child { padding-bottom: 8px; }
+    .cta-cast { height: 200px; max-width: 320px; margin-inline: auto; width: 100%; }
+    .cta-cast img { bottom: 44px; }
+    .cta-cast img:last-child { bottom: 40px; }
+    .cta .stage { margin-top: -56px; }
+  }
+</style>

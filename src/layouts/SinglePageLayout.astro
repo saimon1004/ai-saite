@@ -9,9 +9,11 @@ interface Props {
   ogImage?: string;
   canonicalUrl?: string;
   jsonLd?: object;
+  /** FAQ動画チャットボットを出すか（BaseLayout に渡す） */
+  chatbot?: boolean;
 }
 
-const { title, description, ogImage, canonicalUrl, jsonLd } = Astro.props;
+const { title, description, ogImage, canonicalUrl, jsonLd, chatbot } = Astro.props;
 ---
 
 <BaseLayout
@@ -20,6 +22,7 @@ const { title, description, ogImage, canonicalUrl, jsonLd } = Astro.props;
   ogImage={ogImage}
   canonicalUrl={canonicalUrl}
   jsonLd={jsonLd}
+  chatbot={chatbot}
 >
   <!-- Skip Link -->
   <a
