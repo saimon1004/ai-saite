@@ -44,7 +44,7 @@ const svcFigures = {
 const services = [
   { name: "AI IMPACT LAB", kind: "AI研修", desc: "実務で使えるAIを、社員が自分で使えるようになる研修。", href: "/ai-training/", fig: svcFigures.training },
   { name: "おまかせグラム", kind: "インスタ運用", desc: "写真を送って承認するだけ。投稿はAIと私たちが用意します。", href: "/insta-auto/", fig: svcFigures.insta },
-  { name: "サブスクデザイン", kind: "デザイン制作", desc: "バナー・チラシ・LPを、月額定額で何度でも。", href: "/subsc-design/", fig: svcFigures.design },
+  { name: "サブスクデザイン", kind: "デザイン・発信", desc: "バナー・LPから、SNS・動画の運営まで月額で。", href: "/subsc-design/", fig: svcFigures.design },
   { name: "AI顧問", kind: "顧問・伴走", desc: "AIの使いどころ探しから社内への定着まで、継続して伴走します。", href: "/ai-advisor/", fig: svcFigures.advisor },
 ];
 
@@ -368,11 +368,28 @@ const jsonLd = {
       </div>
     </section>
 
+    <!-- この調査室の裏側（サブスクデザインと相互リンク・2026-12-04） -->
+    <section class="band paper" aria-labelledby="behind-title">
+      <div class="wrap behind">
+        <header class="sec-head">
+          <p class="eyebrow">FILE 05 ・ BEHIND</p>
+          <h2 id="behind-title" class="jp-budoux">この調査室の動画・記事・図解は、サブスクデザインと同じ体制でつくっています。</h2>
+          <p class="sec-lead jp-budoux">ショート動画の編集、X・Instagramの投稿、noteの記事と図解。調査室の発信は、サブスクデザインと同じ流れでつくっています。御社の発信も、月額でお任せいただけます。</p>
+        </header>
+        <ul class="behind-list">
+          <li><strong>動画</strong><span class="jp-budoux">ショート動画を週4本（月・火・木・金）予定</span></li>
+          <li><strong>記事</strong><span class="jp-budoux">noteを週2本（水・土）予定</span></li>
+          <li><strong>投稿</strong><span class="jp-budoux">X・Instagramに毎回の要点を</span></li>
+        </ul>
+        <a class="btn-blue" href="/subsc-design/#lab-example" data-cta-source="lab-to-subsc">サブスクデザインを見る<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+      </div>
+    </section>
+
     <!-- 2匹の紹介 -->
     <section class="band paper" aria-labelledby="cast-title">
       <div class="wrap">
         <header class="sec-head">
-          <p class="eyebrow">FILE 05 ・ MEMBERS</p>
+          <p class="eyebrow">FILE 06 ・ MEMBERS</p>
           <h2 id="cast-title" class="jp-budoux">調査室のふたり</h2>
           <p class="sec-lead jp-budoux">サイとモン、2匹あわせてサイモン。</p>
         </header>
@@ -406,7 +423,7 @@ const jsonLd = {
     <section class="band kinari" aria-labelledby="co-title">
       <div class="wrap">
         <header class="sec-head">
-          <p class="eyebrow">FILE 06 ・ COMPANY</p>
+          <p class="eyebrow">FILE 07 ・ COMPANY</p>
           <h2 id="co-title" class="jp-budoux">調査室のある会社</h2>
           <p class="sec-lead jp-budoux">株式会社SAIMON（大阪市中央区・2020年設立・代表 齋本竜也）。中小企業のAI活用と発信を支える4つのサービスを提供しています。</p>
         </header>
@@ -611,6 +628,13 @@ const jsonLd = {
     background: var(--stage);
     border-top: 3px solid var(--stage-line);
   }
+
+  /* ---------- この調査室の裏側 ---------- */
+  .behind-list { list-style: none; padding: 0; margin: 0 0 28px; border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .behind-list li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); }
+  .behind-list strong { font-size: 0.8125rem; color: var(--blue); letter-spacing: 0.04em; }
+  .behind-list span { font-weight: 700; }
+  @media (max-width: 640px) { .behind-list { grid-template-columns: minmax(0, 1fr); } }
 
   /* ---------- 共通の帯 ---------- */
   .band { padding-block: 72px; }

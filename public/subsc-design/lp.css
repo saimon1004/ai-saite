@@ -1399,3 +1399,465 @@
   .sd-scope .rv { opacity: 1; transform: none; }
   .sd-scope .hero h1 .hl { background-size: 100% 100%; }
 }
+
+/* ============================================================
+   00 無料AI推薦チェックの報告書から来た人への案内（utm_source=ai-check のみ表示）
+   ============================================================ */
+.sd-scope .ai-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--sun-soft);
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.sd-scope .ai-welcome[hidden] { display: none; }
+.sd-scope .ai-welcome p { margin: 0; font-weight: 700; text-align: center; }
+.sd-scope .ai-welcome a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.sd-scope .ai-welcome .ic { width: 16px; height: 16px; }
+
+/* ============================================================
+   05b AIに紹介されるページづくり
+   ============================================================ */
+.sd-scope .ai-share {
+  max-width: 880px;
+  margin: 0 auto 40px;
+}
+.sd-scope .ai-share dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+}
+.sd-scope .ai-share dl > div { border-top: 2px solid var(--ink); padding-top: 14px; }
+.sd-scope .ai-share dl > div.is-low { border-top-color: var(--line-2); }
+.sd-scope .ai-share dt { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.sd-scope .ai-share dd { margin: 4px 0 0; font-family: var(--font-num); font-size: 22px; font-weight: 700; line-height: 1; color: var(--blue); }
+.sd-scope .ai-share dd strong { font-size: 52px; letter-spacing: -0.02em; }
+.sd-scope .ai-share .is-low dd { color: var(--muted); }
+.sd-scope .ai-share figcaption { margin-top: 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+.sd-scope .ai-pages-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 1040px;
+  margin: 0 auto 36px;
+  padding: 0;
+}
+.sd-scope .ai-pages-list li { border-top: 1px solid var(--line-2); padding-top: 18px; }
+.sd-scope .ai-pages-list h3 { font-size: 18px; margin: 0 0 8px; }
+.sd-scope .ai-pages-list p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+.sd-scope .ai-pages-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.sd-scope .ai-pages-foot p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.sd-scope .ai-pages-foot p a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.sd-scope .ai-pages-note { max-width: 720px; margin: 20px auto 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+@media (max-width: 960px) {
+  .sd-scope .ai-pages-list { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 640px; }
+}
+@media (max-width: 640px) {
+  .sd-scope .ai-welcome { font-size: 13.5px; padding: 10px 16px; }
+  .sd-scope .ai-share dl { gap: 12px; }
+  .sd-scope .ai-share dt { font-size: 12px; min-height: 3.2em; }
+  .sd-scope .ai-share dd strong { font-size: 38px; }
+  .sd-scope .ai-share dd { font-size: 16px; }
+  .sd-scope .ai-pages-note { text-align: left; }
+}
+
+/* ============================================================
+   2026-12-04 組み直し: できること／実例（調査室）／卒業の道
+   ============================================================ */
+.sd-scope .ic-brand { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.sd-scope .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sd-scope .text-link .ic { width: 16px; height: 16px; }
+
+/* できること */
+.sd-scope .scope-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+.sd-scope .scope-col h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  margin: 0 0 6px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+.sd-scope .scope-ic {
+  display: grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.sd-scope .scope-ic .ic { width: 20px; height: 20px; }
+.sd-scope .scope-list { list-style: none; margin: 0; padding: 0; }
+.sd-scope .scope-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 13em) minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sd-scope .scope-list strong { display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; }
+.sd-scope .scope-list p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.sd-scope .scope-note { margin: 24px 0 0; font-size: 13.5px; color: var(--muted); }
+.sd-scope .scope-note a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* 実例: SAIMON調査室 */
+.sd-scope .lab-example { background: var(--bg-soft); }
+.sd-scope .lab-ex {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+.sd-scope .lab-ex-phone {
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  box-shadow: 0 18px 36px -18px rgba(22, 35, 59, 0.35);
+  transition: transform 0.35s var(--ease);
+}
+.sd-scope .lab-ex-phone:hover { transform: translateY(-4px); }
+.sd-scope .lab-ex-phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sd-scope .lab-ex-latest { margin: 0 0 20px; font-size: 17px; font-weight: 700; line-height: 1.6; }
+.sd-scope .lab-ex-latest span { display: block; font-size: 12.5px; color: var(--blue); letter-spacing: 0.04em; }
+.sd-scope .lab-ex-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0 0 20px;
+  border-top: 2px solid var(--ink);
+}
+.sd-scope .lab-ex-stats > div { padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+.sd-scope .lab-ex-stats dt { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.sd-scope .lab-ex-stats dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; }
+.sd-scope .lab-ex-stats strong { font-family: var(--font-num); font-size: 28px; color: var(--blue); margin-right: 2px; }
+.sd-scope .lab-ex-channels { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.sd-scope .lab-ex-channels a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+.sd-scope .lab-ex-channels a:hover { border-color: var(--blue); color: var(--blue); }
+.sd-scope .lab-ex-actions, .sd-scope .grad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+
+/* 卒業の道 */
+.sd-scope .grad-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0 0 36px;
+  padding: 0;
+  counter-reset: none;
+}
+.sd-scope .grad-steps li { position: relative; padding-top: 18px; border-top: 2px solid var(--line-2); }
+.sd-scope .grad-steps li:last-child { border-top-color: var(--blue); }
+.sd-scope .grad-ic {
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.sd-scope .grad-ic .ic { width: 22px; height: 22px; }
+.sd-scope .grad-no { margin: 0; font-family: var(--font-num); font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; }
+.sd-scope .grad-steps h3 { font-size: 20px; margin: 2px 0 8px; }
+.sd-scope .grad-steps p:not(.grad-no) { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+@media (max-width: 960px) {
+  .sd-scope .scope-cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sd-scope .grad-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sd-scope .lab-ex { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 640px) {
+  .sd-scope .scope-list li { grid-template-columns: minmax(0, 1fr); }
+  .sd-scope .lab-ex { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sd-scope .lab-ex-phone { width: 62%; margin-inline: auto; }
+  .sd-scope .lab-ex-stats { gap: 0 16px; }
+  .sd-scope .lab-ex-stats dd { font-size: 15px; }
+  .sd-scope .lab-ex-actions, .sd-scope .grad-actions { flex-direction: column; align-items: stretch; text-align: center; }
+  .sd-scope .lab-ex-actions .text-link, .sd-scope .grad-actions .text-link { justify-content: center; }
+}
+
+/* ============================================================
+   2026-12-04 v3: 文字の視認性（濃く・少し大きく）／余白を詰める／遊び心
+   ============================================================ */
+.sd-scope { --ink-2: #1f2c44; --muted: #46526a; --paper: #fbf8f1; --kinari: #f5f0e3; --dot: #d3d9dd; }
+.sd-scope p, .sd-scope li, .sd-scope dd, .sd-scope td, .sd-scope summary { font-weight: 500; }
+
+/* 本文サイズの底上げ */
+.sd-scope .section-lead, .sd-scope .large-text { font-size: 17.5px; color: var(--ink-2); }
+.sd-scope .check-list li,
+.sd-scope .reason-card p,
+.sd-scope .work-body p,
+.sd-scope .loop-visual p,
+.sd-scope .flow-steps p,
+.sd-scope .faq-list details p,
+.sd-scope .share-copy p,
+.sd-scope .scope-list p,
+.sd-scope .grad-steps p:not(.grad-no),
+.sd-scope .ai-pages-list p,
+.sd-scope .plan-card li,
+.sd-scope .compare-table td { font-size: 15.5px; color: var(--ink-2); }
+.sd-scope .plan-desc { font-size: 15px; color: var(--ink-2); }
+.sd-scope .works-note, .sd-scope .race-note, .sd-scope .shindan-note,
+.sd-scope .ai-share figcaption, .sd-scope .ai-pages-note, .sd-scope .scope-note,
+.sd-scope .share-caveat { font-size: 13.5px; color: var(--muted); }
+.sd-scope .section-kicker { font-size: 13px; }
+.sd-scope .reason-card em { font-size: 13.5px; }
+.sd-scope .faq-list summary { font-size: 16.5px; }
+
+/* ヒーロー（暗い背景の上の薄い白を濃く） */
+.sd-scope .hero h1 .h1-sub { color: rgba(255, 255, 255, 0.95); }
+.sd-scope .speed-chips dt { font-size: 12.5px; color: rgba(255, 255, 255, 0.85); }
+.sd-scope .speed-chips small { font-size: 11.5px; color: rgba(255, 255, 255, 0.78); }
+.sd-scope .hero-facts { color: rgba(255, 255, 255, 0.9); font-size: 14px; }
+.sd-scope .wall-note { color: rgba(255, 255, 255, 0.72); }
+
+/* 余白を詰める（PC 44px／スマホ 32px） */
+.sd-scope .section-block { padding: 44px 24px; }
+.sd-scope .section-heading { margin-bottom: 24px; }
+.sd-scope .ai-share { margin-bottom: 28px; }
+.sd-scope .ai-pages-list, .sd-scope .grad-steps { margin-bottom: 28px; }
+
+/* ヒーローの調査室カード */
+.sd-scope .hero-lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 6px 18px 6px 8px;
+  border-radius: 8px;
+  background: var(--kinari);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  text-align: left;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+}
+.sd-scope .hero-lab:hover { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.sd-scope .hero-lab-cast { display: flex; align-items: flex-end; }
+.sd-scope .hero-lab-cast .actor { width: 52px; height: 52px; }
+.sd-scope .hero-lab-cast .actor + .actor { margin-left: -10px; }
+.sd-scope .hero-lab-text { display: flex; flex-direction: column; line-height: 1.45; min-width: 0; }
+.sd-scope .hero-lab-text small { font-size: 12px; font-weight: 700; color: #2b54d8; }
+.sd-scope .hero-lab-text strong { font-size: 14.5px; font-weight: 700; }
+.sd-scope .hero-lab .ic { width: 18px; height: 18px; flex: none; }
+
+/* 実例の欄（調査室と同じ生成り×ドット方眼） */
+.sd-scope .lab-example, .sd-scope .works {
+  background-color: var(--kinari);
+  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.7px);
+  background-size: 22px 22px;
+}
+.sd-scope .lab-ex-media { position: relative; }
+.sd-scope .lab-ex-phone { border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-2deg); }
+.sd-scope .lab-ex-phone:hover { transform: rotate(0) translateY(-3px); }
+.sd-scope .lab-ex-stamp, .sd-scope .wk-stamp {
+  position: absolute;
+  z-index: 2;
+  top: -12px; right: -10px;
+  display: grid;
+  place-items: center;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: var(--kinari);
+  color: var(--blue);
+  font-family: var(--font-num);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transform: rotate(12deg);
+}
+.sd-scope .lab-ex-peek { position: absolute; left: -34px; bottom: -14px; z-index: 2; }
+.sd-scope .lab-ex-peek .actor { width: 86px; height: 86px; }
+.sd-scope .lab-ex-stats { border-top-width: 2px; }
+.sd-scope .lab-ex-channels a { border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.sd-scope .lab-ex-channels a:hover { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+/* 制作実績 */
+.sd-scope .works-lab {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 0.8fr)) minmax(0, 1.25fr);
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 44px;
+}
+.sd-scope .wk { position: relative; margin: 0; }
+.sd-scope .wk-media {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 0.3s var(--ease);
+}
+.sd-scope .wk:nth-child(1) .wk-media { transform: rotate(-1.5deg); }
+.sd-scope .wk:nth-child(2) .wk-media { transform: rotate(1.2deg); }
+.sd-scope .wk:nth-child(3) .wk-media { transform: rotate(-0.8deg); }
+.sd-scope .wk:hover .wk-media { transform: rotate(0) translateY(-4px); }
+.sd-scope .wk-media img { display: block; width: 100%; height: auto; }
+.sd-scope .wk-short .wk-media { aspect-ratio: 9 / 16; }
+.sd-scope .wk-short .wk-media img { height: 100%; object-fit: cover; }
+.sd-scope .wk-header { grid-column: 1 / 3; }
+.sd-scope .wk figcaption { margin-top: 14px; font-size: 14.5px; font-weight: 700; line-height: 1.6; color: var(--ink); }
+.sd-scope .wk-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--sun);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sd-scope .wk-chara { align-self: center; }
+.sd-scope .works-sub {
+  font-size: 20px;
+  margin: 0 0 18px;
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+.sd-scope .works .work-card { border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+
+/* 卒業の道のキャラ */
+.sd-scope .grad-chara { margin: -4px 0 24px; }
+.sd-scope .grad-steps li { padding-top: 16px; }
+
+/* キャラの吹き出しをLPの色に合わせる */
+.sd-scope .chara-bubble { border-color: var(--ink); color: var(--ink); font-size: 15px; }
+.sd-scope .chara-bubble::after { border-color: var(--ink); }
+.sd-scope .chara-name { color: var(--blue); }
+
+@media (max-width: 960px) {
+  .sd-scope .works-lab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sd-scope .wk-report { grid-column: 1 / -1; max-width: 420px; }
+  .sd-scope .wk-header { grid-column: 1 / -1; }
+  .sd-scope .wk-chara { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .sd-scope .section-block { padding: 32px 20px; }
+  .sd-scope .section-lead, .sd-scope .large-text { font-size: 16.5px; }
+  .sd-scope .hero-facts { font-size: 12.5px; }
+  .sd-scope .hero-lab { display: flex; margin-top: 14px; }
+  .sd-scope .hero-lab-text strong { font-size: 13.5px; }
+  .sd-scope .works-lab { gap: 22px 16px; margin-bottom: 32px; }
+  .sd-scope .wk figcaption { font-size: 13.5px; }
+  .sd-scope .lab-ex-peek { left: -8px; }
+  .sd-scope .lab-ex-peek .actor { width: 70px; height: 70px; }
+  .sd-scope .lab-ex-stamp { right: 14%; }
+}
+
+/* 2026-12-04 v4: お客さまの実績を外したので下の余白を消す／AI研修への大きめのボタン */
+.sd-scope .works-lab { margin-bottom: 0; }
+.sd-scope .sub-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 14px 12px 22px;
+  min-height: 64px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.sd-scope .sub-cta:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); background: var(--blue-soft); }
+.sd-scope .sub-cta:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.sd-scope .sub-cta-text { display: flex; flex-direction: column; line-height: 1.4; text-align: left; }
+.sd-scope .sub-cta-text small { font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.sd-scope .sub-cta-text strong { font-size: 16.5px; font-weight: 700; }
+.sd-scope .sub-cta-arrow {
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transition: transform 0.2s var(--ease);
+}
+.sd-scope .sub-cta:hover .sub-cta-arrow { transform: translateX(3px); }
+.sd-scope .sub-cta-arrow .ic { width: 18px; height: 18px; }
+@media (max-width: 640px) {
+  .sd-scope .sub-cta { justify-content: space-between; }
+  .sd-scope .sub-cta-text strong { font-size: 15.5px; }
+}
+
+/* 2026-12-04 v5: 説明文が左に寄って右が空く問題。PCでは見出しを左、説明文を右に置いて幅を使い切る */
+@media (min-width: 961px) {
+  .sd-scope .section-heading:not(.section-heading-center):has(> .section-lead) {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 56px;
+    align-items: end;
+  }
+  .sd-scope .section-heading:not(.section-heading-center):has(> .section-lead) > .section-kicker { grid-column: 1; grid-row: 1; justify-self: start; }
+  .sd-scope .section-heading:not(.section-heading-center):has(> .section-lead) > h2 { grid-column: 1; grid-row: 2; margin-bottom: 0; }
+  .sd-scope .section-heading:not(.section-heading-center):has(> .section-lead) > .section-lead {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    max-width: none;
+    margin: 0;
+    padding-left: 24px;
+    border-left: 2px solid var(--line-2);
+    text-wrap: wrap;
+    text-align: justify;
+    line-break: strict;
+  }
+}
