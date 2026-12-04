@@ -23,9 +23,9 @@ const nextIso = labVisibility.next.replaceAll(".", "-");
   <div class="wrap">
     <div class="board-head">
       <div class="head-copy">
-        <p class="eyebrow">FILE 03 ・ CHALLENGE</p>
-        <h2 id="vis-title" class="jp-budoux">SAIMONは、AIに紹介される会社になれるか。</h2>
-        <p class="jp-budoux">同じ15の質問を、ChatGPTとGoogleのAIモードに聞き直す公開実験。答えにSAIMONの名前が挙がったマスだけが、青く光ります。</p>
+        <p class="eyebrow">FILE 02 ・ RECORD</p>
+        <h2 id="vis-title" class="jp-budoux">計測の記録 {labVisibility.measuredOn}</h2>
+        <p class="jp-budoux">マスをめくると、AIに聞いた質問と、答えに名前が挙がった会社の数が見られます。SAIMONの名前が挙がったマスだけが、青く光ります。</p>
       </div>
       <div class="score" aria-live="polite">
         <p class="score-main"><span class="odo" data-count={labVisibility.hits}>{labVisibility.hits}</span><span class="score-of">/ {labVisibility.total}</span></p>
