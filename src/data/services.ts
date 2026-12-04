@@ -225,7 +225,7 @@ export const aiImpactLab = {
 
   pricing: {
     startPrice: "100,000",
-    priceNote: "円〜（税抜）",
+    priceNote: "円〜（税別）",
     description: "貴社の課題やレベル感に合わせて、研修内容・時間・回数を柔軟にカスタマイズいたします。<br>まずはお気軽にご相談ください。",
     includes: [
       "社内レベルに合わせた研修内容のカスタマイズ",

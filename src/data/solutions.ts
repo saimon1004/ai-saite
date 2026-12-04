@@ -26,7 +26,7 @@ export const learnSolutions: Solution[] = [
     image: "solutions/solution-training.jpg",
     href: "/ai-training/",
     target: "AIを全社で使える状態にしたい企業",
-    price: "10万円〜（税抜）",
+    price: "10万円〜（税別）",
   },
   {
     title: "助成金活用プラン",
@@ -34,7 +34,7 @@ export const learnSolutions: Solution[] = [
     image: "solutions/solution-subsidy.jpg",
     href: "/subsidy-plan/",
     target: "研修費を助成金で抑えたい中小企業",
-    price: "経費の最大75%を助成",
+    price: "助成金の活用を支援（助成率は最大75%・要件あり）",
   },
   {
     title: "石垣島AI実践研修",
@@ -43,7 +43,7 @@ export const learnSolutions: Solution[] = [
     image: "ishigaki/cover.jpg",
     href: "/ishigaki/",
     target: "研修とチームづくりを一度に行いたい企業",
-    price: "個別見積（助成金対象）",
+    price: "個別見積（助成金の活用も可能）",
     badge: { label: "NEW", tone: "new" },
   },
   {

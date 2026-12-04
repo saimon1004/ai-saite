@@ -1,0 +1,172 @@
+---
+import SinglePageLayout from "../layouts/SinglePageLayout.astro";
+import PageBanner from "../components/common/PageBanner.astro";
+import Budoux from "../components/common/Budoux.astro";
+import { company } from "../data/company";
+import { learnSolutions, delegateSolutions } from "../data/solutions";
+
+// 会社概要の専用ページ（2026-12-04 新設）。
+// 30マス調査（2026-12-01）で社名を聞くと、東京都目黒区の同名の会社と並べて聞き返されたため、
+// 法人番号・本店所在地・設立年・代表者・提供サービスを1ページにまとめ、AIと検索エンジンが区別できるようにする。
+
+const pageUrl = `${company.url}/company/`;
+const houjinUrl = `https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=${company.corporateNumber}`;
+const services = [...learnSolutions, ...delegateSolutions];
+
+const labAccounts = [
+  { label: "YouTube", href: "https://www.youtube.com/channel/UCycbd3KJCI_dsHlUc2tkf4A" },
+  { label: "X", href: "https://x.com/saimon_lab" },
+  { label: "Instagram", href: "https://www.instagram.com/saimon_lab_2020/" },
+  { label: "note", href: "https://note.com/saimon_lab" },
+];
+
+const rows: { label: string; value: string; href?: string; external?: boolean }[] = [
+  { label: "会社名", value: `${company.name}（${company.nameReading}）` },
+  { label: "英文表記", value: company.nameEn },
+  { label: "法人番号", value: company.corporateNumber, href: houjinUrl, external: true },
+  { label: "設立", value: company.founded },
+  { label: "代表取締役", value: `${company.ceo}（${company.ceoReading}）` },
+  { label: "本店所在地", value: `${company.postalCode} ${company.address}` },
+  { label: "事業内容", value: company.business },
+  { label: "メール", value: company.email, href: `mailto:${company.email}` },
+  { label: "Webサイト", value: "https://sai-mon.co.jp/", href: "/" },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: `会社概要｜${company.name}`,
+      inLanguage: "ja",
+      about: { "@id": `${company.url}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${company.url}/#organization`,
+      name: company.name,
+      alternateName: [company.nameEn, company.nameReading],
+      url: company.url,
+      identifier: { "@type": "PropertyValue", propertyID: "法人番号", value: company.corporateNumber },
+      foundingDate: "2020-10", // company.founded（2020年10月）と合わせる
+      founder: { "@type": "Person", name: company.ceo },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "大阪市中央区",
+        addressRegion: "大阪府",
+        addressCountry: "JP",
+        postalCode: "540-0014",
+        streetAddress: "龍造寺町4-3",
+      },
+      email: company.email,
+      sameAs: [houjinUrl, ...labAccounts.map((a) => a.href)],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "会社概要", item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<SinglePageLayout
+  title="会社概要｜株式会社SAIMON（大阪市中央区）"
+  description="株式会社SAIMON（サイモン）の会社概要。法人番号2120001232297、本店は大阪市中央区、2020年10月設立。代表取締役 齋本 竜也。AI研修・Instagram運用・デザイン制作・AI顧問ほかを提供。"
+  jsonLd={jsonLd}
+>
+  <PageBanner
+    eyebrow="Company"
+    title="会社概要"
+    lead="株式会社SAIMON（サイモン）は、大阪市中央区に本店を置く会社です。AI研修、飲食店のInstagram運用、デザイン制作とSNS運営、AI顧問などを提供しています。"
+    image="solutions/solution-advisor.jpg"
+    breadcrumb={[{ label: "ホーム", href: "/" }, { label: "会社概要" }]}
+  />
+
+  <section class="saimon-section bg-white" aria-labelledby="basic-heading">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="saimon-eyebrow">Profile</p>
+      <h2 id="basic-heading" class="mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">基本情報</h2>
+      <dl class="mt-6 border-t border-border">
+        {rows.map((r) => (
+          <div class="grid grid-cols-1 sm:grid-cols-[160px_1fr] border-b border-border">
+            <dt class="pt-4 sm:py-5 text-sm font-bold text-text-secondary">{r.label}</dt>
+            <dd class="pb-4 pt-1 sm:py-5 text-base text-text-primary break-words">
+              {r.href ? (
+                <a href={r.href} class="text-navy underline underline-offset-4 hover:text-teal transition-colors" {...(r.external ? { target: "_blank", rel: "noopener" } : {})}>{r.value}</a>
+              ) : r.value}
+              {r.label === "法人番号" && <span class="block mt-1 text-sm text-text-secondary">国税庁の法人番号公表サイトで確認できます。</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="mt-8 border border-border rounded-md bg-surface-dim px-5 py-5 sm:px-6">
+        <h3 class="text-base font-heading font-black text-navy">同じ名前の会社について</h3>
+        <p class="jp-budoux mt-2 text-sm leading-relaxed text-text-primary">国税庁の法人番号公表サイトには、東京都目黒区に本店を置く同名の「株式会社SAIMON」も登録されています（2026年12月確認）。当社はこの会社とは別の法人で、本店は大阪府大阪市中央区、法人番号は {company.corporateNumber} です。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="saimon-section bg-surface-dim" aria-labelledby="service-heading">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="saimon-eyebrow">Services</p>
+      <h2 id="service-heading" class="mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">提供しているサービス</h2>
+      <div class="mt-6 overflow-x-auto">
+        <table class="svc-table w-full text-left text-sm">
+          <thead>
+            <tr>
+              <th scope="col">サービス</th>
+              <th scope="col">こんな会社に</th>
+              <th scope="col">料金の目安</th>
+            </tr>
+          </thead>
+          <tbody>
+            {services.map((s) => (
+              <tr>
+                <th scope="row"><a href={s.href} class="text-navy font-bold underline underline-offset-4 hover:text-teal">{s.serviceName ?? s.title}</a></th>
+                <td>{s.target}</td>
+                <td class="whitespace-normal">{s.price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-text-secondary">税込・税別はサービスごとに異なります。表の表記は各サービスのページと同じで、契約期間などの条件も各ページに書いています。</p>
+    </div>
+  </section>
+
+  <section class="saimon-section bg-white" aria-labelledby="lab-heading">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="saimon-eyebrow">Official accounts</p>
+      <h2 id="lab-heading" class="mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">広報アカウント（SAIMON調査室）</h2>
+      <p class="jp-budoux mt-4 text-base leading-relaxed text-text-primary">当社の広報「<a href="/lab/" class="text-navy font-bold underline underline-offset-4 hover:text-teal">SAIMON調査室</a>」のアカウントは、次の4つです。</p>
+      <ul class="mt-5 flex flex-wrap gap-3">
+        {labAccounts.map((a) => (
+          <li><a href={a.href} target="_blank" rel="noopener" class="inline-flex items-center border border-border rounded-md px-4 py-2 text-sm font-bold text-navy hover:border-teal hover:text-teal transition-colors">{a.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-navy-dark py-11 sm:py-14">
+    <div class="saimon-shell text-center">
+      <h2 class="jp-budoux text-xl sm:text-2xl font-heading font-black text-white">ご相談・お問い合わせ</h2>
+      <p class="mt-3 text-sm text-white/75">お名前とメールアドレスだけで送れます。</p>
+      <a href="/contact/" class="mt-6 inline-flex items-center gap-2 bg-teal text-white font-bold text-sm px-8 py-3.5 rounded-md hover:bg-teal-dark transition-colors">お問い合わせはこちら</a>
+    </div>
+  </section>
+
+  <Budoux />
+</SinglePageLayout>
+
+<style>
+  .svc-table { border-collapse: collapse; background: #fff; min-width: 640px; }
+  .svc-table th, .svc-table td { border-bottom: 1px solid rgb(13 0 132 / 0.1); padding: 14px 16px; vertical-align: top; line-height: 1.6; }
+  .svc-table thead th { background: var(--color-navy); color: #fff; font-weight: 700; font-size: 13px; }
+  .svc-table tbody th { width: 34%; }
+</style>

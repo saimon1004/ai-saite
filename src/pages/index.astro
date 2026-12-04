@@ -23,7 +23,8 @@ const jsonLd = {
       "@type": "Organization",
       "@id": `${company.url}/#organization`,
       name: company.name,
-      alternateName: company.nameEn,
+      alternateName: [company.nameEn, company.nameReading],
+      identifier: { "@type": "PropertyValue", propertyID: "法人番号", value: company.corporateNumber },
       url: company.url,
       logo: {
         "@type": "ImageObject",
