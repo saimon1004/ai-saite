@@ -9,6 +9,8 @@ export interface LabChannel {
   url: string;
   role: string;
   cadence: string;
+  /** 決まった曜日に出す媒体だけ。0=月〜6=日 */
+  days?: number[];
 }
 
 export const labChannels: LabChannel[] = [
@@ -19,6 +21,7 @@ export const labChannels: LabChannel[] = [
     url: "https://www.youtube.com/@saimon調査室",
     role: "調査の動画をまとめて見られる場所",
     cadence: "火・金",
+    days: [1, 4],
   },
   {
     key: "instagram",
@@ -27,6 +30,7 @@ export const labChannels: LabChannel[] = [
     url: "https://www.instagram.com/saimon_lab_2020/",
     role: "リールと図解で、調査の要点を",
     cadence: "火・金",
+    days: [1, 4],
   },
   {
     key: "x",
@@ -43,6 +47,7 @@ export const labChannels: LabChannel[] = [
     url: "https://note.com/saimon_lab",
     role: "動画に入りきらない調査の全文",
     cadence: "木",
+    days: [3],
   },
 ];
 
