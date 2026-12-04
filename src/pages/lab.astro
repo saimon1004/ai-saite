@@ -131,7 +131,9 @@ const jsonLd = {
             <p class="eq-cap"><b>15</b>の質問</p>
             <ul class="q-chips">
               {labBoard.map((q, i) => (
-                <li class="q-chip" style={`--i:${i}`}>
+                <li class:list={["q-chip", { "is-hit-q": q.chatgpt.hit || q.google.hit }]} style={`--i:${i}`} data-q={i} data-topic={q.topic.replace("|", "")}
+                  data-c={q.chatgpt.hit ? `SAIMONあり（${q.chatgpt.note ?? ""}）` : `${q.chatgpt.names}社・団体`}
+                  data-g={q.google.hit ? "SAIMONあり" : `${q.google.names}社・団体`}>
                   <span class="q-txt">
                     {q.topic.split("|").map((part, j) => (
                       <Fragment>{j > 0 && <wbr />}<span class="nb">{part}</span></Fragment>
@@ -157,12 +159,16 @@ const jsonLd = {
                 <div class="mini-board">
                   <span class="mb-name">{k === "chatgpt" ? "ChatGPT" : "Google"}</span>
                   <span class="mb-tiles">
-                    {labBoard.map((q, i) => <i class={q[k].hit ? "hit" : ""} style={`--i:${i}`}></i>)}
+                    {labBoard.map((q, i) => (
+                      <i class:list={["mt", { hit: q[k].hit }]} style={`--i:${i}`} data-q={i}>
+                        <span class="mt-in"><b class="mt-back">?</b><b class="mt-front">{q[k].hit ? "S" : ""}</b></span>
+                      </i>
+                    ))}
                   </span>
                 </div>
               ))}
             </div>
-            <p class="mb-note"><i></i>名前が挙がったマス（{labVisibility.measuredOn}）</p>
+            <p class="mb-note" aria-live="polite"><span class="mb-legend"><i></i>名前が挙がったマス（{labVisibility.measuredOn}）</span><span class="mb-read"></span></p>
           </div>
         </figure>
 
@@ -1163,21 +1169,15 @@ const jsonLd = {
   .mini-board { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 6px; background: var(--ink-deep); }
   .mb-name { font-size: 0.75rem; font-weight: 900; color: #c9cfd9; }
   .mb-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .mb-tiles i { display: block; aspect-ratio: 1; border-radius: 3px; background: #1d3a63; border: 1px dashed #3f5f8c; }
-  .mb-tiles i.hit { background: var(--blue); border: 0; box-shadow: 0 0 0 3px rgba(0,102,255,0.35); animation: hit-pulse 2.2s ease-in-out infinite; }
   @keyframes hit-pulse { 50% { box-shadow: 0 0 0 6px rgba(0,102,255,0.15); } }
   .mb-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.75rem; font-weight: 700; color: var(--sub); }
-  .mb-note i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); flex: none; }
   /* 出てくる動き */
-  .rv-ready .eq .q-chip, .rv-ready .eq .mb-tiles i { opacity: 0; transform: scale(0.6); }
-  .rv-ready .eq.is-shown .q-chip, .rv-ready .eq.is-shown .mb-tiles i { opacity: 1; transform: none; transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-  .rv-ready .eq.is-shown .q-chip { transition-delay: calc(var(--i) * 40ms); }
-  .rv-ready .eq.is-shown .mb-tiles i { transition-delay: calc(700ms + var(--i) * 30ms); }
+  .rv-ready .eq .q-chip { opacity: 0; transform: scale(0.6); }
+  .rv-ready .eq.is-shown .q-chip { opacity: 1; transform: none; transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.25s, color 0.25s, box-shadow 0.25s; transition-delay: calc(var(--i) * 40ms), calc(var(--i) * 40ms), 0s, 0s, 0s; }
   .about-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin: 40px 0 0; border-top: 2px solid var(--ink); }
   .about-list > div { padding: 20px 0 0; }
   .about-list dt { font-weight: 900; color: var(--blue); font-size: 1.0625rem; }
   .about-list dd { margin: 10px 0 0; line-height: 1.9; font-size: 0.9375rem; color: var(--ink); }
-  @media (prefers-reduced-motion: reduce) { .mb-tiles i.hit { animation: none; } }
   @media (max-width: 1100px) {
     .eq { grid-template-columns: 1fr; justify-items: stretch; gap: 14px; padding: 24px; }
     .eq-op { margin: 0; text-align: center; }
@@ -1198,6 +1198,49 @@ const jsonLd = {
     .ai-list li { font-size: 0.8125rem; padding: 12px; justify-content: center; }
     .about-list { grid-template-columns: 1fr; margin-top: 28px; }
     .about-list > div { padding: 16px 0; }
+  }
+
+  /* 30マス: めくる・光る・質問と連動（2026-12-04） */
+  .mt { display: block; aspect-ratio: 1; perspective: none; }
+  .mt-in { position: relative; display: block; width: 100%; height: 100%; }
+  .mt-back, .mt-front { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px; font: 900 clamp(8px, 0.7rem, 12px)/1 "Inter", sans-serif; }
+  .mt-back { background: #1d3a63; border: 1px dashed #4a6b98; color: var(--yellow); }
+  .mt-front { background: #2a4670; color: #fff; opacity: 0; }
+  .mt.hit .mt-front { background: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,255,0.4); }
+  /* JSなし・動きを減らす設定: 最初からめくれた状態 */
+  .mt .mt-back { opacity: 0; } .mt .mt-front { opacity: 1; }
+  .rv-ready .eq .mt .mt-back { opacity: 1; } .rv-ready .eq .mt .mt-front { opacity: 0; }
+  .rv-ready .eq.is-shown .mt-in { animation: mt-flip 0.5s cubic-bezier(0.5, 0, 0.3, 1) both; animation-delay: calc(900ms + var(--i) * 70ms + var(--b, 0ms)); }
+  .rv-ready .eq.is-shown .mt-back { animation: mt-hide 0.5s steps(1) both; animation-delay: calc(900ms + var(--i) * 70ms + var(--b, 0ms)); }
+  .rv-ready .eq.is-shown .mt-front { animation: mt-show 0.5s steps(1) both; animation-delay: calc(900ms + var(--i) * 70ms + var(--b, 0ms)); }
+  .rv-ready .eq.is-shown .mt.hit .mt-front { animation: mt-show 0.5s steps(1) both, hit-pulse 2.2s ease-in-out 3.2s infinite; animation-delay: calc(900ms + var(--i) * 70ms + var(--b, 0ms)), 3.2s; }
+  .mini-board:nth-child(2) { --b: 120ms; }
+  @keyframes mt-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  @keyframes mt-hide { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes mt-show { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @keyframes hit-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(0,102,255,0.45); } 50% { box-shadow: 0 0 0 7px rgba(0,102,255,0.12); } }
+  .rv-ready .eq.is-shown.flipped .mt-in { animation: none; }
+  .rv-ready .eq.is-shown.flipped .mt-back { animation: none; opacity: 0; }
+  .rv-ready .eq.is-shown.flipped .mt-front { animation: none; opacity: 1; }
+  .rv-ready .eq.is-shown.flipped .mt.hit .mt-front { animation: hit-pulse 2.2s ease-in-out infinite; }
+  /* 注目中の質問とその2マス */
+  .mt.is-focus .mt-in { animation: mt-peek 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both !important; }
+  .mt.is-focus .mt-front { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 3px rgba(255,207,85,0.45); }
+  .mt.hit.is-focus .mt-front { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px var(--yellow); }
+  @keyframes mt-peek { 0% { transform: scale(1); } 40% { transform: scaleX(0.1) scaleY(1.1); } 100% { transform: scale(1.18); } }
+  .q-chip { cursor: default; }
+  .q-chip.is-focus { background: var(--yellow); box-shadow: 0 3px 0 var(--ink); transform: translateY(-2px) !important; }
+  .q-chip.is-hit-q.is-focus { background: var(--blue); color: #fff; }
+  .mb-note { min-height: 2.6em; flex-wrap: wrap; }
+  .mb-legend { display: inline-flex; align-items: center; gap: 8px; }
+  .mb-legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); flex: none; }
+  .mb-note.is-reading .mb-legend { display: none; }
+  .mb-read { color: var(--ink); font-weight: 700; line-height: 1.6; }
+  .mb-read b { font-weight: 900; }
+  .mb-read .yes { color: var(--blue); }
+  @media (prefers-reduced-motion: reduce) {
+    .rv-ready .eq.is-shown .mt-in, .rv-ready .eq.is-shown .mt-back, .rv-ready .eq.is-shown .mt-front { animation: none !important; }
+    .rv-ready .eq .mt .mt-back { opacity: 0; } .rv-ready .eq .mt .mt-front { opacity: 1; }
   }
 </style>
 
@@ -1279,6 +1322,43 @@ const jsonLd = {
     if (hs?.dataset.next && leftEl) {
       const d = Math.ceil((new Date(`${hs.dataset.next}T00:00:00+09:00`).getTime() - Date.now()) / 86400000);
       if (d > 0) leftEl.textContent = `あと${d}日`;
+    }
+
+
+    // 2.7) 30マスの図: 質問とマスを連動させる
+    const eq = lab.querySelector<HTMLElement>(".eq");
+    if (eq) {
+      const chips = [...eq.querySelectorAll<HTMLElement>(".q-chip")];
+      const tiles = [...eq.querySelectorAll<HTMLElement>(".mt")];
+      const note = eq.querySelector<HTMLElement>(".mb-note");
+      const read = eq.querySelector<HTMLElement>(".mb-read");
+      let cur = -1, auto = 0, started = false;
+      const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+      const focus = (i: number) => {
+        cur = i;
+        chips.forEach((c) => c.classList.toggle("is-focus", Number(c.dataset.q) === i));
+        tiles.forEach((t) => { t.classList.remove("is-focus"); if (Number(t.dataset.q) === i) { void t.offsetWidth; t.classList.add("is-focus"); } });
+        const c = chips[i];
+        if (c && read && note) {
+          const v = (s: string) => (s.startsWith("SAIMON") ? `<b class="yes">${esc(s)}</b>` : `<b>${esc(s)}</b>`);
+          read.innerHTML = `「${esc(c.dataset.topic || "")}」 ChatGPT ${v(c.dataset.c || "")} ／ Google ${v(c.dataset.g || "")}`;
+          note.classList.add("is-reading");
+        }
+      };
+      const run = () => { window.clearInterval(auto); auto = window.setInterval(() => focus((cur + 1) % chips.length), 1900); };
+      chips.forEach((c) => {
+        c.addEventListener("pointerenter", () => { window.clearInterval(auto); focus(Number(c.dataset.q)); });
+        c.addEventListener("pointerleave", () => { if (!reduce) run(); });
+        c.addEventListener("click", () => { window.clearInterval(auto); focus(Number(c.dataset.q)); });
+      });
+      if (!reduce) {
+        new IntersectionObserver((es) => {
+          es.forEach((e) => {
+            if (e.isIntersecting && !started) { started = true; window.setTimeout(() => eq.classList.add("flipped"), 3000); window.setTimeout(() => { focus(chips.findIndex((c) => c.classList.contains("is-hit-q"))); run(); }, 3400); }
+            else if (!e.isIntersecting && started) { window.clearInterval(auto); started = false; }
+          });
+        }, { threshold: 0.35 }).observe(eq);
+      }
     }
 
     // 3) 今日の曜日

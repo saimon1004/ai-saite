@@ -25,7 +25,7 @@ const nextIso = labVisibility.next.replaceAll(".", "-");
       <div class="head-copy">
         <p class="eyebrow">FILE 02 ・ RECORD</p>
         <h2 id="vis-title" class="jp-budoux">計測の記録 {labVisibility.measuredOn}</h2>
-        <p class="jp-budoux">マスをめくると、AIに聞いた質問と、答えに名前が挙がった会社の数が見られます。SAIMONの名前が挙がったマスだけが、青く光ります。</p>
+        <p class="jp-budoux">1マスが1つの質問です。数字は、AIが答えに挙げた会社・団体の数。その中にSAIMONが入っていたマスだけが、青く光ります。</p>
       </div>
       <div class="score" aria-live="polite">
         <p class="score-main"><span class="odo" data-count={labVisibility.hits}>{labVisibility.hits}</span><span class="score-of">/ {labVisibility.total}</span></p>
