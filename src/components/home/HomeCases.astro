@@ -1,0 +1,57 @@
+---
+// トップの事例（2026-12-05 組み直し）。研修の受講者が自分で作ったサイトを3件だけ見せ、続きは /cases/ へ。
+// 受講者の顔写真は使わない（自社サイトは実写NG）。サイトの画面は「実際につくったものの証拠」として使う。
+import { aiImpactLab } from "../../data/services";
+
+const base = import.meta.env.BASE_URL;
+// 数字で言える成果は、受講者の声に書かれているものだけを載せる
+const results: Record<string, string> = { "01": "受講者の声：公開後の応募数が前年比137%（個別の結果です）" };
+// 1文目の主語が「AI」になる事例は、受講者が主語になる文に差し替える
+const leads: Record<string, string> = { "01": "エンジニアがいない中、Claude Codeに日本語で指示して採用サイトを作り、公開まで進めました。" };
+const cases = aiImpactLab.caseStudies.slice(0, 3).map((c) => ({
+  ...c,
+  company: c.interview?.company ?? "",
+  lead: leads[c.number] ?? c.description.split("。")[0] + "。",
+  result: results[c.number],
+}));
+---
+
+<section id="cases" class="hc saimon-section" aria-labelledby="cases-title">
+  <div class="saimon-shell">
+    <p class="saimon-eyebrow">Cases</p>
+    <h2 id="cases-title" class="hc-title"><span class="nb">研修を受けた人が、</span><wbr /><span class="nb">自分で作ったサイト</span></h2>
+    <ul class="hc-grid">
+      {cases.map((c) => (
+        <li class="hc-item">
+          <img src={`${base}${c.image}`} alt={`${c.company}の${c.titleJa}の画面`} width="640" height="400" loading="lazy" decoding="async" class="hc-img" />
+          <p class="hc-company">{c.company}</p>
+          <h3 class="hc-name">{c.titleJa}</h3>
+          <p class="hc-lead jp-budoux">{c.lead}</p>
+          {c.result && <p class="hc-result">{c.result}</p>}
+        </li>
+      ))}
+    </ul>
+    <a href="/cases/" class="hc-more" data-cta-source="home-cases">導入事例をすべて見る</a>
+  </div>
+</section>
+
+<style>
+  .hc { background: var(--color-surface-dim); color: var(--color-text-primary); }
+  .nb { white-space: nowrap; }
+  .hc-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; line-height: 1.35; color: var(--color-navy); }
+  .hc-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; }
+  .hc-item { display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; }
+  .hc-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--color-border); }
+  .hc-company { margin-top: 14px; font-size: 0.8125rem; font-weight: 700; color: var(--color-teal-dark); }
+  .hc-name { margin-top: 2px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; color: var(--color-navy); }
+  .hc-lead { margin-top: 8px; font-size: 0.875rem; line-height: 1.75; }
+  .hc-result { margin-top: auto; padding-top: 12px; font-size: 0.875rem; font-weight: 900; color: var(--color-navy); }
+  .hc-more { display: inline-block; margin-top: 24px; font-weight: 700; color: var(--color-navy); }
+  .hc-more::after { content: " →"; }
+
+  @media (max-width: 1023px) { .hc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 639px) {
+    .hc-title { font-size: 1.5rem; }
+    .hc-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

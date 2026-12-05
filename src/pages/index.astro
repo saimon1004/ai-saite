@@ -1,16 +1,13 @@
 ---
 import SinglePageLayout from "../layouts/SinglePageLayout.astro";
-import HeroSection from "../components/sections/HeroSection.astro";
-import SolutionOverviewSection from "../components/sections/SolutionOverviewSection.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomeServices from "../components/home/HomeServices.astro";
 import StatsBarSection from "../components/sections/StatsBarSection.astro";
 import ClientsSection from "../components/sections/ClientsSection.astro";
-import WorksSection from "../components/sections/WorksSection.astro";
-import TrainingModulesSection from "../components/sections/TrainingModulesSection.astro";
-import ResultsSection from "../components/sections/ResultsSection.astro";
-import CaseStudySection from "../components/sections/CaseStudySection.astro";
-import AboutSection from "../components/sections/AboutSection.astro";
-import TeamSection from "../components/sections/TeamSection.astro";
-import CompanySection from "../components/sections/CompanySection.astro";
+import HomeLab from "../components/home/HomeLab.astro";
+import HomeCases from "../components/home/HomeCases.astro";
+import HomeAbout from "../components/home/HomeAbout.astro";
+import CharaRuntime from "../components/common/CharaRuntime.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import { company } from "../data/company";
 import { siteConfig } from "../data/seo";
@@ -78,32 +75,25 @@ const jsonLd = {
 ---
 
 <SinglePageLayout
-  title="株式会社SAIMON | AI研修・リスキリング | AI IMPACT LAB"
+  title="株式会社SAIMON｜中小企業のAI活用と発信（インスタ運用・デザイン・AI研修）"
   description={siteConfig.defaultDescription}
   jsonLd={jsonLd}
 >
-  <HeroSection />
-  <SolutionOverviewSection />
+  <!-- 2026-12-05 組み直し: 何の会社か → サービス → 実績 → 公開実験 → 事例 → 代表と会社 → 問い合わせ -->
+  <HomeHero />
+  <HomeServices />
   <StatsBarSection />
-  <ResultsSection />
-  <TrainingModulesSection moreHref="/ai-training/" moreLabel="AI研修の料金・流れ・よくある質問" />
   <ClientsSection />
-  <CaseStudySection moreHref="/cases/" moreLabel="導入事例をすべて見る" />
-  <WorksSection />
-  <AboutSection />
-  <TeamSection />
-  <CompanySection />
+  <HomeLab />
+  <HomeCases />
+  <HomeAbout />
   <ContactSection />
+  <CharaRuntime />
 
   <style is:global>
     /* BudouXが挿入する文節区切り（ZWSP）でのみ折り返す（語中改行の防止・Safari含む全ブラウザ対応） */
     .jp-budoux,
-    #solution h2, #solution h3, #solution h4, #solution .text-center p, #solution .mb-12 > p, #solution div > p.text-sm,
-    #solution .saimon-card p,
-    #clients h2, #clients .saimon-card p,
-    #works h2, #works p,
-    #results h3, #results p,
-    #modules p, #modules li {
+    #clients h2, #clients .saimon-card p {
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
@@ -115,21 +105,8 @@ const jsonLd = {
     const parser = loadDefaultJapaneseParser();
     const sel = [
       ".jp-budoux",
-      "#solution h2",
-      "#solution h3",
-      "#solution h4",
-      "#solution .text-center p",
-      "#solution .mb-12 > p",
-      "#solution div > p.text-sm",
-      "#solution .saimon-card p",
       "#clients h2",
       "#clients .saimon-card p",
-      "#works h2",
-      "#works p",
-      "#results h3",
-      "#results p",
-      "#modules p",
-      "#modules li",
     ].join(",");
     document.querySelectorAll(sel).forEach((el) => {
       try {

@@ -1,0 +1,62 @@
+---
+// トップの「代表と会社」（2026-12-05 組み直し）。旧 About / Team / Company を1つにまとめた。
+// フッターの「私たちについて（/#about）」「代表プロフィール（/#team）」の行き先なので、id は変えない。
+import { company } from "../../data/company";
+
+const base = import.meta.env.BASE_URL;
+const rows = [
+  { k: "会社名", v: company.name },
+  { k: "設立", v: company.founded },
+  { k: "所在地", v: `${company.postalCode} ${company.address}` },
+  { k: "代表取締役", v: company.ceo },
+];
+---
+
+<section id="about" class="ha saimon-section scroll-mt-20" aria-labelledby="about-title">
+  <div class="saimon-shell">
+    <p class="saimon-eyebrow">About</p>
+    <h2 id="about-title" class="ha-title"><span class="nb">経営者の想い描く夢を</span><wbr /><span class="nb">実現させることによって、</span><wbr /><span class="nb">さらに面白い社会へ。</span></h2>
+    <div class="ha-grid">
+      <div id="team" class="ha-ceo scroll-mt-24">
+        <img src={`${base}home/ceo.webp`} alt="代表取締役 齋本 竜也（イラスト）" width="480" height="480" loading="lazy" decoding="async" class="ha-ceo-img" />
+        <div>
+          <p class="ha-role">代表取締役</p>
+          <p class="ha-name">齋本 竜也<span>TATSUYA SAIMOTO</span></p>
+          <p class="ha-bio jp-budoux">2009年、関西学院大学を卒業後、上場保険代理店に入社。11年半にわたり人事・経理・総務・マーケティング・コンプライアンスなどの実務を経験し、2020年に株式会社SAIMONを創業。</p>
+        </div>
+      </div>
+      <div class="ha-company">
+        <dl>
+          {rows.map((r) => (
+            <div class="ha-row"><dt>{r.k}</dt><dd>{r.v}</dd></div>
+          ))}
+        </dl>
+        <a href="/company/" class="ha-more">会社概要を見る</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ha { background: #fff; color: var(--color-text-primary); }
+  .nb { white-space: nowrap; }
+  .ha-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 1.75rem; line-height: 1.45; color: var(--color-navy); text-wrap: balance; }
+  .ha-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .ha-ceo { display: flex; gap: 20px; align-items: flex-start; }
+  .ha-ceo-img { width: 132px; height: 132px; flex: none; object-fit: contain; border-radius: 8px; background: var(--color-surface-dim); }
+  .ha-role { font-size: 0.8125rem; font-weight: 700; color: var(--color-teal-dark); }
+  .ha-name { margin-top: 2px; font-size: 1.5rem; font-weight: 900; color: var(--color-navy); }
+  .ha-name span { display: inline-block; white-space: nowrap; margin-left: 10px; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 700; color: var(--color-text-secondary); }
+  .ha-bio { margin-top: 10px; font-size: 0.875rem; line-height: 1.8; color: var(--color-text-secondary); }
+  .ha-company dl { border-top: 2px solid var(--color-navy); }
+  .ha-row { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
+  .ha-row dt { font-weight: 700; color: var(--color-text-secondary); }
+  .ha-more { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--color-navy); }
+  .ha-more::after { content: " →"; }
+
+  @media (max-width: 767px) {
+    .ha-title { font-size: 1.375rem; }
+    .ha-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .ha-ceo-img { width: 104px; height: 104px; }
+  }
+</style>

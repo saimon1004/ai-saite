@@ -1,0 +1,64 @@
+---
+// トップのヒーロー（2026-12-05 組み直し）。実写・実写風の素材は使わず、サイとモンを置く。
+// 何の会社かを1画面で言い切る。ページに <CharaRuntime /> が必要。
+import { actor } from "../../lib/chara";
+---
+
+<section class="hh soft-grid" aria-labelledby="home-title">
+  <div class="saimon-shell hh-grid">
+    <div class="hh-copy">
+      <p class="hh-eyebrow">株式会社SAIMON（大阪）</p>
+      <h1 id="home-title" class="hh-title"><span class="nb">AIの活用と発信を、</span><wbr /><span class="nb"><u>まるごと</u>。</span></h1>
+      <p class="hh-lead jp-budoux">飲食店のインスタ運用、月額定額のデザインとSNS運営、社員がAIを使えるようになる研修、導入から定着まで伴走するAI顧問。中小企業のAI活用と発信を、任せる形でも、社内で育てる形でも支えます。</p>
+      <div class="hh-cta">
+        <a href="#services" class="hh-btn is-primary" data-cta-source="home-hero-services">サービスを見る</a>
+        <a href="/contact/" class="hh-btn is-ghost" data-cta-source="home-hero-contact">相談する（無料）</a>
+      </div>
+    </div>
+    <div class="hh-cast" data-chara aria-hidden="true">
+      <p class="hh-bubble">インスタも、デザインも、AI研修も。</p>
+      <div class="hh-slot hh-rhino" set:html={actor("rhino")} />
+      <div class="hh-slot hh-tiger" set:html={actor("tiger")} />
+    </div>
+  </div>
+  <div class="hh-floor" aria-hidden="true"></div>
+</section>
+
+<style>
+  .hh { position: relative; overflow: hidden; background-color: var(--color-surface-dim); color: var(--color-navy); }
+  .hh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 24px; }
+  .hh-copy { padding: 64px 0 88px; }
+  .nb { white-space: nowrap; }
+  .hh-eyebrow { font-family: var(--font-heading); font-size: 0.875rem; font-weight: 900; color: var(--color-teal-dark); }
+  .hh-title { margin-top: 14px; font-family: var(--font-heading); font-weight: 900; font-size: 3.5rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .hh-title u { text-decoration: none; background: linear-gradient(transparent 64%, rgba(49, 185, 181, 0.45) 64%, rgba(49, 185, 181, 0.45) 92%, transparent 92%); }
+  .hh-lead { margin-top: 20px; max-width: 34rem; font-size: 1.0625rem; line-height: 1.9; font-weight: 500; color: var(--color-text-primary); }
+  .hh-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .hh-btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 6px; font-weight: 700; font-size: 0.9375rem; transition: background-color 0.2s, color 0.2s; }
+  .hh-btn.is-primary { background: var(--color-navy); color: #fff; }
+  .hh-btn.is-primary:hover { background: var(--color-navy-dark); }
+  .hh-btn.is-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); background: #fff; }
+  .hh-btn.is-ghost:hover { background: var(--color-navy); color: #fff; }
+  .hh-btn:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+  .hh-cast { position: relative; height: 380px; }
+  .hh-bubble { position: absolute; left: 8%; top: 8px; background: #fff; border: 2px solid var(--color-navy); border-radius: 8px; padding: 10px 16px; font-weight: 900; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 var(--color-navy); }
+  .hh-bubble::after { content: ""; position: absolute; left: 36px; bottom: -11px; width: 18px; height: 18px; background: #fff; border-right: 2px solid var(--color-navy); border-bottom: 2px solid var(--color-navy); transform: rotate(45deg); }
+  .hh-slot { position: absolute; bottom: 40px; }
+  .hh-slot :global(.actor) { width: 100%; height: auto; aspect-ratio: 1; }
+  .hh-rhino { left: 0; width: 52%; }
+  .hh-tiger { right: 0; width: 47%; bottom: 36px; }
+  .hh-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #e6f7f6; border-top: 3px solid rgba(49, 185, 181, 0.55); }
+
+  @media (max-width: 767px) {
+    .hh-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .hh-copy { padding: 36px 0 8px; }
+    .hh-title { font-size: 2.25rem; }
+    .hh-lead { font-size: 0.9375rem; }
+    .hh-btn { flex: 1 1 auto; height: 48px; padding: 0 18px; }
+    .hh-cast { height: 200px; width: 100%; max-width: 300px; margin-inline: auto; }
+    .hh-bubble { font-size: 0.8125rem; padding: 6px 10px; left: 2%; top: 0; }
+    .hh-slot { bottom: 28px; }
+    .hh-tiger { bottom: 25px; }
+    .hh-floor { height: 40px; }
+  }
+</style>

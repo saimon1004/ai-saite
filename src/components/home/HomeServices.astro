@@ -1,0 +1,80 @@
+---
+// トップのサービス一覧（2026-12-05 組み直し）。今期の売上の柱の順に「任せる」2つ→「育てる」2つ。
+// 説明・料金は src/data/solutions.ts を正とし、ここでは並び・表示名・図だけを決める。
+import { learnSolutions, delegateSolutions, type Solution } from "../../data/solutions";
+import { figures } from "../../lib/figures";
+
+const all = [...learnSolutions, ...delegateSolutions];
+const pick = (href: string) => all.find((s) => s.href === href) as Solution;
+
+const main = [
+  { mode: "任せる", name: "おまかせグラム", kind: "飲食店のインスタ運用", s: pick("/insta-auto/"), fig: figures.insta },
+  { mode: "任せる", name: "サブスクデザイン", kind: "デザインとSNS運営", s: pick("/subsc-design/"), fig: figures.design },
+  { mode: "育てる", name: "AI IMPACT LAB", kind: "企業向けAI研修", s: pick("/ai-training/"), fig: figures.seminar },
+  { mode: "育てる", name: "AI顧問", kind: "AI活用の相談と伴走", s: pick("/ai-advisor/"), fig: figures.chat },
+];
+const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].map(pick).filter(Boolean);
+---
+
+<section id="services" class="hs saimon-section scroll-mt-20" aria-labelledby="services-title">
+  <div class="saimon-shell">
+    <p class="saimon-eyebrow">Services</p>
+    <h2 id="services-title" class="hs-title"><span class="nb">任せるか、</span><wbr /><span class="nb">社内に育てるか。</span></h2>
+    <ul class="hs-grid">
+      {main.map((m) => (
+        <li class="hs-item">
+          <a href={m.s.href} class="hs-link" data-cta-source={`home-services-${m.s.href.replaceAll("/", "")}`}>
+            <span class="hs-fig" set:html={m.fig} />
+            <span class="hs-mode">{m.mode}</span>
+            <span class="hs-name">{m.name}</span>
+            <span class="hs-kind">{m.kind}</span>
+            <span class="hs-desc jp-budoux">{m.s.description}</span>
+            {m.s.price && <span class="hs-price jp-budoux">{m.s.price}</span>}
+            <span class="hs-more">詳しく見る</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="hs-others">
+      <p class="hs-others-label">ほかのサービス</p>
+      <ul>
+        {others.map((s) => (
+          <li><a href={s.href}>{s.serviceName ?? s.title}</a></li>
+        ))}
+      </ul>
+      <a href="/services/" class="hs-compare">料金と対象を一覧で比べる</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hs { background: #fff; color: var(--color-text-primary); }
+  .nb { white-space: nowrap; }
+  .hs-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; line-height: 1.35; color: var(--color-navy); }
+  .hs-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
+  .hs-link { display: flex; flex-direction: column; height: 100%; padding: 20px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .hs-link:hover { border-color: var(--color-navy); box-shadow: 0 6px 18px rgba(13, 0, 132, 0.08); }
+  .hs-link:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+  .hs-fig { display: block; aspect-ratio: 220 / 120; margin-bottom: 14px; border-radius: 6px; background: var(--color-surface-dim); }
+  .hs-fig :global(svg) { width: 100%; height: 100%; display: block; }
+  .hs-mode { align-self: flex-start; font-size: 0.75rem; font-weight: 700; color: var(--color-teal-dark); border: 1px solid currentColor; border-radius: 4px; padding: 1px 8px; }
+  .hs-name { margin-top: 10px; font-family: var(--font-heading); font-weight: 900; font-size: 1.25rem; line-height: 1.3; color: var(--color-navy); }
+  .hs-kind { margin-top: 2px; font-size: 0.8125rem; font-weight: 700; color: var(--color-text-secondary); }
+  .hs-desc { margin-top: 10px; font-size: 0.875rem; line-height: 1.75; }
+  .hs-price { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); font-size: 0.8125rem; font-weight: 700; color: var(--color-navy); }
+  .hs-more { margin-top: auto; padding-top: 14px; font-size: 0.875rem; font-weight: 700; color: var(--color-teal-dark); }
+  .hs-more::after { content: " →"; }
+  .hs-others { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 0.875rem; }
+  .hs-others-label { font-weight: 700; color: var(--color-text-secondary); }
+  .hs-others ul { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; padding: 0; }
+  .hs-others ul a { color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
+  .hs-compare { margin-left: auto; font-weight: 700; color: var(--color-navy); }
+  .hs-compare::after { content: " →"; }
+
+  @media (max-width: 1023px) { .hs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 639px) {
+    .hs-title { font-size: 1.5rem; }
+    .hs-grid { grid-template-columns: minmax(0, 1fr); }
+    .hs-compare { margin-left: 0; }
+  }
+</style>
