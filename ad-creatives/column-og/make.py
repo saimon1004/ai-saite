@@ -7,6 +7,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 items = [
   ("ai-training-cost-subsidy", 'AI研修の<mark>費用相場</mark>と、<br>使える助成金', "公式サイトの料金を、9社分確かめました"),
   ("instagram-agency-cost", 'インスタ運用代行の<br><mark>料金相場</mark>', "公式サイトの料金を、19社分確かめました"),
+  ("index", 'よく聞かれる質問に、<br><mark>数字と出典</mark>で答える', "AI研修・インスタ運用代行・AI顧問の相場"),
   ("what-is-ai-advisor", '<mark>AI顧問</mark>とは？', "できること・料金の相場・研修との違い<br>（11社の公式料金から）"),
 ]
 css = """
