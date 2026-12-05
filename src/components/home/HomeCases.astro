@@ -22,12 +22,12 @@ const cases = aiImpactLab.caseStudies.slice(0, 3).map((c) => ({
     <p class="saimon-eyebrow">Cases</p>
     <div class="hc-head">
       <h2 id="cases-title" class="hc-title"><span class="nb">研修を受けた人が、</span><wbr /><span class="nb"><u class="wavy">自分で作った</u>サイト</span></h2>
-      <div class="hc-guide" set:html={chara("tiger", "ぜんぶ、受講した人の手づくり！")} />
+      <div class="hc-guide" set:html={chara("tiger", "受講した人が、AIと一緒に作りました！")} />
     </div>
     <ul class="hc-grid">
       {cases.map((c) => (
         <li class="hc-item">
-          <div class="hc-shot"><span class="stamp hc-stamp" data-pop>受講者作</span><img src={`${base}${c.image}`} alt={`${c.company}の${c.titleJa}の画面`} width="640" height="400" loading="lazy" decoding="async" class="hc-img" /></div>
+          <div class="hc-shot"><span class="stamp hc-stamp" data-pop>受講者が制作</span><img src={`${base}${c.image}`} alt={`${c.company}の${c.titleJa}の画面`} width="640" height="400" loading="lazy" decoding="async" class="hc-img" /></div>
           <p class="hc-company">{c.company}</p>
           <h3 class="hc-name">{c.titleJa}</h3>
           <p class="hc-lead jp-budoux">{c.lead}</p>
