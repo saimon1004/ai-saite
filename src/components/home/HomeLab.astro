@@ -14,7 +14,7 @@ const episodes = labEpisodes.slice(0, 2);
     <div class="hl-main">
       <p class="hl-sign"><span class="hl-logo" aria-hidden="true">S<b>AI</b>MON</span><span class="hl-room">調査室</span></p>
       <h2 id="lab-title" class="hl-title"><span class="nb">SAIMONは、</span><wbr /><span class="nb">AIに<u>紹介される</u></span><wbr /><span class="nb">会社になれるか。</span></h2>
-      <p class="hl-score"><span class="hl-score-label">いま</span><b>{labVisibility.hits}</b><span class="hl-of">/ {labVisibility.total}</span><span class="hl-unit">マス</span></p>
+      <p class="hl-score" data-confetti><span class="stamp hl-stamp" data-pop>公開実験中</span><span class="hl-score-label">いま</span><b>{labVisibility.hits}</b><span class="hl-of">/ {labVisibility.total}</span><span class="hl-unit">マス</span></p>
       <p class="hl-meta"><span class="nb">計測日 {labVisibility.measuredOn}</span><span class="nb">次の計測 {labVisibility.next}</span></p>
       <p class="hl-lead jp-budoux">お客さまが聞きそうな15の質問を、ChatGPTとGoogleのAIモードの2つに聞く「30マス調査」。改善したことも、変わらなかった結果も、そのまま公開しています。</p>
       <div class="hl-cta">
@@ -65,7 +65,8 @@ const episodes = labEpisodes.slice(0, 2);
   .hl-room { background: var(--ink); color: #fff9e8; font-size: 1rem; font-weight: 700; line-height: 1; padding: 8px 12px; border-radius: 8px; }
   .hl-title { margin-top: 18px; font-size: 2rem; font-weight: 900; line-height: 1.4; text-wrap: balance; }
   .hl-title u { text-decoration: none; background: linear-gradient(transparent 66%, var(--yellow) 66%, var(--yellow) 92%, transparent 92%); }
-  .hl-score { margin-top: 20px; display: flex; align-items: baseline; gap: 8px; font-weight: 900; }
+  .hl-stamp { position: absolute; left: 230px; top: 2px; }
+  .hl-score { position: relative; margin-top: 20px; display: flex; align-items: baseline; gap: 8px; font-weight: 900; }
   .hl-score b { font-family: "Inter", sans-serif; font-size: 3.5rem; line-height: 1; color: var(--blue); }
   .hl-score-label, .hl-unit { font-size: 1rem; }
   .hl-of { font-family: "Inter", sans-serif; font-size: 1.5rem; }

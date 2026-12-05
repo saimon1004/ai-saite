@@ -2,6 +2,7 @@
 // トップの事例（2026-12-05 組み直し）。研修の受講者が自分で作ったサイトを3件だけ見せ、続きは /cases/ へ。
 // 受講者の顔写真は使わない（自社サイトは実写NG）。サイトの画面は「実際につくったものの証拠」として使う。
 import { aiImpactLab } from "../../data/services";
+import { chara } from "../../lib/chara";
 
 const base = import.meta.env.BASE_URL;
 // 数字で言える成果は、受講者の声に書かれているものだけを載せる
@@ -19,11 +20,14 @@ const cases = aiImpactLab.caseStudies.slice(0, 3).map((c) => ({
 <section id="cases" class="hc saimon-section" aria-labelledby="cases-title">
   <div class="saimon-shell">
     <p class="saimon-eyebrow">Cases</p>
-    <h2 id="cases-title" class="hc-title"><span class="nb">研修を受けた人が、</span><wbr /><span class="nb">自分で作ったサイト</span></h2>
+    <div class="hc-head">
+      <h2 id="cases-title" class="hc-title"><span class="nb">研修を受けた人が、</span><wbr /><span class="nb"><u class="wavy">自分で作った</u>サイト</span></h2>
+      <div class="hc-guide" set:html={chara("tiger", "ぜんぶ、受講した人の手づくり！")} />
+    </div>
     <ul class="hc-grid">
       {cases.map((c) => (
         <li class="hc-item">
-          <img src={`${base}${c.image}`} alt={`${c.company}の${c.titleJa}の画面`} width="640" height="400" loading="lazy" decoding="async" class="hc-img" />
+          <div class="hc-shot"><span class="stamp hc-stamp" data-pop>受講者作</span><img src={`${base}${c.image}`} alt={`${c.company}の${c.titleJa}の画面`} width="640" height="400" loading="lazy" decoding="async" class="hc-img" /></div>
           <p class="hc-company">{c.company}</p>
           <h3 class="hc-name">{c.titleJa}</h3>
           <p class="hc-lead jp-budoux">{c.lead}</p>
@@ -41,6 +45,15 @@ const cases = aiImpactLab.caseStudies.slice(0, 3).map((c) => ({
   .hc-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; line-height: 1.35; color: var(--color-navy); }
   .hc-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; }
   .hc-item { display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; }
+  .hc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+  .hc-guide :global(.actor) { width: 76px; height: 76px; }
+  .hc-guide :global(.chara-bubble) { margin-bottom: 14px; }
+  .hc-shot { position: relative; }
+  .hc-stamp { position: absolute; right: 10px; top: 10px; z-index: 1; }
+  .hc-item { transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .hc-item:nth-child(1) { transform: rotate(-0.8deg); }
+  .hc-item:nth-child(3) { transform: rotate(0.8deg); }
+  .hc-item:hover { transform: rotate(0) translateY(-4px); }
   .hc-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--color-border); }
   .hc-company { margin-top: 14px; font-size: 0.8125rem; font-weight: 700; color: var(--color-teal-dark); }
   .hc-name { margin-top: 2px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; color: var(--color-navy); }

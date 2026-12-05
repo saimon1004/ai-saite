@@ -34,7 +34,9 @@ import { actor } from "../../lib/chara";
   .hh-title u { text-decoration: none; background: linear-gradient(transparent 64%, rgba(49, 185, 181, 0.45) 64%, rgba(49, 185, 181, 0.45) 92%, transparent 92%); }
   .hh-lead { margin-top: 20px; max-width: 34rem; font-size: 1.0625rem; line-height: 1.9; font-weight: 500; color: var(--color-text-primary); }
   .hh-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
-  .hh-btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 6px; font-weight: 700; font-size: 0.9375rem; transition: background-color 0.2s, color 0.2s; }
+  .hh-btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 6px; font-weight: 700; font-size: 0.9375rem; transition: background-color 0.2s, color 0.2s, transform 0.12s, box-shadow 0.12s; }
+  .hh-btn { box-shadow: 0 4px 0 #f2b705; } .hh-btn.is-ghost { box-shadow: 0 4px 0 var(--color-navy); }
+  .hh-btn:hover { transform: translateY(2px); } .hh-btn:active { transform: translateY(4px); box-shadow: none; }
   .hh-btn.is-primary { background: var(--color-navy); color: #fff; }
   .hh-btn.is-primary:hover { background: var(--color-navy-dark); }
   .hh-btn.is-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); background: #fff; }

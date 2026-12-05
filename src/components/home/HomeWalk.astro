@@ -1,0 +1,34 @@
+---
+// セクションのあいだの「道」（2026-12-05）。スクロールするとサイとモンが歩いて渡る。
+// 動きは HomePlay の [data-walk] が付ける（--p が 0→1）。看板の文字は props の sign。
+import { actor } from "../../lib/chara";
+interface Props { sign?: string; tone?: "teal" | "cream" }
+const { sign, tone = "teal" } = Astro.props;
+---
+
+<div class={`hw is-${tone}`} data-walk aria-hidden="true">
+  <div class="hw-road"></div>
+  {sign && <p class="hw-sign">{sign}</p>}
+  <div class="hw-walkers">
+    <span class="hw-walker" set:html={actor("rhino")} />
+    <span class="hw-walker is-tiger" set:html={actor("tiger")} />
+  </div>
+</div>
+
+<style>
+  .hw { --p: 0.15; position: relative; height: 104px; overflow: hidden; background: #fff; }
+  .hw.is-cream { background: #f5f0e3; }
+  .hw-road { position: absolute; left: 0; right: 0; bottom: 18px; height: 0; border-top: 3px dashed rgba(13, 0, 132, 0.28); }
+  .hw-sign { position: absolute; right: max(16px, calc((100% - 1200px) / 2)); bottom: 26px; padding: 5px 12px 6px; background: #fff; border: 2px solid var(--color-navy); border-radius: 6px; font-size: 0.8125rem; font-weight: 900; color: var(--color-navy); transform: rotate(3deg); box-shadow: 0 3px 0 var(--color-navy); }
+  .hw-walkers { position: absolute; bottom: 14px; left: 0; display: flex; gap: 2px; transform: translateX(calc(var(--p) * (100vw - 150px))); will-change: transform; }
+  .hw-walker :global(.actor) { width: 72px; height: 72px; }
+  .hw-walker :global(.actor-body) { animation: hw-step 0.5s ease-in-out infinite alternate; }
+  .hw-walker.is-tiger :global(.actor-body) { animation-delay: -0.25s; }
+  @keyframes hw-step { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-5px) rotate(4deg); } }
+  @media (max-width: 767px) {
+    .hw { height: 84px; }
+    .hw-walker :global(.actor) { width: 58px; height: 58px; }
+    .hw-walkers { transform: translateX(calc(var(--p) * (100vw - 122px))); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hw-walker :global(.actor-body) { animation: none; } }
+</style>

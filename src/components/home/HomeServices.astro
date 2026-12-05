@@ -1,17 +1,35 @@
 ---
-// トップのサービス一覧（2026-12-05 組み直し）。今期の売上の柱の順に「任せる」2つ→「育てる」2つ。
-// 説明・料金は src/data/solutions.ts を正とし、ここでは並び・表示名・図だけを決める。
+// トップのサービス一覧（2026-12-05 組み直し → 同日「2つの道」に作り替え）。
+// 左が「任せる」（サイが案内）、右が「育てる」（モンが案内）。サービスはカードにせず、図・名前・料金の行で並べる。
+// 説明・料金は src/data/solutions.ts を正とし、ここでは並び・表示名・図だけを決める。ページに <CharaRuntime /> が必要。
 import { learnSolutions, delegateSolutions, type Solution } from "../../data/solutions";
 import { figures } from "../../lib/figures";
+import { chara } from "../../lib/chara";
 
 const all = [...learnSolutions, ...delegateSolutions];
 const pick = (href: string) => all.find((s) => s.href === href) as Solution;
 
-const main = [
-  { mode: "任せる", name: "おまかせグラム", kind: "飲食店のインスタ運用", s: pick("/insta-auto/"), fig: figures.insta },
-  { mode: "任せる", name: "サブスクデザイン", kind: "デザインとSNS運営", s: pick("/subsc-design/"), fig: figures.design },
-  { mode: "育てる", name: "AI IMPACT LAB", kind: "企業向けAI研修", s: pick("/ai-training/"), fig: figures.seminar },
-  { mode: "育てる", name: "AI顧問", kind: "AI活用の相談と伴走", s: pick("/ai-advisor/"), fig: figures.chat },
+const lanes = [
+  {
+    key: "delegate",
+    label: "任せる",
+    lead: "作るのはSAIMON。用意するのは素材と要望。",
+    guide: chara("rhino", "作業は、まるごと任せて。"),
+    items: [
+      { name: "おまかせグラム", kind: "飲食店のインスタ運用", s: pick("/insta-auto/"), fig: figures.insta },
+      { name: "サブスクデザイン", kind: "デザインとSNS運営", s: pick("/subsc-design/"), fig: figures.design },
+    ],
+  },
+  {
+    key: "grow",
+    label: "育てる",
+    lead: "社内でAIを使える人を増やす。",
+    guide: chara("tiger", "自分たちでできるように、一緒にやろう！"),
+    items: [
+      { name: "AI IMPACT LAB", kind: "企業向けAI研修", s: pick("/ai-training/"), fig: figures.seminar },
+      { name: "AI顧問", kind: "AI活用の相談と伴走", s: pick("/ai-advisor/"), fig: figures.chat },
+    ],
+  },
 ];
 const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].map(pick).filter(Boolean);
 ---
@@ -19,22 +37,34 @@ const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].m
 <section id="services" class="hs saimon-section scroll-mt-20" aria-labelledby="services-title">
   <div class="saimon-shell">
     <p class="saimon-eyebrow">Services</p>
-    <h2 id="services-title" class="hs-title"><span class="nb">任せるか、</span><wbr /><span class="nb">社内に育てるか。</span></h2>
-    <ul class="hs-grid">
-      {main.map((m) => (
-        <li class="hs-item">
-          <a href={m.s.href} class="hs-link" data-cta-source={`home-services-${m.s.href.replaceAll("/", "")}`}>
-            <span class="hs-fig" set:html={m.fig} />
-            <span class="hs-mode">{m.mode}</span>
-            <span class="hs-name">{m.name}</span>
-            <span class="hs-kind">{m.kind}</span>
-            <span class="hs-desc jp-budoux">{m.s.description}</span>
-            {m.s.price && <span class="hs-price jp-budoux">{m.s.price}</span>}
-            <span class="hs-more">詳しく見る</span>
-          </a>
-        </li>
+    <h2 id="services-title" class="hs-title"><span class="nb"><u class="wavy">任せる</u>か、</span><wbr /><span class="nb">社内に<u class="wavy is-yellow">育てる</u>か。</span></h2>
+    <div class="hs-lanes">
+      {lanes.map((lane) => (
+        <div class={`hs-lane is-${lane.key}`}>
+          <div class="hs-lane-head">
+            <p class="hs-sign">{lane.label}</p>
+            <p class="hs-lane-lead jp-budoux">{lane.lead}</p>
+          </div>
+          <div class="hs-guide" set:html={lane.guide} />
+          <ul class="hs-rows">
+            {lane.items.map((m) => (
+              <li>
+                <a href={m.s.href} class="hs-row" data-cta-source={`home-services-${m.s.href.replaceAll("/", "")}`}>
+                  <span class="hs-fig" set:html={m.fig} />
+                  <span class="hs-body">
+                    <span class="hs-kind">{m.kind}</span>
+                    <span class="hs-name">{m.name}</span>
+                    <span class="hs-desc jp-budoux">{m.s.description}</span>
+                    {m.s.price && <span class="hs-price jp-budoux">{m.s.price}</span>}
+                  </span>
+                  <span class="hs-go" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
     <div class="hs-others">
       <p class="hs-others-label">ほかのサービス</p>
       <ul>
@@ -50,20 +80,37 @@ const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].m
 <style>
   .hs { background: #fff; color: var(--color-text-primary); }
   .nb { white-space: nowrap; }
-  .hs-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; line-height: 1.35; color: var(--color-navy); }
-  .hs-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
-  .hs-link { display: flex; flex-direction: column; height: 100%; padding: 20px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
-  .hs-link:hover { border-color: var(--color-navy); box-shadow: 0 6px 18px rgba(13, 0, 132, 0.08); }
-  .hs-link:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
-  .hs-fig { display: block; aspect-ratio: 220 / 120; margin-bottom: 14px; border-radius: 6px; background: var(--color-surface-dim); }
+  .hs-title { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 2rem; line-height: 1.45; color: var(--color-navy); }
+
+  .hs-lanes { margin-top: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .hs-lane { position: relative; padding: 28px 24px 12px; border: 2px solid var(--color-navy); border-radius: 8px; }
+  .hs-lane.is-delegate { background: #e9f8f7; }
+  .hs-lane.is-grow { background: #fff7dc; }
+  .hs-lane-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hs-sign { display: inline-block; padding: 6px 16px 7px; background: var(--color-navy); color: #fff; font-family: var(--font-heading); font-weight: 900; font-size: 1.375rem; line-height: 1.2; border-radius: 6px; box-shadow: 0 4px 0 #f2b705; transform: rotate(-3deg); }
+  .is-grow .hs-sign { box-shadow: 0 4px 0 var(--color-teal); transform: rotate(2.5deg); }
+  .hs-lane-lead { font-weight: 700; font-size: 0.9375rem; color: var(--color-navy); }
+  .hs-guide { margin-top: 14px; }
+  .hs-guide :global(.actor) { width: 78px; height: 78px; }
+  .hs-guide :global(.chara-bubble) { margin-bottom: 16px; }
+
+  .hs-rows { list-style: none; padding: 0; margin-top: 4px; }
+  .hs-rows li + li { border-top: 2px dashed rgba(13, 0, 132, 0.25); }
+  .hs-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 28px; gap: 16px; align-items: center; padding: 18px 0; }
+  .hs-fig { display: block; aspect-ratio: 220 / 120; border-radius: 6px; background: #fff; border: 2px solid var(--color-navy); overflow: hidden; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
   .hs-fig :global(svg) { width: 100%; height: 100%; display: block; }
-  .hs-mode { align-self: flex-start; font-size: 0.75rem; font-weight: 700; color: var(--color-teal-dark); border: 1px solid currentColor; border-radius: 4px; padding: 1px 8px; }
-  .hs-name { margin-top: 10px; font-family: var(--font-heading); font-weight: 900; font-size: 1.25rem; line-height: 1.3; color: var(--color-navy); }
-  .hs-kind { margin-top: 2px; font-size: 0.8125rem; font-weight: 700; color: var(--color-text-secondary); }
-  .hs-desc { margin-top: 10px; font-size: 0.875rem; line-height: 1.75; }
-  .hs-price { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); font-size: 0.8125rem; font-weight: 700; color: var(--color-navy); }
-  .hs-more { margin-top: auto; padding-top: 14px; font-size: 0.875rem; font-weight: 700; color: var(--color-teal-dark); }
-  .hs-more::after { content: " →"; }
+  .hs-row:hover .hs-fig { transform: rotate(-4deg) scale(1.06); }
+  .hs-row:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 4px; border-radius: 6px; }
+  .hs-body { display: flex; flex-direction: column; min-width: 0; }
+  .hs-kind { font-size: 0.75rem; font-weight: 700; color: var(--color-teal-dark); }
+  .hs-name { font-family: var(--font-heading); font-weight: 900; font-size: 1.25rem; line-height: 1.3; color: var(--color-navy); }
+  .hs-desc { margin-top: 6px; font-size: 0.8125rem; line-height: 1.7; }
+  /* 値札 */
+  .hs-price { align-self: flex-start; margin-top: 10px; padding: 3px 10px 4px; background: #fff; border: 2px solid var(--color-navy); border-radius: 4px; font-size: 0.75rem; font-weight: 900; color: var(--color-navy); transform: rotate(-1.5deg); }
+  .hs-go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-navy); color: #fff; font-weight: 900; transition: transform 0.2s; }
+  .hs-row:hover .hs-go { transform: translateX(4px); }
+  .hs-row:hover .hs-name { text-decoration: underline; text-underline-offset: 4px; }
+
   .hs-others { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 0.875rem; }
   .hs-others-label { font-weight: 700; color: var(--color-text-secondary); }
   .hs-others ul { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; padding: 0; }
@@ -71,10 +118,14 @@ const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].m
   .hs-compare { margin-left: auto; font-weight: 700; color: var(--color-navy); }
   .hs-compare::after { content: " →"; }
 
-  @media (max-width: 1023px) { .hs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 639px) {
+  @media (max-width: 1023px) { .hs-row { grid-template-columns: 104px minmax(0, 1fr) 28px; gap: 12px; } }
+  @media (max-width: 767px) {
     .hs-title { font-size: 1.5rem; }
-    .hs-grid { grid-template-columns: minmax(0, 1fr); }
+    .hs-lanes { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hs-lane { padding: 22px 16px 6px; }
+    .hs-row { grid-template-columns: 68px minmax(0, 1fr) 24px; gap: 10px; align-items: start; }
+    .hs-go { width: 24px; height: 24px; font-size: 0.8125rem; margin-top: 4px; }
     .hs-compare { margin-left: 0; }
   }
+  @media (prefers-reduced-motion: reduce) { .hs-fig, .hs-go { transition: none; } }
 </style>

@@ -7,6 +7,8 @@ import ClientsSection from "../components/sections/ClientsSection.astro";
 import HomeLab from "../components/home/HomeLab.astro";
 import HomeCases from "../components/home/HomeCases.astro";
 import HomeAbout from "../components/home/HomeAbout.astro";
+import HomeWalk from "../components/home/HomeWalk.astro";
+import HomePlay from "../components/home/HomePlay.astro";
 import CharaRuntime from "../components/common/CharaRuntime.astro";
 import ContactSection from "../components/sections/ContactSection.astro";
 import { company } from "../data/company";
@@ -82,13 +84,16 @@ const jsonLd = {
   <!-- 2026-12-05 組み直し: 何の会社か → サービス → 実績 → 公開実験 → 事例 → 代表と会社 → 問い合わせ -->
   <HomeHero />
   <HomeServices />
+  <HomeWalk sign="これまでの実績へ" />
   <StatsBarSection />
   <ClientsSection />
   <HomeLab />
   <HomeCases />
+  <HomeWalk sign="どんな会社？" />
   <HomeAbout />
   <ContactSection />
   <CharaRuntime />
+  <HomePlay />
 
   <style is:global>
     /* BudouXが挿入する文節区切り（ZWSP）でのみ折り返す（語中改行の防止・Safari含む全ブラウザ対応） */

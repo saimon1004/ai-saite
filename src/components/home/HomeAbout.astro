@@ -2,6 +2,7 @@
 // トップの「代表と会社」（2026-12-05 組み直し）。旧 About / Team / Company を1つにまとめた。
 // フッターの「私たちについて（/#about）」「代表プロフィール（/#team）」の行き先なので、id は変えない。
 import { company } from "../../data/company";
+import { chara } from "../../lib/chara";
 
 const base = import.meta.env.BASE_URL;
 const rows = [
@@ -32,6 +33,7 @@ const rows = [
           ))}
         </dl>
         <a href="/company/" class="ha-more">会社概要を見る</a>
+        <div class="ha-guide" set:html={chara("rhino", "ぼくらの会社の代表です。気軽に相談してね。")} />
       </div>
     </div>
   </div>
@@ -52,6 +54,8 @@ const rows = [
   .ha-row { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
   .ha-row dt { font-weight: 700; color: var(--color-text-secondary); }
   .ha-more { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--color-navy); }
+  .ha-guide { margin-top: 20px; }
+  .ha-guide :global(.actor) { width: 72px; height: 72px; }
   .ha-more::after { content: " →"; }
 
   @media (max-width: 767px) {
