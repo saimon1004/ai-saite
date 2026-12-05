@@ -1,4 +1,6 @@
 ---
+// 数字は「asOf」時点。更新したら日付も直す。
+const asOf = "2026年11月末時点";
 const stats = [
   { label: "AI研修 実施企業", value: "18", unit: "社" },
   { label: "累計受講者", value: "77", unit: "名" },
@@ -14,9 +16,10 @@ const stats = [
           <p class="whitespace-nowrap text-2xl sm:text-5xl font-heading font-black text-white leading-none">
             {s.value}<span class="text-sm sm:text-2xl text-teal-light ml-1">{s.unit}</span>
           </p>
-          <p class="mt-2 text-xs sm:text-sm text-white/85 font-bold">{s.label}</p>
+          <p class="mt-2 whitespace-nowrap text-[11px] sm:text-sm text-white/85 font-bold">{s.label}</p>
         </div>
       ))}
     </div>
+    <p class="mt-5 text-center text-xs text-white/70">※{asOf}</p>
   </div>
 </section>
