@@ -3,6 +3,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
+# 無料研修コンテンツ（CodeQuest）は2026-12-05に終了。/blog/ と各章はコラムへ転送
+RewriteRule ^blog(/.*)?$ /column/ [R=301,L]
+
 # カスタム404ページ
 ErrorDocument 404 /404.html
 
