@@ -1,6 +1,6 @@
 ---
 import SinglePageLayout from "../../layouts/SinglePageLayout.astro";
-import PageBanner from "../../components/common/PageBanner.astro";
+import ColumnHero from "../../components/column/ColumnHero.astro";
 import Budoux from "../../components/common/Budoux.astro";
 import CharaRuntime from "../../components/common/CharaRuntime.astro";
 import { chara } from "../../lib/chara";
@@ -58,11 +58,9 @@ const jsonLd = {
 ---
 
 <SinglePageLayout title={`${column.title}｜株式会社SAIMON`} description={column.description} ogImage={`/column/${column.slug}-og.png`} jsonLd={jsonLd}>
-  <PageBanner
-    eyebrow="Column"
+  <ColumnHero
     title={column.title}
     lead={column.lead}
-    image={column.banner}
     breadcrumb={[{ label: "ホーム", href: "/" }, { label: "コラム", href: "/column/" }, { label: column.short }]}
   />
 

@@ -1,6 +1,7 @@
 ---
 import SinglePageLayout from "../../layouts/SinglePageLayout.astro";
-import PageBanner from "../../components/common/PageBanner.astro";
+import ColumnHero from "../../components/column/ColumnHero.astro";
+import CharaRuntime from "../../components/common/CharaRuntime.astro";
 import Budoux from "../../components/common/Budoux.astro";
 import { company } from "../../data/company";
 import { columns } from "../../data/columns";
@@ -32,7 +33,7 @@ const jsonLd = {
 ---
 
 <SinglePageLayout title="コラム｜株式会社SAIMON" ogImage="/column/index-og.png" description="AI研修の費用と助成金、インスタ運用代行の相場、AI顧問とは何かなど、よく聞かれる質問に、料金と公的な資料をもとに答えるコラムです。" jsonLd={jsonLd}>
-  <PageBanner eyebrow="Column" title="コラム" lead="よく聞かれる質問に、料金と公的な資料をもとに答えます。" image="solutions/solution-training.jpg" breadcrumb={[{ label: "ホーム", href: "/" }, { label: "コラム" }]} />
+  <ColumnHero breadcrumb={[{ label: "ホーム", href: "/" }, { label: "コラム" }]} />
 
   <section class="saimon-section bg-white">
     <div class="max-w-3xl mx-auto px-4 sm:px-6">
@@ -51,4 +52,5 @@ const jsonLd = {
   </section>
 
   <Budoux />
+  <CharaRuntime />
 </SinglePageLayout>
