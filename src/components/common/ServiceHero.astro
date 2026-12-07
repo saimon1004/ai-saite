@@ -1,0 +1,99 @@
+---
+// サービスページのヒーロー（2026-12-07）。トップの HomeHero と同じ見た目（方眼の背景・サイとモン・吹き出し・床）にそろえる。
+// 写真の上にネイビーを重ねた PageBanner の置き換え。ページに <CharaRuntime /> が必要。
+import { actor } from "../../lib/chara";
+
+interface Props {
+  eyebrow: string;
+  /** 見出しの前半（下線なし） */
+  title: string;
+  /** 見出しのうち、トップと同じティールの下線を引く部分 */
+  mark?: string;
+  lead: string;
+  bubble: string;
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+  breadcrumb: { label: string; href?: string }[];
+  source: string;
+}
+
+const { eyebrow, title, mark, lead, bubble, primary, secondary, breadcrumb, source } = Astro.props;
+---
+
+<section class="sh soft-grid" aria-labelledby="service-title">
+  <div class="saimon-shell sh-grid">
+    <div class="sh-copy">
+      <nav aria-label="パンくずリスト">
+        <ol class="sh-crumbs">
+          {breadcrumb.map((item, idx) => (
+            <li>
+              {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+              {idx < breadcrumb.length - 1 && <span aria-hidden="true" class="sh-sep">/</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <p class="sh-eyebrow">{eyebrow}</p>
+      <h1 id="service-title" class="sh-title"><span class="nb">{title}</span>{mark && <span class="nb"><u>{mark}</u></span>}</h1>
+      <p class="sh-lead jp-budoux">{lead}</p>
+      <div class="sh-cta">
+        <a href={primary.href} class="sh-btn is-primary" data-cta-source={`${source}-hero-primary`}>{primary.label}</a>
+        <a href={secondary.href} class="sh-btn is-ghost" data-cta-source={`${source}-hero-contact`}>{secondary.label}</a>
+      </div>
+    </div>
+    <div class="sh-cast" data-chara aria-hidden="true">
+      <p class="sh-bubble">{bubble}</p>
+      <div class="sh-slot sh-rhino" set:html={actor("rhino")} />
+      <div class="sh-slot sh-tiger" set:html={actor("tiger")} />
+    </div>
+  </div>
+  <div class="sh-floor" aria-hidden="true"></div>
+</section>
+
+<style>
+  .sh { position: relative; overflow: hidden; background-color: var(--color-surface-dim); color: var(--color-navy); }
+  .sh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 24px; }
+  .sh-copy { padding: 36px 0 88px; }
+  .nb { white-space: nowrap; }
+  .sh-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.75rem; color: var(--color-text-secondary); }
+  .sh-crumbs li { display: flex; align-items: center; gap: 8px; }
+  .sh-crumbs a { transition: color 0.2s; }
+  .sh-crumbs a:hover { color: var(--color-navy); }
+  .sh-crumbs [aria-current] { color: var(--color-navy); font-weight: 700; }
+  .sh-sep { color: #94a3b8; }
+  .sh-eyebrow { margin-top: 28px; font-family: var(--font-heading); font-size: 0.875rem; font-weight: 900; color: var(--color-teal-dark); }
+  .sh-title { margin-top: 14px; font-family: var(--font-heading); font-weight: 900; font-size: 3.5rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .sh-title u { text-decoration: none; background: linear-gradient(transparent 64%, rgba(49, 185, 181, 0.45) 64%, rgba(49, 185, 181, 0.45) 92%, transparent 92%); }
+  .sh-lead { margin-top: 20px; max-width: 34rem; font-size: 1.0625rem; line-height: 1.9; font-weight: 500; color: var(--color-text-primary); }
+  .sh-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .sh-btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 6px; font-weight: 700; font-size: 0.9375rem; transition: background-color 0.2s, color 0.2s, transform 0.12s, box-shadow 0.12s; }
+  .sh-btn { box-shadow: 0 4px 0 #f2b705; } .sh-btn.is-ghost { box-shadow: 0 4px 0 var(--color-navy); }
+  .sh-btn:hover { transform: translateY(2px); } .sh-btn:active { transform: translateY(4px); box-shadow: none; }
+  .sh-btn.is-primary { background: var(--color-navy); color: #fff; }
+  .sh-btn.is-primary:hover { background: var(--color-navy-dark); }
+  .sh-btn.is-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); background: #fff; }
+  .sh-btn.is-ghost:hover { background: var(--color-navy); color: #fff; }
+  .sh-btn:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+  .sh-cast { position: relative; height: 380px; }
+  .sh-bubble { position: absolute; left: 8%; top: 8px; background: #fff; border: 2px solid var(--color-navy); border-radius: 8px; padding: 10px 16px; font-weight: 900; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 var(--color-navy); }
+  .sh-bubble::after { content: ""; position: absolute; left: 36px; bottom: -11px; width: 18px; height: 18px; background: #fff; border-right: 2px solid var(--color-navy); border-bottom: 2px solid var(--color-navy); transform: rotate(45deg); }
+  .sh-slot { position: absolute; bottom: 40px; }
+  .sh-slot :global(.actor) { width: 100%; height: auto; aspect-ratio: 1; }
+  .sh-rhino { left: 0; width: 52%; }
+  .sh-tiger { right: 0; width: 47%; bottom: 36px; }
+  .sh-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #e6f7f6; border-top: 3px solid rgba(49, 185, 181, 0.55); }
+
+  @media (max-width: 767px) {
+    .sh-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .sh-copy { padding: 24px 0 8px; }
+    .sh-eyebrow { margin-top: 20px; }
+    .sh-title { font-size: 2.25rem; }
+    .sh-lead { font-size: 0.9375rem; }
+    .sh-btn { flex: 1 1 auto; height: 48px; padding: 0 18px; }
+    .sh-cast { height: 200px; width: 100%; max-width: 300px; margin-inline: auto; }
+    .sh-bubble { font-size: 0.8125rem; padding: 6px 10px; left: 2%; top: 0; }
+    .sh-slot { bottom: 28px; }
+    .sh-tiger { bottom: 25px; }
+    .sh-floor { height: 40px; }
+  }
+</style>

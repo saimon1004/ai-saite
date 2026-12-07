@@ -1,6 +1,6 @@
 ---
 import SinglePageLayout from "../layouts/SinglePageLayout.astro";
-import PageBanner from "../components/common/PageBanner.astro";
+import ServiceHero from "../components/common/ServiceHero.astro";
 import Budoux from "../components/common/Budoux.astro";
 import { company } from "../data/company";
 import CharaRuntime from "../components/common/CharaRuntime.astro";
@@ -196,12 +196,16 @@ const planPoints: Record<string, string[]> = {
   description="株式会社SAIMONのAI顧問。社外のAI担当として、毎月の定例・チャット相談・仕組みの作成と納品・社内向けミニ研修で、AI活用の定着まで伴走します。月額3万円・4万円・5万円（税別）の3プラン、最低契約6ヶ月。"
   jsonLd={jsonLd}
 >
-  <PageBanner
+  <ServiceHero
     eyebrow="AI Advisor"
-    title="AI顧問"
+    title="月額で伴走する"
+    mark="AI顧問"
     lead="AIの使いどころ探しから、社内への定着、仕組みづくりまで。月額3万円から、社外のAI担当として伴走します。"
-    image="solutions/solution-advisor.jpg"
+    bubble="月額3万円から、社外のAI担当に。"
+    primary={{ label: "料金とプランを見る", href: "#price-heading" }}
+    secondary={{ label: "相談する（無料）", href: contactHref }}
     breadcrumb={[{ label: "ホーム", href: "/" }, { label: "サービス一覧", href: "/services/" }, { label: "AI顧問" }]}
+    source="ai-advisor"
   />
 
   <!-- 要点の帯 -->

@@ -1,6 +1,7 @@
 ---
 import SinglePageLayout from "../layouts/SinglePageLayout.astro";
-import PageBanner from "../components/common/PageBanner.astro";
+import ServiceHero from "../components/common/ServiceHero.astro";
+import CharaRuntime from "../components/common/CharaRuntime.astro";
 import Budoux from "../components/common/Budoux.astro";
 import SolutionList from "../components/common/SolutionList.astro";
 import StatsBarSection from "../components/sections/StatsBarSection.astro";
@@ -67,12 +68,16 @@ const jsonLd = {
   description="株式会社SAIMONの企業向けAI研修「AI IMPACT LAB」。知る・考える・実践するの3段階で、現場の社員がAIで資料・サイト・業務自動化を自分たちでつくれるようにします。10万円〜（税別）、人材開発支援助成金の活用にも対応。"
   jsonLd={jsonLd}
 >
-  <PageBanner
+  <ServiceHero
     eyebrow="AI IMPACT LAB"
-    title="企業向けAI研修"
+    title="企業向け"
+    mark="AI研修"
     lead="外注していたサイト制作・資料作成・業務自動化を、現場の社員が自分たちでつくれるようにする。そのための実践型AI研修です。"
-    image="solutions/solution-training.jpg"
+    bubble="外注してた仕事、自分たちでつくろう。"
+    primary={{ label: "料金を見る", href: "#price" }}
+    secondary={{ label: "相談する（無料）", href: "/contact/?topic=ai-training" }}
     breadcrumb={[{ label: "ホーム", href: "/" }, { label: "サービス一覧", href: "/services/" }, { label: "AI研修" }]}
+    source="ai-training"
   />
 
   <StatsBarSection />
@@ -197,5 +202,6 @@ const jsonLd = {
   </section>
 
   <ContactSection defaultTopic="ai-training" />
+  <CharaRuntime />
   <Budoux />
 </SinglePageLayout>
