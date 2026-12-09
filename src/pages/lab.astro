@@ -5,7 +5,7 @@ import SinglePageLayout from "../layouts/SinglePageLayout.astro";
 import Budoux from "../components/common/Budoux.astro";
 import { siX, siYoutube, siInstagram, siNote } from "simple-icons";
 import { company } from "../data/company";
-import { labChannels, labEpisodes, labVisibility, labBoard } from "../data/lab";
+import { labChannels, labEpisodes, labNotes, labVisibility, labBoard } from "../data/lab";
 import LabBoard from "../components/lab/LabBoard.astro";
 import CharaRuntime from "../components/common/CharaRuntime.astro";
 import { actor } from "../lib/chara";
@@ -15,7 +15,15 @@ const base = import.meta.env.BASE_URL;
 const icons = { youtube: siYoutube, x: siX, instagram: siInstagram, note: siNote };
 const latest = labEpisodes[0];
 const youtube = labChannels.find((c) => c.key === "youtube")!;
-const latestUrl = latest.youtubeId ? `https://www.youtube.com/shorts/${latest.youtubeId}` : youtube.url;
+const latestUrl = latest?.url ?? youtube.url;
+const latestNote = labNotes[0];
+
+// これまでの記録（動画と note を新しい順に。投稿ツールが自動で更新する lab-feed.json から）
+const ymd = (iso: string) => iso.slice(0, 10).replaceAll("-", ".");
+const records = [
+  ...labEpisodes.map((e) => ({ kind: "動画" as const, no: e.no, label: e.series, title: e.title, url: e.url, date: e.postedAt, image: e.image })),
+  ...labNotes.map((n) => ({ kind: "note" as const, no: n.no, label: "", title: n.title, url: n.url, date: n.publishedAt, image: n.image })),
+].sort((a, b) => b.date.localeCompare(a.date));
 
 const nextMd = labVisibility.next.slice(5).replace(".", "/").replace(/^0/, "");
 const nextIso = labVisibility.next.replaceAll(".", "-");
@@ -62,6 +70,11 @@ const jsonLd = {
         name: company.name,
         sameAs: labChannels.map((c) => encodeURI(c.url)),
       },
+    },
+    {
+      "@type": "ItemList",
+      name: "SAIMON調査室の記録",
+      itemListElement: records.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: r.url, name: r.title })),
     },
     {
       "@type": "BreadcrumbList",
@@ -284,7 +297,7 @@ const jsonLd = {
                             <img class="ava sm" src={`${base}lab/tiger.webp`} alt="" loading="lazy" />
                             <div class="x-post-body">
                               <p class="x-post-meta"><strong>SAIMON調査室</strong> <span>{c.handle}</span></p>
-                              <p class="x-post-text">次の計測は12月19日。同じ15の質問を、もう一度AIに聞きます。</p>
+                              <p class="x-post-text">次の計測は{nextMd.replace("/", "月")}日。同じ15の質問を、もう一度AIに聞きます。</p>
                             </div>
                           </div>
                         </Fragment>
@@ -299,8 +312,8 @@ const jsonLd = {
                           <p class="bio">{c.role}</p>
                           <span class="pill pill-outline">フォロー</span>
                           <div class="note-card">
-                            <div class="note-thumb"><span>SAIMON調査室</span><b>#1</b></div>
-                            <p class="note-title">調査室はじめます</p>
+                            <div class="note-thumb"><span>SAIMON調査室</span><b>{latestNote?.no ? `#${latestNote.no}` : "note"}</b></div>
+                            <p class="note-title">{latestNote?.title ?? "調査室はじめます"}</p>
                             <p class="note-meta">毎週 水・土に更新</p>
                           </div>
                           <div class="note-card ghost">
@@ -348,7 +361,7 @@ const jsonLd = {
         <div class="latest-body">
           <p class="eyebrow">FILE 04 ・ LATEST</p>
           <h2 id="latest-title" class="sr-only">最新の調査</h2>
-          <p class="ep-meta"><span class="ep-tag">{latest.series}</span><span>#{latest.no}</span><span>調査日 {latest.researchedOn}</span></p>
+          <p class="ep-meta"><span class="ep-tag">{latest.series}</span><span>#{latest.no}</span>{latest.researchedOn && <span>調査日 {latest.researchedOn}</span>}</p>
           <h3 class="ep-title jp-budoux">{latest.title}</h3>
           <p class="ep-summary jp-budoux">{latest.summary}</p>
           <a class="btn-ink" href={encodeURI(latestUrl)} target="_blank" rel="noopener">
@@ -365,6 +378,25 @@ const jsonLd = {
             ))}
           </div>
         </div>
+      </div>
+      <div class="wrap records">
+        <h3 class="records-title">これまでの記録<span>{records.length}件</span></h3>
+        <ol class="records-list">
+          {records.map((r) => (
+            <li>
+              <a class="record" href={r.url} target="_blank" rel="noopener">
+                <span class={`record-thumb is-${r.kind === "動画" ? "video" : "note"}`}><img src={`${base}${r.image}`} alt="" width="96" height="96" loading="lazy" /></span>
+                <span class="record-meta">
+                  <span class={`record-kind is-${r.kind === "動画" ? "video" : "note"}`}>{r.kind}</span>
+                  {(r.no || r.label) && <span class="nb">{r.no ? `#${r.no} ` : ""}{r.label}</span>}
+                  <time datetime={r.date}>{ymd(r.date)}</time>
+                </span>
+                <span class="record-title jp-budoux">{r.title}</span>
+                <svg class="ledger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
@@ -718,6 +750,38 @@ const jsonLd = {
     padding: 4px 10px;
     border-radius: 4px;
     white-space: nowrap;
+  }
+
+  /* ---------- これまでの記録（自動更新） ---------- */
+  .records { margin-top: 56px; }
+  .records-title { display: flex; align-items: baseline; gap: 10px; font-size: 1.25rem; font-weight: 900; margin-bottom: 14px; }
+  .records-title span { font-size: 0.875rem; font-weight: 700; color: var(--sub); }
+  .records-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+  .records-list > li { border-bottom: 1px solid var(--rule); }
+  .record {
+    display: grid;
+    grid-template-columns: 56px 13rem minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 12px;
+    color: var(--ink);
+    transition: background-color 0.15s ease;
+  }
+  .record:hover { background: #fff; }
+  .record:hover .ledger-arrow { transform: translate(3px, -3px); color: var(--blue); }
+  .record:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .record-thumb { display: block; width: 56px; height: 56px; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: #fff; }
+  .record-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .record-thumb.is-video img { object-position: 50% 42%; }
+  .record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.8125rem; font-weight: 700; color: var(--sub); }
+  .record-kind { color: #fff; background: var(--ink); padding: 2px 8px; border-radius: 4px; }
+  .record-kind.is-note { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); padding: 0.5px 6.5px; }
+  .record-title { font-weight: 700; line-height: 1.7; }
+  @media (max-width: 640px) {
+    .records { margin-top: 44px; }
+    .record { grid-template-columns: 56px minmax(0, 1fr); gap: 6px 14px; padding: 14px 4px; }
+    .record-thumb { grid-row: span 2; }
+    .record .ledger-arrow { display: none; }
   }
 
   /* ---------- 最新の調査 ---------- */

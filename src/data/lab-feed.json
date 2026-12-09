@@ -1,0 +1,71 @@
+{
+  "videos": [
+    {
+      "no": 4,
+      "series": "メモ",
+      "title": "同じ質問をChatGPTとGoogleのAIに聞いたら、紹介する会社がほとんど違った",
+      "summary": "お客さんが聞きそうな質問15個を、ChatGPTとGoogleのAIモードに聞き、それぞれが名前を挙げた会社を数えました。ChatGPTは延べ160、Googleは延べ128。両方に出てきたのは35だけでした（全体の2〜3割）。片方のAIに出ていても、もう片方では出ていないかもしれません。",
+      "researchedOn": "2026.12.01",
+      "youtubeId": "xuVy5bqzr-k",
+      "url": "https://www.youtube.com/shorts/xuVy5bqzr-k",
+      "postedAt": "2026-12-08T12:03:31+09:00",
+      "image": "lab/v/xuVy5bqzr-k.webp"
+    },
+    {
+      "no": 3,
+      "series": "実験",
+      "title": "AIが読んでいたページを調べたら、会社のトップページは7%だけだった",
+      "summary": "お客さんが聞きそうな質問15個を、ChatGPTとGoogleのAIモードに聞き、AIが参考にしたページを数えました。のべ499ページのうち、会社のトップページは7%だけ。いちばん多かったのは記事やコラム（38%）、次がサービスの個別ページ（34%）でした。AIは、質問にそのまま答えているページを読んでいます。SAIMONのサイトが読まれたのは、30回のうち1回だけでした。",
+      "researchedOn": "2026.12.01",
+      "youtubeId": "aulXoHB5A4s",
+      "url": "https://www.youtube.com/shorts/aulXoHB5A4s",
+      "postedAt": "2026-12-07T12:01:57+09:00",
+      "image": "lab/v/aulXoHB5A4s.webp"
+    },
+    {
+      "no": 2,
+      "series": "実験",
+      "title": "お客さんが聞きそうな質問15個をAIに聞いたら、うちが出たのは30マス中1マスだった",
+      "summary": "お客さんがAIに聞きそうな質問を15個つくり、ChatGPTとGoogleのAIモードに聞きました。15問×2つのAI＝30マスのうち、SAIMONの名前が出たのは1マスだけ（ChatGPTの「デザインのサブスク」）でした。ここから、空いているマスを1つずつ埋めていきます。",
+      "researchedOn": "2026.12.01",
+      "youtubeId": "uIfgfKv2Cac",
+      "url": "https://www.youtube.com/shorts/uIfgfKv2Cac",
+      "postedAt": "2026-12-04T12:00:13+09:00",
+      "image": "lab/v/uIfgfKv2Cac.webp"
+    },
+    {
+      "no": 1,
+      "series": "はじまり",
+      "title": "ChatGPTに「大阪のAI研修会社」を聞いたら、うちが入っていなかった",
+      "summary": "ChatGPTに「大阪のAI研修会社」を聞いた回答のTOP5を紹介します。SAIMONは入っていませんでした。ここから、候補に挙がる会社を目指します。",
+      "researchedOn": "2026.11.29",
+      "youtubeId": "l6K18wWO8uE",
+      "url": "https://www.youtube.com/shorts/l6K18wWO8uE",
+      "postedAt": "2026-12-01T18:00:00+09:00",
+      "image": "lab/v/l6K18wWO8uE.webp"
+    }
+  ],
+  "notes": [
+    {
+      "no": 2,
+      "title": "15の質問をAIに聞いた記録",
+      "url": "https://note.com/saimon_lab/n/ne3ce9931cb0c",
+      "publishedAt": "2026-12-09T15:17:57+09:00",
+      "image": "lab/n/ne3ce9931cb0c.webp"
+    },
+    {
+      "no": null,
+      "title": "AIに「相場は？」と聞いたら、答えを記事にしている会社が紹介されていた。だから、コラムを3本書いた",
+      "url": "https://note.com/saimon_lab/n/n0b0434712140",
+      "publishedAt": "2026-12-04T18:18:42+09:00",
+      "image": "lab/n/n0b0434712140.webp"
+    },
+    {
+      "no": 1,
+      "title": "調査室はじめます",
+      "url": "https://note.com/saimon_lab/n/n71de18bfb6d5",
+      "publishedAt": "2026-12-03T11:05:59+09:00",
+      "image": "lab/n/n71de18bfb6d5.webp"
+    }
+  ]
+}

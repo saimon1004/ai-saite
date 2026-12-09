@@ -1,7 +1,8 @@
 // SAIMON調査室（/lab/）のデータ。各SNSのプロフィールのリンク先はこのページにそろえる。
 // 計画書: ~/Claude Code/tasks/saimon-kouhou-plan.md
-// 新しい回を公開したら episodes の先頭に足す（youtubeId を入れると「動画を見る」がその回に向く）。
+// 動画・note の回は lab-feed.json（自動生成）から読む。
 // 投稿の曜日は ~/Claude Code/tasks/saimon-kouhou-plan.md に合わせる（2026-12-02〜 動画 月火木金・note 水土）。
+import feed from "./lab-feed.json";
 
 export interface LabChannel {
   key: "youtube" | "x" | "instagram" | "note";
@@ -52,36 +53,34 @@ export const labChannels: LabChannel[] = [
   },
 ];
 
+// 公開した動画と note は、投稿ツール（~/projects/saimon/saimon-kouhou/lab_sync.py）が
+// src/data/lab-feed.json と public/lab/v/・public/lab/n/ に書き出して自動で push する。ここでは手で書かない。
+
 export interface LabEpisode {
   no: number;
-  series: "調査編" | "挑戦編" | "お役立ち編";
+  /** はじまり・実験・メモ・結果 */
+  series: string;
   title: string;
-  researchedOn: string;
+  researchedOn: string | null;
   summary: string;
   image: string;
-  youtubeId?: string;
+  youtubeId: string;
+  url: string;
+  postedAt: string;
 }
 
-export const labEpisodes: LabEpisode[] = [
-  {
-    no: 2,
-    series: "挑戦編",
-    title: "質問を15個つくって、AIに聞いた",
-    researchedOn: "2026.12.01",
-    summary: "お客さまがAIに聞きそうな15の質問を、ChatGPTとGoogleのAIモードに。30マスのうち、SAIMONの名前が出たのは1マスだけでした。",
-    image: "lab/ep02.webp",
-    youtubeId: "uIfgfKv2Cac",
-  },
-  {
-    no: 1,
-    series: "挑戦編",
-    title: "ChatGPTに「大阪のAI研修会社」を聞いてみた",
-    researchedOn: "2026.11.29",
-    summary: "TOP5に、SAIMONの名前はありませんでした。ここから、AIに候補として挙げてもらえる会社を目指します。",
-    image: "lab/ep01.webp",
-    youtubeId: "l6K18wWO8uE",
-  },
-];
+export interface LabNote {
+  no: number | null;
+  title: string;
+  url: string;
+  publishedAt: string;
+  image: string;
+}
+
+/** 新しい順 */
+export const labEpisodes: LabEpisode[] = feed.videos;
+/** 新しい順 */
+export const labNotes: LabNote[] = feed.notes;
 
 // 挑戦編の計測（同じ15の質問を、ChatGPT と Google のAIモードに聞く＝30マス）
 // 記録: ~/projects/saimon/saimon-kouhou/data/ai-check/ 、経緯: ~/Claude Code/tasks/saimon-kaizen-log.md
