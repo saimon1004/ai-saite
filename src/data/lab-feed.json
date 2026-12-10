@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 5,
+      "series": "メモ",
+      "title": "AIから自社サイトに来た人を数えたら、90日で66回。AI研修のページは1回だけだった",
+      "summary": "Googleアナリティクスで、AI（ChatGPT）から自社サイトに来た訪問を、90日ぶん数えました。ChatGPTからは66回（同じ期間の検索からは156回）。着いたページは、サブスクデザインが21回でいちばん多く、ブログ12回、トップページ7回。本業のAI研修のページは1回だけでした。分かるのは着いたページまでで、どんな質問をしたかは分かりません。",
+      "researchedOn": null,
+      "youtubeId": "RDMUVrqi2IA",
+      "url": "https://www.youtube.com/shorts/RDMUVrqi2IA",
+      "postedAt": "2026-12-10T12:03:51+09:00",
+      "image": "lab/v/RDMUVrqi2IA.webp"
+    },
+    {
       "no": 4,
       "series": "メモ",
       "title": "同じ質問をChatGPTとGoogleのAIに聞いたら、紹介する会社がほとんど違った",
