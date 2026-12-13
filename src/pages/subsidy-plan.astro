@@ -50,7 +50,7 @@ const courses: Course[] = [
       {
         day: "DAY 1",
         title: "生成AI基礎",
-        duration: "13:00 - 16:30（3.5時間）",
+        duration: "3.5時間",
         goals: [
           "AI導入の可能性を理解する",
           "主要ツールの特徴と使い分けをマスターする",
@@ -67,7 +67,7 @@ const courses: Course[] = [
       {
         day: "DAY 2",
         title: "バックオフィス効率化",
-        duration: "13:00 - 16:30（3.5時間）",
+        duration: "3.5時間",
         goals: [
           "バックオフィス業務の自動化手法を習得する",
           "NotebookLMでナレッジ管理を実践する",
@@ -84,7 +84,7 @@ const courses: Course[] = [
       {
         day: "DAY 3",
         title: "実践ワークショップ — 自社業務への AI 実装",
-        duration: "13:00 - 17:00（4時間）",
+        duration: "4時間",
         goals: [
           "DAY 1〜2 で学んだ AI ツールを自社の実務課題に適用する",
           "チームで業務改善プロトタイプを設計・実装する",
@@ -122,7 +122,7 @@ const courses: Course[] = [
       {
         day: "DAY 1",
         title: "知る ＋ 考える — 最新トレンドのキャッチアップと自社業務への適用設計",
-        duration: "13:00 - 18:15（5時間 ／ 休憩15分）",
+        duration: "5時間 ／ 休憩15分",
         goals: [
           "最新のAIツール・トレンドを体系的にキャッチアップする",
           "他社の活用事例から自社への応用ポイントを抽出する",
@@ -141,7 +141,7 @@ const courses: Course[] = [
       {
         day: "DAY 2",
         title: "実践する — 自社向けAI実装ハンズオン",
-        duration: "13:00 - 18:15（5時間 ／ 休憩15分）",
+        duration: "5時間 ／ 休憩15分",
         goals: [
           "DAY 1 で設計したプランを実装し、動く成果物を完成させる",
           "LLM・エージェント・ノーコード・統合ツールを駆使して業務に組み込む",
@@ -179,7 +179,7 @@ const courses: Course[] = [
       {
         day: "DAY 1",
         title: "Claude Code基礎と環境構築",
-        duration: "13:00 - 16:30（3.5時間）",
+        duration: "3.5時間",
         goals: [
           "Claude Codeの仕組みと操作方法を理解する",
           "AI共創開発の基本概念を習得する",
@@ -196,7 +196,7 @@ const courses: Course[] = [
       {
         day: "DAY 2",
         title: "サイト設計・構築実践",
-        duration: "13:00 - 16:30（3.5時間）",
+        duration: "3.5時間",
         goals: [
           "要件定義からサイト構築までの流れを体験する",
           "React / Next.jsでのサイト構築をAIと実践する",
@@ -213,7 +213,7 @@ const courses: Course[] = [
       {
         day: "DAY 3",
         title: "デプロイ・運用と実践ワークショップ — 自社HPのプロトタイプ制作",
-        duration: "13:00 - 17:00（4時間）",
+        duration: "4時間",
         goals: [
           "CMS連携による運用体制を構築する",
           "サーバーデプロイの手順を習得する",
@@ -227,6 +227,93 @@ const courses: Course[] = [
           { time: "15:15 - 16:15", topic: "実践ワークショップ（自社HPのプロトタイプ制作）" },
           { time: "16:15 - 16:30", topic: "プレゼンテーション・まとめ" },
           { time: "16:30 - 17:00", topic: "Q&A・アクションプラン策定" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "office",
+    label: "書類・データ活用コース",
+    level: "PRACTICAL",
+    summary: "受発注・見積・営業事務など、書類とデータを扱う定型業務を対象にした実務プログラム。書類の読み取り、資料の作成、書類どうしの照合、メールの仕分け、売上データの分析を、受講者ご自身の業務資料を題材に演習します。夜間の受講にも対応し、1時間×10日で受講する場合は、各日の前半と後半を1日ずつ行います。",
+    totalHours: "計10時間 / 5日間",
+    hoursBreakdown: "2h × 5日（1h × 10日でも受講可）",
+    practiceRatio: "20 ： 80",
+    practiceRatioNote: "演習中心の構成。受講者が持ち込んだ業務資料を題材に練習します。",
+    purposes: [
+      "紙・PDF・画像の書類から、必要な情報を正確に取り出せるようになる",
+      "見積・提案の資料づくりと、書類どうしの照合をAIで速く確実に行えるようになる",
+      "メールと売上データをAIで整理・分析し、日々の判断に使えるようになる",
+    ],
+    targets: ["受発注・見積・営業事務の担当者", "書類やデータの確認作業が多い部門"],
+    tools: ["ChatGPT", "Claude", "Excel"],
+    days: [
+      {
+        day: "DAY 1",
+        title: "書類・図面から情報を読み取る",
+        duration: "2時間",
+        goals: [
+          "書類・図面から品名・数量・寸法などを一覧表にできる",
+          "読み取り結果の誤りを見つける確認の手順を身につける",
+          "社外秘の情報を扱うときのルールを理解する",
+        ],
+        schedule: [
+          { time: "18:00 - 19:00", topic: "生成AIの業務利用の基本と情報の取り扱い／書類・図面から必要な項目を一覧表にする" },
+          { time: "19:00 - 20:00", topic: "寸法・仕様の読み取りと、誤読を見つける確認の手順" },
+        ],
+      },
+      {
+        day: "DAY 2",
+        title: "見積・提案の資料を作る",
+        duration: "2時間",
+        goals: [
+          "商品やサービスの情報を、見積・提案向けに書き出せる",
+          "複数の候補を比較表にまとめられる",
+          "手書きのメモやラフから、簡単な図や指示書を作れる",
+        ],
+        schedule: [
+          { time: "18:00 - 19:00", topic: "商品・サービス情報の書き出しと、比較表の作成" },
+          { time: "19:00 - 20:00", topic: "手書きのメモ・ラフから寸法を拾い、簡単な図と指示書を作る" },
+        ],
+      },
+      {
+        day: "DAY 3",
+        title: "書類どうしを照らし合わせる",
+        duration: "2時間",
+        goals: [
+          "2つの書類の食い違いをAIで洗い出せる",
+          "二重登録・二重計上を見つける照合の方法を身につける",
+        ],
+        schedule: [
+          { time: "18:00 - 19:00", topic: "注文書と発注書など、2つの書類の品番・数量・日付の食い違いを洗い出す" },
+          { time: "19:00 - 20:00", topic: "二重登録・二重計上を見つける照合シートをExcelで作る" },
+        ],
+      },
+      {
+        day: "DAY 4",
+        title: "メール業務を効率化する",
+        duration: "2時間",
+        goals: [
+          "受信メールを用件ごとに分類し、必要な項目を抜き出せる",
+          "返信文・社内連絡文の下書きを速く作れる",
+        ],
+        schedule: [
+          { time: "18:00 - 19:00", topic: "受信メールの分類（見積依頼・発注・問い合わせなど）と、必要項目の抜き出し" },
+          { time: "19:00 - 20:00", topic: "返信文・社内連絡文の下書きと、ひな形づくり" },
+        ],
+      },
+      {
+        day: "DAY 5",
+        title: "売上データを分析する",
+        duration: "2時間",
+        goals: [
+          "取引先ごとの毎月の変化を一覧で把握できる",
+          "依頼が来る時期や内容の傾向を読み取れる",
+          "学んだ手順を社内に広げる進め方を描ける",
+        ],
+        schedule: [
+          { time: "18:00 - 19:00", topic: "売上データから、取引先ごとの月次の推移と変化をつかむ" },
+          { time: "19:00 - 20:00", topic: "依頼の時期・内容の傾向分析と、社内展開の進め方の発表" },
         ],
       },
     ],
@@ -270,7 +357,7 @@ function buildOverview(course: Course): [string, string, string][] {
         </h1>
         <p class="mt-5 max-w-xl text-sm sm:text-base text-white/76 leading-relaxed">
           人材開発支援助成金（リスキリング支援コース）を活用して、AI人材の育成と業務変革を無理なく推進。<br class="hidden sm:block" />
-          <strong class="text-white">レベル別の3コース</strong>から、貴社の状況に最適な実践型プログラムをお選びいただけます。
+          <strong class="text-white">目的別の4コース</strong>から、貴社の状況に最適な実践型プログラムをお選びいただけます。
         </p>
       </div>
     </section>
@@ -278,7 +365,7 @@ function buildOverview(course: Course): [string, string, string][] {
     <!-- Tabs + Features -->
     <section class="border-b border-border bg-white">
       <div class="saimon-shell -mt-7 relative z-10">
-        <div class="grid sm:grid-cols-3 rounded-md overflow-hidden shadow-card">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 rounded-md overflow-hidden shadow-card">
           {courses.map((course, index) => (
             <button
               type="button"
@@ -373,6 +460,7 @@ function buildOverview(course: Course): [string, string, string][] {
               <div class="text-center mb-7">
                 <p class="saimon-eyebrow">カリキュラム（{course.totalHours}）</p>
                 <h3 class="mt-2 text-xl sm:text-2xl font-heading font-black text-navy">研修スケジュール</h3>
+                <p class="mt-3 max-w-2xl mx-auto text-xs text-text-secondary leading-relaxed">実施時間帯は平日9:00〜21:00の間で、受講日と開始時刻はお申し込み時に決定し、受講申込書に記載します。<wbr /><span class="whitespace-nowrap">タイムスケジュールの時刻は一例です。</span></p>
               </div>
 
               <div class="space-y-5">
@@ -398,7 +486,7 @@ function buildOverview(course: Course): [string, string, string][] {
                       </div>
                       <!-- Schedule -->
                       <div class="p-5 sm:p-6">
-                        <p class="text-xs font-bold text-teal mb-3">タイムスケジュール</p>
+                        <p class="text-xs font-bold text-teal mb-3">タイムスケジュール（例）</p>
                         <ul class="space-y-2">
                           {d.schedule.map((s) => {
                             const isBreak = /休憩/.test(s.topic);
