@@ -313,7 +313,9 @@ const nextIso = labVisibility.next.replaceAll(".", "-");
   /* ---------- キャラ ---------- */
   .cast { grid-area: cast; position: relative; height: 230px; }
   .actor { position: absolute; bottom: 0; width: 46%; }
-  .actor img { width: 100%; height: auto; display: block; }
+  /* 共通のキャラ部品（CharaRuntime）の .actor img 絶対配置を打ち消し、画像の下端を舞台の下端にそろえる */
+  .actor { height: auto; cursor: default; }
+  .actor img { position: static; width: 100%; height: auto; display: block; }
   .actor-rhino { left: 0; }
   .actor-tiger { right: 0; width: 44%; }
   .say {
@@ -362,7 +364,7 @@ const nextIso = labVisibility.next.replaceAll(".", "-");
     .sp-only { display: revert; }
     .board-stage { margin-top: 28px; grid-template-columns: 1fr; grid-template-areas: "cast" "boards"; gap: 16px; }
     .boards, .memo { display: none; }
-    .rows { display: block; padding-top: 28px; }
+    .rows { display: block; }
     .cast { height: 150px; max-width: 300px; width: 100%; margin-inline: auto; margin-top: 40px; }
     .board-foot { grid-template-columns: 1fr; gap: 12px; }
   }
