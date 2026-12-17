@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 9,
+      "series": "メモ",
+      "title": "「大阪でAI研修」とAIに聞くと、参考にしていたのは地域のページとまとめ記事",
+      "summary": "「大阪でAI研修をしてくれる会社」をGoogleのAIモードに聞きました。参考にしたのは14のサイト。9つは会社のAI研修のページで、そのうち6つは大阪や関西の専用ページでした。残りの5つは、大阪の研修会社を比べたまとめ記事です。ChatGPTも、まとめ記事を2本読んでいました。SAIMONは、どちらにも出てきません。",
+      "researchedOn": "2026.12.01",
+      "youtubeId": "5k4KQvl851Y",
+      "url": "https://www.youtube.com/shorts/5k4KQvl851Y",
+      "postedAt": "2026-12-17T12:03:33+09:00",
+      "image": "lab/v/5k4KQvl851Y.webp"
+    },
+    {
       "no": 8,
       "series": "実験",
       "title": "AI顧問を聞くと16社が紹介され、SAIMONにはAI顧問のページがなかった",
