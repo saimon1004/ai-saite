@@ -1,4 +1,4 @@
-"""コラム3本のサムネ（1200x630）を作る。調査室の og.png と同じ作り。"""
+"""コラムのサムネ（1200x630）を作る。調査室の og.png と同じ作り。"""
 import subprocess, pathlib
 here = pathlib.Path(__file__).parent
 lab = (here / "../../public/lab").resolve()
@@ -7,7 +7,10 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 items = [
   ("ai-training-cost-subsidy", 'AI研修の<mark>費用相場</mark>と、<br>使える助成金', "公式サイトの料金を、9社分確かめました"),
   ("instagram-agency-cost", 'インスタ運用代行の<br><mark>料金相場</mark>', "公式サイトの料金を、19社分確かめました"),
-  ("index", 'よく聞かれる質問に、<br><mark>数字と出典</mark>で答える', "AI研修・インスタ運用代行・AI顧問の相場"),
+  ("index", 'よく聞かれる質問に、<br><mark>数字と出典</mark>で答える', "AI研修・インスタ運用代行・チラシ・採用サイト"),
+  ("ai-training-subsidy", 'AI研修に使える<br><mark>助成金</mark>と条件', "制度の選び方・申請の流れ・対象外になる例"),
+  ("flyer-design-cost", 'チラシ作成の<br><mark>料金相場</mark>', "公式サイトの料金を、13社分確かめました"),
+  ("recruit-site-company", '採用サイトの<br><mark>制作会社の選び方</mark>', "比べる7つの点と、料金の目安"),
   ("what-is-ai-advisor", '<mark>AI顧問</mark>とは？', "できること・料金の相場・研修との違い<br>（11社の公式料金から）"),
 ]
 css = """
