@@ -25,9 +25,12 @@ const records = [
   ...labNotes.map((n) => ({ kind: "note" as const, no: n.no, label: "", title: n.title, url: n.url, date: n.publishedAt, image: n.image })),
 ].sort((a, b) => b.date.localeCompare(a.date));
 
-const nextMd = labVisibility.next.slice(5).replace(".", "/").replace(/^0/, "");
+const nextMd = labVisibility.next.slice(5).split(".").map((x) => String(Number(x))).join("/");
+const prevMd = labVisibility.prevOn.slice(5).split(".").map((x) => String(Number(x))).join("/");
+const cellLabel = (c: { hit: boolean; source?: boolean; names: number; note?: string }) =>
+  c.hit ? `SAIMONあり（${c.note ?? ""}）` : c.source ? `参照元にだけSAIMON` : `${c.names}社・団体`;
 const nextIso = labVisibility.next.replaceAll(".", "-");
-const heroLines = [["rhino", "公開実験、記録中です。"], ["tiger", `今は${labVisibility.total}マス中${labVisibility.hits}マス！`], ["rhino", `次の計測は${nextMd}。`], ["tiger", "全部、そのまま見せるよ！"]];
+const heroLines = [["rhino", "公開実験、記録中です。"], ["tiger", `今は${labVisibility.total}マス中${labVisibility.hits}マス！`], ["rhino", `前回（${prevMd}）は${labVisibility.prevHits}マスでした。`], ["rhino", `次の計測は${nextMd}。`], ["tiger", "全部、そのまま見せるよ！"]];
 
 const dayNames = ["月", "火", "水", "木", "金", "土", "日"];
 const week = [
@@ -107,7 +110,7 @@ const jsonLd = {
           <h1 id="lab-title" class="tagline"><span class="nb">SAIMONは、</span><wbr /><span class="nb">AIに<u>紹介される</u></span><wbr /><span class="nb">会社になれるか。</span></h1>
           <div class="hero-score" data-next={nextIso}>
             <p class="hs-main"><span class="hs-label">いま</span><b>{labVisibility.hits}</b><span class="hs-of">/ {labVisibility.total}</span><span class="hs-unit">マス</span></p>
-            <p class="hs-meta"><span class="nb">計測日 {labVisibility.measuredOn}</span><span class="nb hs-next">次の計測 {labVisibility.next}<span class="hs-left"></span></span></p>
+            <p class="hs-meta"><span class="nb">計測日 {labVisibility.measuredOn}（前回 {labVisibility.prevHits}マス）</span><span class="nb hs-next">次の計測 {labVisibility.next}<span class="hs-left"></span></span></p>
           </div>
           <p class="lead jp-budoux">同じ15の質問を、ChatGPTとGoogleのAIモードに聞き直す公開実験。広報担当のサイとモンが、改善したことも結果も、そのまま記録しています。</p>
           <ul class="follow" aria-label="SAIMON調査室のSNS">
@@ -144,9 +147,9 @@ const jsonLd = {
             <p class="eq-cap"><b>15</b>の質問</p>
             <ul class="q-chips">
               {labBoard.map((q, i) => (
-                <li class:list={["q-chip", { "is-hit-q": q.chatgpt.hit || q.google.hit }]} style={`--i:${i}`} data-q={i} data-topic={q.topic.replace("|", "")}
-                  data-c={q.chatgpt.hit ? `SAIMONあり（${q.chatgpt.note ?? ""}）` : `${q.chatgpt.names}社・団体`}
-                  data-g={q.google.hit ? "SAIMONあり" : `${q.google.names}社・団体`}>
+                <li class:list={["q-chip", { "is-hit-q": q.chatgpt.hit || q.google.hit, "is-src-q": !(q.chatgpt.hit || q.google.hit) && (q.chatgpt.source || q.google.source) }]} style={`--i:${i}`} data-q={i} data-topic={q.topic.replace("|", "")}
+                  data-c={cellLabel(q.chatgpt)}
+                  data-g={cellLabel(q.google)}>
                   <span class="q-txt">
                     {q.topic.split("|").map((part, j) => (
                       <Fragment>{j > 0 && <wbr />}<span class="nb">{part}</span></Fragment>
@@ -173,7 +176,7 @@ const jsonLd = {
                   <span class="mb-name">{k === "chatgpt" ? "ChatGPT" : "Google"}</span>
                   <span class="mb-tiles">
                     {labBoard.map((q, i) => (
-                      <i class:list={["mt", { hit: q[k].hit }]} style={`--i:${i}`} data-q={i}>
+                      <i class:list={["mt", { hit: q[k].hit, src: q[k].source, prev: q[k].prev === "hit" }]} style={`--i:${i}`} data-q={i}>
                         <span class="mt-in"><b class="mt-back">?</b><b class="mt-front">{q[k].hit ? "S" : ""}</b></span>
                       </i>
                     ))}
@@ -181,7 +184,7 @@ const jsonLd = {
                 </div>
               ))}
             </div>
-            <p class="mb-note" aria-live="polite"><span class="mb-legend"><i></i>名前が挙がったマス（{labVisibility.measuredOn}）</span><span class="mb-read"></span></p>
+            <p class="mb-note" aria-live="polite"><span class="mb-legend"><i></i>名前が挙がった（{labVisibility.measuredOn}）</span><span class="mb-legend"><i class="src"></i>参照元にだけ</span><span class="mb-legend"><i class="prev"></i>前回（{prevMd}）に挙がった</span><span class="mb-read"></span></p>
           </div>
         </figure>
 
@@ -196,7 +199,7 @@ const jsonLd = {
           </div>
           <div class="rv">
             <dt>どうやって測るのか</dt>
-            <dd class="jp-budoux">研修・インスタ・デザイン・採用など、15の質問を決めました。2〜3週間ごとに同じ条件で聞き直し、名前が挙がったマスを数えます。</dd>
+            <dd class="jp-budoux">研修・インスタ・デザイン・採用など、15の質問を決めました。数週間ごとに同じ条件で聞き直し、名前が挙がったマスを数えます。</dd>
           </div>
           <div class="rv">
             <dt>何を記録するのか</dt>
@@ -1296,6 +1299,8 @@ const jsonLd = {
   .mt-back { background: #1d3a63; border: 1px dashed #4a6b98; color: var(--yellow); }
   .mt-front { background: #2a4670; color: #fff; opacity: 0; }
   .mt.hit .mt-front { background: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,255,0.4); }
+  .mt.src .mt-front { background: #9cc2ff; }
+  .mt.prev .mt-front { box-shadow: 0 0 0 2px var(--yellow); }
   /* JSなし・動きを減らす設定: 最初からめくれた状態 */
   .mt .mt-back { opacity: 0; } .mt .mt-front { opacity: 1; }
   .rv-ready .eq .mt .mt-back { opacity: 1; } .rv-ready .eq .mt .mt-front { opacity: 0; }
@@ -1314,8 +1319,10 @@ const jsonLd = {
   .rv-ready .eq.is-shown.flipped .mt.hit .mt-front { animation: hit-pulse 2.2s ease-in-out infinite; }
   /* 注目中の質問とその2マス */
   .mt.is-focus .mt-in { animation: mt-peek 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both !important; }
-  .mt.is-focus .mt-front { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 3px rgba(255,207,85,0.45); }
-  .mt.hit.is-focus .mt-front { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px var(--yellow); }
+  .mt.is-focus .mt-front { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px rgba(255,255,255,0.45); }
+  .mt.hit.is-focus .mt-front { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px #fff; }
+  .mt.src.is-focus .mt-front { background: #9cc2ff; box-shadow: 0 0 0 4px #fff; }
+  .mt.prev.is-focus .mt-front { box-shadow: 0 0 0 2px var(--yellow), 0 0 0 5px #fff; }
   @keyframes mt-peek { 0% { transform: scale(1); } 40% { transform: scaleX(0.1) scaleY(1.1); } 100% { transform: scale(1.18); } }
   .q-chip { cursor: default; }
   .q-chip.is-focus { background: var(--yellow); box-shadow: 0 3px 0 var(--ink); transform: translateY(-2px) !important; }
@@ -1323,6 +1330,9 @@ const jsonLd = {
   .mb-note { min-height: 2.6em; flex-wrap: wrap; }
   .mb-legend { display: inline-flex; align-items: center; gap: 8px; }
   .mb-legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); flex: none; }
+  .mb-legend i.src { background: #9cc2ff; }
+  .mb-legend i.prev { background: #2a4670; box-shadow: 0 0 0 2px var(--yellow); }
+  .q-chip.is-src-q.is-focus { background: #9cc2ff; }
   .mb-note.is-reading .mb-legend { display: none; }
   .mb-read { color: var(--ink); font-weight: 700; line-height: 1.6; }
   .mb-read b { font-weight: 900; }
@@ -1429,7 +1439,7 @@ const jsonLd = {
         tiles.forEach((t) => { t.classList.remove("is-focus"); if (Number(t.dataset.q) === i) { void t.offsetWidth; t.classList.add("is-focus"); } });
         const c = chips[i];
         if (c && read && note) {
-          const v = (s: string) => (s.startsWith("SAIMON") ? `<b class="yes">${esc(s)}</b>` : `<b>${esc(s)}</b>`);
+          const v = (s: string) => (s.includes("SAIMON") ? `<b class="yes">${esc(s)}</b>` : `<b>${esc(s)}</b>`);
           read.innerHTML = `「${esc(c.dataset.topic || "")}」 ChatGPT ${v(c.dataset.c || "")} ／ Google ${v(c.dataset.g || "")}`;
           note.classList.add("is-reading");
         }
