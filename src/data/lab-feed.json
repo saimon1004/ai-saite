@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 11,
+      "series": "結果",
+      "title": "記事を3本書いたら、AIの答えに名前が出た",
+      "summary": "12月1日と同じ15の質問を、12月19日にもう一度、ChatGPTとGoogleのAIモードに聞きました。2つのAIで全部で30回。答えにSAIMONの名前が出たのは、前回の1回から5回に増えました。出たのは「AI研修の費用相場」「AI顧問とは」「インスタ運用代行の相場」の3つの質問です。",
+      "researchedOn": null,
+      "youtubeId": "yB--_h5NOh0",
+      "url": "https://www.youtube.com/shorts/yB--_h5NOh0",
+      "postedAt": "2026-12-21T12:03:49+09:00",
+      "image": "lab/v/yB--_h5NOh0.webp"
+    },
+    {
       "no": 10,
       "series": "実験",
       "title": "「大阪でAI研修」で出なかったので、地域のページを作った",
