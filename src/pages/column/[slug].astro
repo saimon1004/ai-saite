@@ -85,7 +85,7 @@ const jsonLd = {
 
       {numbered.length > 0 && (
         <nav class="col-toc" aria-labelledby="toc-heading">
-          <h2 id="toc-heading">{numbered.length}つのこと</h2>
+          <h2 id="toc-heading">{column.tocLabel ?? "この記事で分かること"}</h2>
           <ol>
             {numbered.map((sec) => (
               <li><a href={`#${sec.id}`}><span class="col-toc-no">{pad(sec.no!)}</span><span class="jp-budoux">{sec.h}</span></a></li>
