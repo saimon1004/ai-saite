@@ -5,15 +5,13 @@ import { company } from "../../data/company";
 const base = import.meta.env.BASE_URL;
 // サービスのページに置くときは、そのサービスを最初から選んだ状態にできる（例: defaultTopic="ai-training"）
 const { defaultTopic = "" } = Astro.props;
-// 用件は文章で書かせず、押して選んでもらう。URL に ?topic=<id> を付けると最初から選ばれた状態になる（?topic=a,b で複数）。
+// 用件は文章で書かせず、押して選んでもらう。URL に ?topic=<id> を付けると最初から選ばれた状態になる。
 const topics = [
   { id: "ai-training", label: "AI研修" },
   { id: "insta", label: "インスタ運用" },
   { id: "design", label: "デザイン" },
   { id: "ai-advisor", label: "AI顧問" },
   { id: "ai-check", label: "AIに紹介されるか調べたい" },
-  { id: "recruit-ai", label: "採用のAI広報" },
-  { id: "monitor", label: "モニターに申し込みたい" },
   { id: "other", label: "まだ決まっていない" },
 ];
 
@@ -223,7 +221,7 @@ const topics = [
     const preset = params.get("topic");
     if (preset) {
       contactForm.querySelectorAll<HTMLInputElement>('input[name="topics"]').forEach((el) => {
-        if (preset.split(",").includes(el.dataset.topic ?? "")) el.checked = true;
+        if (el.dataset.topic === preset) el.checked = true;
       });
     }
 
