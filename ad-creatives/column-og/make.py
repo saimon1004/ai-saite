@@ -12,6 +12,7 @@ items = [
   ("flyer-design-cost", 'チラシ作成の<br><mark>料金相場</mark>', "公式サイトの料金を、13社分確かめました"),
   ("recruit-site-company", '採用サイトの<br><mark>制作会社の選び方</mark>', "比べる7つの点と、料金の目安"),
   ("what-is-ai-advisor", '<mark>AI顧問</mark>とは？', "できること・料金の相場・研修との違い<br>（11社の公式料金から）"),
+  ("ai-rules-before-use", 'AIを使う前に<br><mark>決めておく5つのこと</mark>', "デジタル庁のガイドブックを、中小企業向けに"),
 ]
 css = """
 *{margin:0;box-sizing:border-box}
