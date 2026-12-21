@@ -3,7 +3,7 @@ import SinglePageLayout from "../../layouts/SinglePageLayout.astro";
 import ColumnHero from "../../components/column/ColumnHero.astro";
 import Budoux from "../../components/common/Budoux.astro";
 import CharaRuntime from "../../components/common/CharaRuntime.astro";
-import { chara } from "../../lib/chara";
+import { chara, actor } from "../../lib/chara";
 import { company } from "../../data/company";
 import { columns, type Column } from "../../data/columns";
 
@@ -17,6 +17,9 @@ export function getStaticPaths() {
 
 const { column } = Astro.props as { column: Column };
 const pageUrl = `${company.url}/column/${column.slug}/`;
+const numbered = column.sections.filter((sec) => sec.no);
+const pad = (n: number) => String(n).padStart(2, "0");
+const whoName = { rhino: "サイ", tiger: "モン" } as const;
 const fmt = (d: string) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}年${Number(m)}月${Number(dd)}日`);
 const others = columns.filter((c) => c.slug !== column.slug);
 
@@ -80,9 +83,37 @@ const jsonLd = {
         </ul>
       </section>
 
+      {numbered.length > 0 && (
+        <nav class="col-toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading">{numbered.length}つのこと</h2>
+          <ol>
+            {numbered.map((sec) => (
+              <li><a href={`#${sec.id}`}><span class="col-toc-no">{pad(sec.no!)}</span><span class="jp-budoux">{sec.h}</span></a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
       {column.sections.map((sec) => (
-        <section class="col-sec">
-          <h2 class="jp-budoux" id={sec.id}>{sec.h}</h2>
+        <section class="col-sec" id={sec.id}>
+          {sec.no && <p class="col-no" aria-hidden="true">{pad(sec.no)} / {pad(numbered.length)}</p>}
+          <h2 class={`jp-budoux${sec.no ? " has-no" : ""}`}>{sec.h}</h2>
+          {sec.talk && (
+            <div class="col-talk" data-chara>
+              {sec.talk.map((m) => (
+                <div class={`col-msg is-${m.who}`}>
+                  <Fragment set:html={actor(m.who)} />
+                  <p class="col-bub"><span class="col-who">{whoName[m.who]}</span><span class="jp-budoux">{m.text}</span></p>
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.answer && (
+            <div class="col-ans">
+              <p class="col-ans-k">答え</p>
+              <p class="col-ans-v jp-budoux">{sec.answer}</p>
+            </div>
+          )}
           <div class="col-body" set:html={sec.html} />
         </section>
       ))}
@@ -171,7 +202,79 @@ const jsonLd = {
   .col-sources a { color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
   .col-sources span { color: var(--color-text-secondary); }
   .col-note { margin-top: 14px; font-size: 13px; color: var(--color-text-secondary); }
+  /* 冒頭の一覧（番号つきの節があるとき・2026-12-21） */
+  .col-toc { margin-top: 28px; }
+  .col-toc h2 { font-size: 15px; font-weight: 900; color: var(--color-navy); }
+  .col-toc ol { margin-top: 8px; border-top: 1px solid rgb(13 0 132 / 0.14); }
+  .col-toc li { border-bottom: 1px solid rgb(13 0 132 / 0.14); }
+  .col-toc a { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; gap: 4px; padding: 12px 4px; color: var(--color-navy); font-weight: 700; font-size: 16px; line-height: 1.55; }
+  .col-toc a:hover { color: var(--color-teal-dark); }
+  .col-toc-no { font-family: var(--font-heading); font-weight: 900; font-size: 17px; color: var(--color-teal-dark); }
+  .col-sec { scroll-margin-top: 84px; }
+  .col-no { font-family: var(--font-heading); font-weight: 900; font-size: 15px; letter-spacing: 0.06em; color: var(--color-teal-dark); }
+  .col-sec > .col-no + h2 { margin-top: 4px; }
+  /* サイとモンの掛け合い（つかみ） */
+  .col-talk { margin-top: 18px; display: grid; gap: 10px; padding: 14px 14px 16px; background: #f5f0e3; border-radius: 8px; }
+  .col-msg { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: end; }
+  .col-msg.is-rhino { grid-template-columns: minmax(0, 1fr) 52px; }
+  .col-msg.is-rhino :global(.actor) { order: 2; }
+  .col-msg :global(.actor) { width: 52px; height: 52px; }
+  .col-bub { justify-self: start; max-width: 100%; background: #fff; border-radius: 4px 16px 16px 16px; padding: 8px 14px 10px; font-size: 15px; line-height: 1.7; color: var(--color-text-primary); }
+  .col-msg.is-rhino .col-bub { justify-self: end; background: #dfe9ff; border-radius: 16px 4px 16px 16px; }
+  .col-who { display: block; font-size: 11px; font-weight: 700; line-height: 1.4; color: var(--color-teal-dark); }
+  .col-msg.is-rhino .col-who { color: var(--color-navy); }
+  /* 答え1文 */
+  .col-ans { margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--color-navy); }
+  .col-ans-k { font-size: 13px; font-weight: 900; letter-spacing: 0.08em; color: var(--color-navy); }
+  .col-ans-v { margin-top: 4px; font-size: 18px; font-weight: 900; line-height: 1.7; color: var(--color-text-primary); }
+  .col-body :global(.nb) { white-space: nowrap; }
+  /* 図：3つの区分 */
+  .col-body :global(.fig-tiers) { margin-top: 18px; border: 1px solid rgb(13 0 132 / 0.14); border-radius: 8px; overflow: hidden; }
+  .col-body :global(.tier) { display: grid; grid-template-columns: 84px 1fr; border-top: 1px solid rgb(13 0 132 / 0.14); }
+  .col-body :global(.tier:first-child) { border-top: 0; }
+  .col-body :global(.tier-k) { margin: 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 4px; font-weight: 900; font-size: 15px; line-height: 1.3; color: #fff; white-space: nowrap; }
+  .col-body :global(.tier-dot) { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fff; }
+  .col-body :global(.is-ok .tier-k) { background: #238e8b; }
+  .col-body :global(.is-mid .tier-k) { background: #a8661a; }
+  .col-body :global(.is-ng .tier-k) { background: #c2410c; }
+  .col-body :global(.is-ok .tier-dot) { background: #fff; }
+  .col-body :global(.is-mid .tier-dot) { background: linear-gradient(90deg, #fff 50%, transparent 50%); }
+  .col-body :global(.tier-v) { padding: 12px 16px; }
+  .col-body :global(.tier-rule) { margin: 0 !important; font-weight: 900; font-size: 16px; line-height: 1.55; }
+  .col-body :global(.is-ok .tier-rule) { color: #1d7a77; }
+  .col-body :global(.is-mid .tier-rule) { color: #8f5512; }
+  .col-body :global(.is-ng .tier-rule) { color: #b03a0b; }
+  .col-body :global(.tier-ex) { margin: 4px 0 0 !important; font-size: 14px; line-height: 1.65; color: var(--color-text-secondary); }
+  /* 図：確かめる項目（チェック欄つき） */
+  .col-body :global(ul.check), .col-body :global(ol.check) { list-style: none; padding-left: 0; gap: 10px; }
+  .col-body :global(.check li) { position: relative; padding-left: 30px; }
+  .col-body :global(.check li::before) { content: ""; position: absolute; left: 0; top: 0.45em; width: 16px; height: 16px; border: 2px solid #238e8b; border-radius: 3px; }
+  /* 図：手順の流れ */
+  .col-body :global(ol.flow) { list-style: none; padding-left: 0; gap: 0; counter-reset: flow; }
+  .col-body :global(.flow li) { position: relative; padding: 0 0 18px 46px; counter-increment: flow; }
+  .col-body :global(.flow li::before) { content: counter(flow); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--color-navy); color: #fff; font-family: var(--font-heading); font-weight: 900; font-size: 15px; line-height: 30px; text-align: center; }
+  .col-body :global(.flow li::after) { content: ""; position: absolute; left: 14px; top: 34px; bottom: 4px; width: 2px; background: rgb(13 0 132 / 0.18); }
+  .col-body :global(.flow li:last-child) { padding-bottom: 0; }
+  .col-body :global(.flow li:last-child::after) { display: none; }
+  .col-body :global(.flow strong) { display: block; font-size: 17px; }
+  /* 図：大きな数字 */
+  .col-body :global(.fig-num) { margin-top: 18px; padding: 18px 20px; border-top: 2px solid var(--color-navy); border-bottom: 1px solid rgb(13 0 132 / 0.14); text-align: center; }
+  .col-body :global(.fig-num p) { margin: 0 !important; }
+  .col-body :global(.fig-num-k) { font-size: 14px; font-weight: 700; color: var(--color-text-secondary); }
+  .col-body :global(.fig-num-v) { margin-top: 4px !important; display: flex; justify-content: center; align-items: baseline; gap: 14px; font-family: var(--font-heading); font-weight: 900; font-size: 44px; line-height: 1.2; color: var(--color-text-secondary); }
+  .col-body :global(.fig-num-v small) { font-family: var(--font-sans); font-size: 16px; margin-left: 2px; }
+  .col-body :global(.fig-num-v .is-after) { color: var(--color-navy); }
+  .col-body :global(.fig-num-arrow) { font-size: 28px; color: #238e8b; }
+  .col-body :global(.fig-num-cap) { margin-top: 6px !important; font-size: 13px; color: var(--color-text-secondary); }
   @media (max-width: 640px) {
     .col-body :global(p) { word-break: normal; }
+    .col-talk { padding: 12px 10px 14px; }
+    .col-msg, .col-msg.is-rhino { gap: 8px; }
+    .col-msg { grid-template-columns: 44px minmax(0, 1fr); }
+    .col-msg.is-rhino { grid-template-columns: minmax(0, 1fr) 44px; }
+    .col-msg :global(.actor) { width: 44px; height: 44px; }
+    .col-body :global(.tier) { grid-template-columns: 72px 1fr; }
+    .col-body :global(.tier-v) { padding: 10px 12px; }
+    .col-ans-v { font-size: 17px; }
   }
 </style>
