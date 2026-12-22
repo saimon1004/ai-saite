@@ -1,0 +1,1139 @@
+---
+import SinglePageLayout from "../layouts/SinglePageLayout.astro";
+import ServiceHero from "../components/common/ServiceHero.astro";
+import Budoux from "../components/common/Budoux.astro";
+import { company } from "../data/company";
+import CharaRuntime from "../components/common/CharaRuntime.astro";
+import { actor, chara } from "../lib/chara";
+import { figures } from "../lib/figures";
+import { siGoogle, siYoutube, siInstagram, siNote } from "simple-icons";
+
+// 「AIさん、うち出てる？」（AIに紹介される発信サービス。個人事業主・小さな会社向け）。2026-12-21 作成、12-22 改名。
+// OpenAI の決まりで商品名に ChatGPT・GPT は入れられないため、名前は「AI」、説明文で ChatGPT に触れる。
+// SAIMON調査室で自社に試したこと（測る→記事→動画→測り直す）を外販する。
+// 12/19 の再計測で効いたのは相場の記事だったため、「記事が先、動画はその要約」を軸にしている。
+// 料金は 2026-12-20 の案（齋本さん了承・仮置きを公開）。
+// 採用に使う場合も同じサービス・同じ料金（2026-12-21 齋本さん決定で /recruit-ai/ を統合）。違いはAIに聞く人が求職者になることだけ。
+// 口コミの削除や書き換えは扱わない。応募数は約束しない。
+
+const pageUrl = `${company.url}/ai-visibility/`;
+const contactHref = "/contact/?topic=ai-check";
+const monitorHref = "/contact/?topic=ai-check,monitor";
+const recruitHref = "/contact/?topic=ai-check,recruit-ai";
+const surveyUrl = "https://www.seohacks.net/column/30459/"; // 調査元の指定：出典「ナイルのSEO相談室調べ」＋このURLへのリンク
+
+// 「なぜいま」の物語（2026-12-21 齋本さん指示：時代背景から「やっておかないと」と思える流れに）
+const eras = [
+  { when: "これまで", title: "HPがあるのが当たり前", body: "探す人は、検索して出てきたHPを見ました。HPがないと、ちゃんとした会社かどうかも分かってもらえませんでした。" },
+  { when: "いま", title: "SNSの発信もあるのが当たり前", body: "探す人は、HPに加えて Instagram や口コミも見て確かめます。HPだけでは、選ばれにくくなりました。" },
+  { when: "これから", title: "AIが読む答えもあるのが当たり前", body: "探す人は、AIに聞きます。AIは、HP・note・YouTube・口コミなど、いろいろな場所を読んで答えを作ります。そこに答えがないと、名前が挙がりにくくなります。" },
+];
+const staleRisks = [
+  "<span class=\"nb\">やめたメニューや、</span><wbr /><span class=\"nb\">前の料金のまま紹介される</span>",
+  "<span class=\"nb\">何年も前の口コミが、</span><wbr /><span class=\"nb\">いまの評判として伝わる</span>",
+  "<span class=\"nb\">採用なら、</span><wbr /><span class=\"nb\">変える前の働き方や待遇が伝わる</span>",
+];
+
+// ロゴは simple-icons の公式形状・公式色をそのまま使う（改変しない）。ChatGPT はロゴ集にないため文字で表す
+const brand = (i: { path: string; hex: string }) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="#${i.hex}"><path d="${i.path}"/></svg>`;
+const lucide = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const icoGlobe = lucide('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>');
+const icoChat = lucide('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>');
+const icoReview = lucide('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>');
+const sourceItems = [
+  { name: "自社サイト", svg: icoGlobe },
+  { name: "note", svg: brand(siNote) },
+  { name: "YouTube", svg: brand(siYoutube) },
+  { name: "Instagram", svg: brand(siInstagram) },
+];
+
+// 「なぜいま」の画面の見本：架空のパン屋を題材に、検索→SNS→AI と、ビフォーアフターを同じ店で通す。
+// スマホ画面は幅390pxの実寸で組み、CSSで縮小する。写真は画像生成で用意した架空のもの（2026-12-22 齋本さん了承）
+const shot = (n: string) => `/ai-visibility/bakery/${n}.webp`;
+const ic = {
+  menu: lucide('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'),
+  search: lucide('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  x: lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+  dotsV: lucide('<path d="M12 5h.01M12 12h.01M12 19h.01"/>'),
+  dots: lucide('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  back: lucide('<path d="m15 18-6-6 6-6"/>'),
+  bell: lucide('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  home: lucide('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+};
+const statusBar = `<span class="st-time">9:41</span><span class="st-isl"></span><span class="st-r"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.500 2.600c2.300 0 4.400.900 6 2.400l1.200-1.300A10.400 10.400 0 0 0 8.500.800C5.700.800 3.200 1.900 1.300 3.700L2.500 5a8.600 8.600 0 0 1 6-2.400zm0 3.700c1.300 0 2.500.500 3.400 1.300l1.200-1.300a6.700 6.700 0 0 0-9.200 0l1.200 1.300c.900-.800 2.100-1.300 3.400-1.300zm0 3.400-2 1 2 1.300 2-1.300z"/></svg><svg viewBox="0 0 27 13"><rect x=".500" y=".500" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.500"/><path d="M25 4.500v4c.800-.300 1.300-1.100 1.300-2s-.500-1.700-1.300-2z" opacity=".5"/></svg></span>`;
+const hits = [
+  { site: "あなたのパン屋", url: "https://anata-no-panya.example", title: "あなたのパン屋｜駅前の焼きたてパン", body: "駅の改札から歩いて2分。毎朝6時半から、焼きたてのパンをお出ししています。", img: "shop", ico: "loaf" },
+  { site: "パン屋A", url: "https://panya-a.example", title: "パン屋A｜駅前店のご案内", body: "駅前店の営業時間とアクセス。食パンのご予約も承っています。", img: "baguette", ico: "baguette" },
+  { site: "パン屋B", url: "https://panya-b.example", title: "お店のご案内｜パン屋B", body: "サンドイッチと惣菜パンのお店です。", img: "sandwich", ico: "sandwich" },
+];
+const feed = ["croissant", "shop", "loaf", "melon", "dough", "sandwich", "coffee", "shelf", "baguette"];
+const answerBefore = [
+  { name: "パン屋A", body: "改札を出てすぐ。朝7時に開店。", src: "パン屋A" },
+  { name: "パン屋B", body: "サンドイッチが人気。朝7時半に開店。", src: "口コミサイト" },
+  { name: "パン屋C", body: "食パンの専門店。朝8時に開店。", src: "まとめ記事" },
+];
+const answerAfter = [
+  { name: "あなたのパン屋", body: "朝6時半に開店。焼き上がりは7時と10時。改札から歩いて2分。", src: "あなたのパン屋", more: "+3", me: true },
+  { name: "パン屋A", body: "改札を出てすぐ。朝7時に開店。", src: "パン屋A" },
+  { name: "パン屋B", body: "サンドイッチが人気。朝7時半に開店。", src: "口コミサイト" },
+];
+const icoArrow = lucide('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>');
+
+const recruitTasks = [
+  { title: "社名で聞いて測る", body: "「〇〇社の評判は？」「〇〇社の働き方は？」など、求職者が聞きそうな質問をAIに聞きます。AIが口コミサイトと公式の情報のどちらを元に答えているかを記録します。" },
+  { title: "仕事が伝わる記事", body: "一日の流れ、休みの取り方、資格の取り方など、求職者が知りたいことに数字で答える記事を書きます。取材はオンラインで行います。" },
+];
+
+const reportPoints = [
+  { title: "名前が出たか", body: "質問とAIの組み合わせ10マスのうち、いくつで名前が出たかを数えます。" },
+  { title: "AIがどこを参考にしたか", body: "答えの元になったサイトと、自社のサイトが使われた回数が分かります。" },
+  { title: "まずやること3つ", body: "結果から逆算して、先に手を付けるところをお伝えします。" },
+];
+
+const cycle = ["AIに聞いて測る", "記事を書く", "動画にまとめる", "測り直す"];
+
+const tasks = [
+  { title: "AIに聞いて測る", body: "お客さまが聞きそうな質問を、ChatGPT と Google の AIモードに聞きます。名前が出たか、AIがどのサイトを参考にしたかを記録します。" },
+  { title: "答えになる記事を書く", body: "名前が出なかった質問に、数字と出典つきで答える記事を書きます。AIが参考にしやすいのは、質問にそのまま答えているページです。" },
+  { title: "記事を動画にまとめる", body: "記事の中身を、縦型の短い動画にまとめます。顔出しは要りません。オリジナルのキャラクターが話します。" },
+  { title: "次の一手を決める", body: "測り直した結果から、次に書く記事の題を決めます。出なかった結果も、そのまま記録してお渡しします。" },
+];
+const taskFigures = [figures.aiCheck, figures.seminar, figures.insta, figures.calendar];
+
+// 2026-12-22 齋本さん決定：構築費30万円は共通。毎月は「自社で運用＝月3万円」か「おまかせ＝月30万円」（どちらも最低6ヶ月）
+const setup = ["お客さまがAIに聞きそうな質問リスト 15問", "オリジナルのキャラクター1体", "記事の型と、縦型動画のテンプレート", "最初の記事1本と動画2本を一緒に作る", "作り方の説明 2回（オンライン）", "始める前の計測"];
+const planRows = ["記事", "縦型動画", "計測", "改善案", "打ち合わせ"];
+const plans = [
+  {
+    name: "仕組みづくり",
+    who: "発信は自社で",
+    price: 3,
+    total: "48万円",
+    summary: "作り方を覚えて、自分たちで続けたい方へ",
+    rows: [
+      { by: "自社", text: "お客さまが書いて載せる" },
+      { by: "自社", text: "お客さまが作って投稿する" },
+      { by: "SAIMON", text: "毎月" },
+      { by: "SAIMON", text: "次に書く記事の題をご提案" },
+      { by: "一緒に", text: "月1回30分（オンライン）" },
+    ],
+  },
+  {
+    name: "おまかせ運用",
+    who: "発信もSAIMONが",
+    price: 30,
+    total: "210万円",
+    summary: "制作から掲載まで、まとめて任せたい方へ",
+    rows: [
+      { by: "SAIMON", text: "月4本（取材・執筆・掲載）" },
+      { by: "SAIMON", text: "週2本（制作・投稿）" },
+      { by: "SAIMON", text: "毎月" },
+      { by: "SAIMON", text: "次の記事と動画に反映" },
+      { by: "一緒に", text: "月1回（オンライン）" },
+    ],
+    recommended: true,
+  },
+];
+
+const steps = [
+  { title: "無料のAI推薦チェック", body: "5つの質問を2つのAIに聞き、名前が出たか、AIがどこを参考にしたかを1枚のレポートにします。" },
+  { title: "30分の結果説明", body: "レポートを見ながら、オンラインで30分ご説明します。合いそうなプランと、最初に書く記事の題をお伝えします。" },
+  { title: "開始", body: "質問リストとキャラクターを決めるところから始めます。最初の記事と動画は、開始からおよそ1ヶ月が目安です。" },
+];
+
+const faqs = [
+  {
+    q: "必ずAIに紹介されるようになりますか？",
+    a: "いいえ、お約束はできません。AIの答えは、聞く日や聞き方で変わります。お約束するのは、決めた本数の記事と動画を作ることと、測った結果をそのまま記録してお渡しすることです。",
+  },
+  {
+    q: "LLMO（AIに紹介されるための対策）とは何ですか？",
+    a: "ChatGPT などのAIが答えを作るときに、自社のページを参考にしてもらえるよう、内容を整えることです。Google も、AIの検索に向けた対策は通常の検索対策と同じで、役に立つ中身を読める形で出すことが基本だと案内しています。",
+  },
+  {
+    q: "記事はどこに載せますか？",
+    a: "お持ちのサイトのブログが基本です。仕組みづくりでは、最初の1本を一緒に作って載せ、2本目からはお客さまが書いて載せます。おまかせ運用では、書くことも載せることもSAIMONが行います（サイトの更新の権限をお借りします）。サイトがない場合は、note などに載せる形をご相談します。",
+  },
+  {
+    q: "顔出しは必要ですか？",
+    a: "必要ありません。どちらのプランでも、お客さまのために作るオリジナルのキャラクターが動画で話します。",
+  },
+  {
+    q: "どのAIで測りますか？",
+    a: "ChatGPT と Google の AIモードの2つです。お客さまが実際に聞きそうな質問を、毎回同じ聞き方で聞き直して比べます。",
+  },
+  {
+    q: "採用のために使えますか？",
+    a: "はい。やることは同じで、AIに質問する人が求職者になります。「〇〇社の評判は？」のような質問への答えを測り、仕事が伝わる記事と動画を作ります。料金も同じです。応募の数はお約束できませんが、始める前と後の数を一緒に記録します。",
+  },
+  {
+    q: "口コミサイトの悪い書き込みを消してもらえますか？",
+    a: "いいえ。書き込みの削除や書き換えはお引き受けしていません。このサービスでは、公式の情報を、AIが参考にしやすい形で出していきます。",
+  },
+  {
+    q: "構築費と月額のほかに、かかる費用はありますか？",
+    a: "はい。ChatGPT や Claude など、記事や動画を作るときに使うAIツールのアカウント料金は、どちらのプランでもお客さまのご負担です。使うツールと料金の目安は、始める前にお伝えします。サイトの維持費や、動画を載せる各サービスの利用料も含みません。",
+  },
+  {
+    q: "途中で解約できますか？",
+    a: "最低契約期間の6ヶ月のあとは、前月末日までにご連絡いただければ解約できます。ご連絡がない場合は、1ヶ月ごとに自動で更新します。最初の6ヶ月のうちに解約する場合は、残りの期間の月額をお支払いいただきます。",
+  },
+  {
+    q: "仕組みづくりのあとで、運用を任せることはできますか？",
+    a: "はい。構築費をもう一度いただくことなく、月額30万円のおまかせ運用に切り替えられます（切り替えてから最低6ヶ月）。",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "AIさん、うち出てる？",
+      alternateName: ["AIに紹介される発信サービス", "LLMO対策（AI検索での紹介を目指す発信の支援）"],
+      serviceType: "LLMO対策",
+      description:
+        "ChatGPT と Google の AIモードで、お客さまや求職者が聞きそうな質問への答えに名前が出るか、どう説明されるかを測り、答えになる記事と、その要約の縦型動画を作って出し、測り直すサービス。集客にも採用にも使える。個人事業主・中小企業向け。",
+      url: pageUrl,
+      provider: { "@id": `${company.url}/#organization` },
+      areaServed: { "@type": "Country", name: "日本" },
+      audience: { "@type": "BusinessAudience", audienceType: "集客や採用のために発信したい個人事業主・中小企業" },
+      offers: plans.map((p) => ({
+        "@type": "Offer",
+        name: `${p.name}プラン`,
+        description: `${p.summary}。月額${p.price}万円のほかに、構築費30万円（最初に一度）。最低6ヶ月。`,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: p.price * 10000,
+          priceCurrency: "JPY",
+          unitText: "月",
+          valueAddedTaxIncluded: false,
+        },
+        url: pageUrl,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "サービス一覧", item: `${company.url}/services/` },
+        { "@type": "ListItem", position: 3, name: "AIさん、うち出てる？", item: pageUrl },
+      ],
+    },
+  ],
+};
+
+const check = `<svg class="mt-0.5 w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`;
+const arrow = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>`;
+
+const facts = [
+  { value: "構築30万円", label: "どちらも共通" },
+  { value: "＋月3万円", label: "発信は自社で" },
+  { value: "＋月30万円", label: "発信もおまかせ" },
+  { value: "無料チェック", label: "5つの質問で確認" },
+];
+---
+
+<SinglePageLayout
+  title="AIさん、うち出てる？｜AIに紹介される発信サービス（LLMO対策）"
+  description="ChatGPT と Google の AIモードで名前が出るかを測り、答えになる記事と、その要約の縦型動画を出して、測り直します。集客にも採用にも使えます。個人事業主・中小企業向け。構築30万円＋月3万円、運用もおまかせなら構築30万円＋月30万円（税別）の2プラン。無料のAI推薦チェックあり。"
+  jsonLd={jsonLd}
+  chatbot={false}
+>
+  <ServiceHero
+    eyebrow="AIに紹介される発信サービス"
+    title="AIさん、"
+    mark="うち出てる？"
+    lead="お客さまも求職者も、ChatGPT や Google の AIに聞いて探す時代になりました。聞かれたときのための答えを記事と動画で用意し、名前が出るかを測り直していくサービスです。"
+    bubble="まずは、いまの状態を測ろう。"
+    primary={{ label: "なぜいま必要か", href: "#why" }}
+    secondary={{ label: "無料でチェックする", href: contactHref }}
+    breadcrumb={[{ label: "ホーム", href: "/" }, { label: "サービス一覧", href: "/services/" }, { label: "AIさん、うち出てる？" }]}
+    source="ai-visibility"
+  />
+
+  <!-- 測るAIと出す場所 -->
+  <section class="logo-band" aria-label="測るAIと、発信する場所">
+    <div class="saimon-shell logo-band-inner">
+      <div class="lb-group">
+        <span class="lb-label">測るAI</span>
+        <span class="lb-item"><span class="logo" set:html={icoChat} />ChatGPT</span>
+        <span class="lb-item"><span class="logo" set:html={brand(siGoogle)} />Google AIモード</span>
+      </div>
+      <div class="lb-group">
+        <span class="lb-label">出す場所</span>
+        <span class="lb-item"><span class="logo" set:html={icoGlobe} />自社サイト</span>
+        <span class="lb-item"><span class="logo" set:html={brand(siNote)} />note</span>
+        <span class="lb-item"><span class="logo" set:html={brand(siYoutube)} />YouTube</span>
+        <span class="lb-item"><span class="logo" set:html={brand(siInstagram)} />Instagram</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 要点の帯 -->
+  <section class="bg-navy-dark text-white" aria-label="サービスの要点">
+    <div class="saimon-shell">
+      <dl class="facts">
+        {facts.map((f) => (
+          <div class="px-2 py-5 sm:py-7 text-center">
+            <dd class="font-heading font-black text-xl sm:text-2xl lg:text-3xl whitespace-nowrap">{f.value}</dd>
+            <dt class="mt-1 text-sm sm:text-base text-white/80 whitespace-nowrap">{f.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- なぜいま -->
+  <section id="why" class="saimon-section bg-white" aria-labelledby="why-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Why now</p>
+      <h2 id="why-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">AIが探して、紹介する時代になりました</h2>
+      <p class="mt-4 text-base sm:text-[17px] leading-loose text-text-primary">会社やお店にあるのが「当たり前」とされるものは、探す人の探し方に合わせて変わってきました。</p>
+
+      <ol class="eras mt-10">
+        {eras.map((e, i) => (
+          <li class={`era era-${i + 1}`}>
+            <div class="era-stage" aria-hidden="true">
+              <div class="ph"><div class={`scr scr-${i + 1}`}>
+                <div class="st" set:html={statusBar} />
+                {i === 0 && (
+                  <Fragment>
+                    <div class="g-top"><b>検索</b><span class="i22" set:html={ic.menu} /></div>
+                    <div class="g-box"><span class="i20 g-blue" set:html={ic.search} /><span class="g-word">駅前 パン屋</span><span class="i20" set:html={ic.x} /></div>
+                    <div class="g-tabs"><b>ページ</b><span>写真</span><span>地図</span></div>
+                    {hits.map((h) => (
+                      <div class="g-hit">
+                        <div class="g-site"><img src={shot(h.ico)} alt="" width="28" height="28" loading="lazy" /><div><p>{h.site}</p><p class="g-url">{h.url}</p></div><span class="i20" set:html={ic.dotsV} /></div>
+                        <p class="g-title">{h.title}</p>
+                        <div class="g-body"><p>{h.body}</p><img src={shot(h.img)} alt="" width="92" height="92" loading="lazy" /></div>
+                      </div>
+                    ))}
+                    <div class="g-bar"><span class="i22" set:html={ic.back} /><span class="g-addr">駅前 パン屋</span><span class="i22" set:html={ic.dots} /></div>
+                  </Fragment>
+                )}
+                {i === 1 && (
+                  <Fragment>
+                    <div class="n-top"><span class="i26" set:html={ic.back} /><b>あなたのパン屋</b><span class="i24" set:html={ic.bell} /></div>
+                    <div class="n-prof"><span class="n-ava"><img src={shot("shop")} alt="" width="80" height="80" loading="lazy" /></span><div><div class="n-nums"><p><b>312</b>投稿</p><p><b>1,248</b>フォロワー</p></div></div></div>
+                    <div class="n-bio"><p class="n-cat">パン屋</p><p>駅の改札から歩いて2分</p><p>毎朝6時半オープン・日曜と月曜はお休み</p></div>
+                    <div class="n-btn"><b class="is-main">フォローする</b><b>お店の場所</b></div>
+                    <div class="n-tabs"><b>写真</b><span>動画</span></div>
+                    <ul class="n-grid">{feed.map((n, k) => <li><img src={shot(n)} alt="" width="130" height="173" loading="lazy" /></li>)}</ul>
+                    <div class="n-nav"><span class="i26" set:html={ic.home} /><span class="i26" set:html={ic.search} /><span class="i26" set:html={ic.bell} /></div>
+                  </Fragment>
+                )}
+                {i === 2 && (
+                  <Fragment>
+                    <div class="a-top"><span class="i24" set:html={icoChat} /><b>AIの答え</b></div>
+                    <div class="a-chat">
+                      <p class="a-q">朝早くから開いている、<br />駅前のパン屋は？</p>
+                      <p>駅前で朝早くから開いているのは、<b>あなたのパン屋</b>です。<span class="a-chip"><img src={shot("loaf")} alt="" width="14" height="14" loading="lazy" />あなたのパン屋</span></p>
+                      <div class="a-pics"><img src={shot("shop")} alt="" width="176" height="118" loading="lazy" /><img src={shot("croissant")} alt="" width="176" height="118" loading="lazy" /></div>
+                      <ul class="a-list"><li><b>営業時間：</b>朝6時半から</li><li><b>焼き上がり：</b>7時と10時</li><li><b>場所：</b>改札から歩いて2分<span class="a-chip"><span class="logo" set:html={brand(siNote)} />note</span></li></ul>
+                      <p>通勤の前に寄るなら、7時の焼き上がりに合わせるのがおすすめです。</p>
+                      <div class="a-acts"><span class="a-srcs">参考にした場所<img src={shot("loaf")} alt="" width="18" height="18" loading="lazy" /><span class="logo" set:html={brand(siNote)} /><span class="logo" set:html={brand(siInstagram)} /></span></div>
+                    </div>
+                    <div class="a-comp"><div><span>AIに聞く</span><span class="a-voice" set:html={icoArrow} /></div></div>
+                  </Fragment>
+                )}
+              </div></div>
+            </div>
+            <p class="era-when"><span>{e.when}</span></p>
+            <h3 class="era-title jp-budoux">{e.title}</h3>
+            <p class="era-body">{e.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <!-- ビフォーアフター：同じ質問への、AIの答え -->
+      <div class="ba mt-16">
+        <h3 class="text-center text-xl sm:text-2xl font-heading font-black text-navy"><span class="nb">同じ質問で、</span><wbr /><span class="nb">名前が出る店と出ない店</span></h3>
+        <div class="ba-grid">
+          {[{ k: "before", tag: "ビフォー", sub: "HPを作ったまま", list: answerBefore }, { k: "after", tag: "アフター", sub: "答えを置いておいた", list: answerAfter }].map((side, n) => (
+            <Fragment>
+              {n === 1 && <span class="ba-arrow" aria-hidden="true" set:html={icoArrow} />}
+              <section class={`ba-side is-${side.k}`} aria-label={side.tag}>
+                <p class="ba-tag"><b>{side.tag}</b>{side.sub}</p>
+                <p class="ba-verdict">{n === 0 ? "名前が、出てこない" : "名前が、候補に出る"}</p>
+                <div class="win">
+                  <div class="win-top" aria-hidden="true"><span class="i20" set:html={icoChat} /><b>AIの答え</b></div>
+                  <div class="win-chat">
+                    <p class="a-q"><span class="nb">朝早くから開いている、</span><wbr /><span class="nb">駅前のパン屋は？</span></p>
+                    <p>駅前なら、次の3つが候補です。</p>
+                    <ol class="win-list">
+                      {side.list.map((a) => (
+                        <li class:list={[a.me && "is-me"]}><p><b class="win-name">{a.name}</b><br />{a.body.split(/(?<=。)/).map((t) => <Fragment><span class="nb">{t}</span><wbr /></Fragment>)}<span class="a-chip">{a.me && <img src={shot("loaf")} alt="" width="14" height="14" loading="lazy" />}{a.src}{a.more && <em>{a.more}</em>}</span></p>{a.me && <span class="ba-here">ここに出る</span>}{a.me && <img class="win-pic" src={shot("shop")} alt="" width="92" height="92" loading="lazy" />}</li>
+                      ))}
+                    </ol>
+                    {n === 0 && <p class="ba-none"><span class="nb">あなたのパン屋は、</span><wbr /><span class="nb">どこにもない</span></p>}
+                    <div class="a-acts"><span class="a-srcs">参考にした場所{n === 0 ? <Fragment><span class="logo" set:html={icoGlobe} /><span class="logo" set:html={icoReview} /></Fragment> : sourceItems.map((it) => <span class="logo" set:html={it.svg} />)}</span></div>
+                  </div>
+                  <div class="a-comp" aria-hidden="true"><div><span>AIに聞く</span><span class="a-voice" set:html={icoArrow} /></div></div>
+                </div>
+                <dl class="ba-res">
+                  <div><dt>伝わること</dt><dd>{(n === 0 ? ["他店の名前と、", "他店の開店時間"] : ["あなたの店の開店時間、", "焼き上がり、", "場所"]).map((t) => <Fragment><span class="nb">{t}</span><wbr /></Fragment>)}</dd></div>
+                  <div><dt>AIが読んだ場所</dt><dd>{(n === 0 ? ["他店のサイト、", "口コミサイト、", "まとめ記事"] : ["自社サイト、", "note、", "YouTube、", "Instagram"]).map((t) => <Fragment><span class="nb">{t}</span><wbr /></Fragment>)}</dd></div>
+                </dl>
+              </section>
+            </Fragment>
+          ))}
+        </div>
+        <p class="ba-note"><span class="nb">この節の画面はどれも、</span><wbr /><span class="nb">架空のお店で作ったイメージです。</span><wbr /><span class="nb">写真は画像生成によるものです。</span><wbr /><span class="nb">実在のサービスの画面ではありません。</span><wbr /><span class="nb">AIの答えに必ず出ることを</span><wbr /><span class="nb">お約束するものでもありません。</span></p>
+      </div>
+
+      <!-- バズらなくていい -->
+      <div class="calm">
+        <div class="calm-head">
+          <h3 class="calm-title"><span class="nb">バズらなくていい。</span><br /><span class="nb">聞かれたことに</span><wbr /><span class="nb">答えておく</span></h3>
+          <Fragment set:html={chara("tiger", '<span class="nb">だから、いまのうちに</span><wbr /><span class="nb">置いておこう！</span>')} />
+        </div>
+        <p class="calm-body">AIに紹介されて来る人は、探しているものがはっきりしています。だから、たくさんの人に見られる必要はありません。お客さまや求職者がAIに聞きそうなことに、記事で答え、動画で伝え、問い合わせまで迷わずに進めるようにしておく。追うのは再生数ではなく、来た人が「知りたいことが書いてあった」と思えるかどうかです。</p>
+      </div>
+      <div class="fork">
+        <section class="fork-side" aria-labelledby="fork-no">
+          <h4 id="fork-no" class="fork-title">何もしないと</h4>
+          <p class="fork-lead"><span class="nb">古い情報や、</span><wbr /><span class="nb">ほかの人が書いた情報が</span><wbr /><span class="nb">使われやすくなります</span></p>
+          <ul class="stale-list">
+            {staleRisks.map((r) => <li set:html={r} />)}
+          </ul>
+          <p class="fork-text">AIの答えは言い切った形で出ることが多く、古い情報がそのまま第一印象になることがあります。気づかないうちに、問い合わせや応募の前に候補から外れてしまうこともあります。</p>
+        </section>
+        <section class="fork-side is-now" aria-labelledby="fork-now">
+          <h4 id="fork-now" class="fork-title">いま始めれば</h4>
+          <p class="fork-lead"><span class="nb">AIの答えは、</span><wbr /><span class="nb">まだ大きく</span><wbr /><span class="nb">入れ替わっています。</span><wbr /><span class="nb">入る余地があります</span></p>
+          <div class="keep">
+            <p class="keep-cap"><span class="nb">12月1日の答えに出た名前のうち、</span><wbr /><span class="nb">19日にも出た割合</span></p>
+            {[{ n: "ChatGPT", v: 37 }, { n: "Google の AIモード", v: 45 }].map((k) => (
+              <div class="keep-row"><p><span>{k.n}</span><b>{k.v}<small>%</small></b></p><span class="keep-bar" aria-hidden="true"><i style={`width:${k.v}%`}></i></span></div>
+            ))}
+          </div>
+          <p class="fork-note">SAIMONの計測です。おすすめを聞いた6つの質問で、答えに名前が出た会社・団体・サービスの数を比べています。社名の表記の違いは目安で寄せています。</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- サービスとは -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="about-heading">
+    <div class="saimon-shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div>
+        <p class="saimon-eyebrow">About</p>
+        <h2 id="about-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy"><span class="nb">「AIさん、</span><wbr /><span class="nb">うち出てる？」とは</span></h2>
+        <p class="mt-5 text-base sm:text-[17px] leading-loose text-text-primary">お客さまがAIに聞いたとき、名前が挙がることを目指す発信サービスです。AIは、質問にそのまま答えているページを参考にして答えを作ります。そこで、お客さまが聞きそうな質問への答えを記事にして出し、その記事を短い動画にまとめて届けます。そして、AIの答えが変わったかを測り直します。</p>
+        <h3 class="mt-8 text-lg font-heading font-black text-navy">こんな方に向いています</h3>
+        <ul class="mt-4 space-y-3 text-base leading-relaxed text-text-primary">
+          {[
+            "AIに業種名で聞いても、自分の名前が出てこない",
+            "ブログやSNSを始めたいが、何を書けばいいか決められない",
+            "顔出しをせずに、動画で発信したい",
+            "やったことの効果を、数字で確かめながら続けたい",
+            "採用で、求職者にAIで調べられたときの答えが気になる",
+          ].map((line) => (
+            <li class="flex gap-3"><span class="text-teal-dark" set:html={check} /><span>{line}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <figure class="cycle" aria-labelledby="cycle-caption">
+        <div class="cycle-ring">
+          <div class="cycle-core">
+            <span class="block text-sm font-bold tracking-widest text-teal-light">REPEAT</span>
+            <span class="mt-1 block font-heading font-black text-white text-xl leading-snug">測って、<br />出して、<br />また測る</span>
+          </div>
+          {cycle.map((c, i) => (
+            <div class={`cycle-node cycle-node-${i + 1}`}>
+              <span class="cycle-no">{i + 1}</span>
+              <span class="cycle-label">{c}</span>
+            </div>
+          ))}
+        </div>
+        <figcaption id="cycle-caption" class="mt-6 flex justify-center" set:html={chara("rhino", "出しっぱなしにせず、必ず測り直します。")} />
+      </figure>
+    </div>
+  </section>
+
+  <!-- 自社で試した結果 -->
+  <section class="saimon-section bg-white" aria-labelledby="proof-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Our own test</p>
+      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <h2 id="proof-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">まず、SAIMONで試しました</h2>
+        <Fragment set:html={chara("tiger", "うまくいかなかったマスも全部公開中！", { flip: true })} />
+      </div>
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-8 lg:gap-14 items-center">
+        <figure class="proof" aria-labelledby="proof-caption">
+          <div class="proof-row">
+            <span class="proof-date">2026年12月1日</span>
+            <span class="proof-bar"><span class="proof-fill" style="width: 3.333%"></span></span>
+            <span class="proof-num">1<small>/30</small></span>
+          </div>
+          <div class="proof-row">
+            <span class="proof-date">2026年12月19日</span>
+            <span class="proof-bar"><span class="proof-fill is-after" style="width: 16.667%"></span></span>
+            <span class="proof-num">5<small>/30</small></span>
+          </div>
+          <figcaption id="proof-caption" class="mt-4 text-sm leading-relaxed text-text-secondary">15の質問×2つのAI＝30マスのうち、答えの本文にSAIMONの名前が出たマスの数。1回ずつの回答の記録で、聞く日や聞き方で変わります。</figcaption>
+        </figure>
+        <div>
+          <p class="text-base sm:text-[17px] leading-loose text-text-primary">SAIMONは2026年12月から、自社のことをAIに聞いて測り、記事と動画を出して測り直す実験を公開しています。12月4日に、料金の相場などの質問にそのまま答える記事を3本出しました。12月19日に測り直すと、その3本がAIの答えの出典として使われ、名前が出たマスが1から5に増えました。</p>
+          <p class="mt-4 text-base sm:text-[17px] leading-loose text-text-primary">一方で、「大阪で頼める会社は？」のような地域の質問には、まだ出ていません。うまくいかなかった結果も含めて、すべて調査室で公開しています。</p>
+          <a href="/lab/" class="mt-6 inline-flex items-center gap-2 font-bold text-base text-navy underline underline-offset-4 decoration-teal decoration-2 hover:text-teal-dark">SAIMON調査室の記録を見る<Fragment set:html={arrow} /></a>
+        </div>
+      </div>
+      <!-- 実際に出したものと、AIの答え -->
+      <div class="showcase mt-16">
+        <h3 class="jp-budoux text-xl sm:text-2xl font-heading font-black text-navy">実際に出したものと、AIの答え</h3>
+        <ol class="sc-steps mt-8">
+          <li class="sc-step">
+            <div class="sc-device"><img src="/ai-visibility/sample-article.webp" alt="SAIMONのコラム「AI研修の費用相場と、使える助成金（2026年12月時点）」のスマホ画面" loading="lazy" width="540" height="960" /></div>
+            <p class="sc-num">1　記事</p>
+            <p class="sc-text">質問にそのまま答える記事。12月4日に公開。</p>
+          </li>
+          <li class="sc-step">
+            <div class="sc-device is-video"><img src="/ai-visibility/sample-video.webp" alt="SAIMON調査室の縦型動画の画面" loading="lazy" width="540" height="960" /><span class="sc-play" aria-hidden="true"></span></div>
+            <p class="sc-num">2　縦型動画</p>
+            <p class="sc-text">サイとモンが、調べたことを40秒で伝える。</p>
+          </li>
+          <li class="sc-step">
+            <div class="sc-device is-ai">
+              <div class="ai-bar">Google AIモード</div>
+              <div class="ai-body">
+                <p class="ai-q">AI研修の費用の相場は？</p>
+                <p class="ai-a-label">答えの下に出た出典</p>
+                <div class="ai-src">
+                  <p class="ai-src-site"><span class="ai-fav">S</span>株式会社SAIMON</p>
+                  <p class="ai-src-title">AI研修の費用相場と、使える助成金（2026年12月時点）</p>
+                  <p class="ai-src-text">2026/12/04 — AI研修の費用は、公開講座で1人あたり約1万〜5.5万円、自社向けの集合研修で…</p>
+                </div>
+                <p class="ai-a-label mt-4">ChatGPT「AI顧問とは？」</p>
+                <p class="ai-chat">参考サイト：<mark>株式会社SAIMON</mark>、株式会社37Design、株式会社taleblue</p>
+              </div>
+            </div>
+            <p class="sc-num">3　AIの答え</p>
+            <p class="sc-text">12月19日、AIの答えの出典に載った。</p>
+          </li>
+        </ol>
+        <p class="mt-6 text-sm leading-relaxed text-text-secondary">3は、12月19日の計測で記録した画面の文字を書き起こしたものです（一部省略）。ChatGPT は OpenAI の、Google・YouTube は Google LLC の、Instagram は Meta の、note は note株式会社の商標です。SAIMONはこれらの会社と提携していません。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 無料チェックのレポート見本（他社名は伏せた実物。元: saimon-kouhou/ai-check/reports/saimon-20261221） -->
+  <section class="report" aria-labelledby="report-heading">
+    <div class="saimon-shell report-grid">
+      <div>
+        <p class="saimon-eyebrow">Sample report</p>
+        <h2 id="report-heading" class="mt-2 text-2xl sm:text-3xl font-heading font-black text-navy"><span class="whitespace-nowrap">無料チェックで、</span><wbr /><span class="whitespace-nowrap">このレポートが届きます</span></h2>
+        <p class="jp-budoux mt-4 text-base sm:text-[17px] leading-loose text-text-primary">お客さまが聞きそうな質問を5つ作り、2つのAIに聞いて、A4の1枚にまとめます。</p>
+        <ol class="report-list">
+          {reportPoints.map((r) => (
+            <li><h3>{r.title}</h3><p class="jp-budoux">{r.body}</p></li>
+          ))}
+        </ol>
+        <a href={contactHref} class="mt-7 inline-flex items-center gap-2 bg-navy text-white font-bold text-base px-7 py-3.5 rounded-md hover:bg-navy-dark transition-colors" data-cta-source="ai-visibility-report">無料でチェックする<Fragment set:html={arrow} /></a>
+      </div>
+      <figure class="report-fig">
+        <a href="/ai-visibility/sample-report.webp" target="_blank" rel="noopener">
+          <img src="/ai-visibility/sample-report.webp" alt="無料AI推薦チェックのレポート見本。SAIMONを調べ、10マス中3マスで名前が出た。質問ごとの結果、AIが参考にしていたサイト、まずやること3つが載っている。" loading="lazy" width="1588" height="1936" />
+          <span class="report-zoom">大きく表示する</span>
+        </a>
+        <figcaption class="jp-budoux">2026年12月21日にSAIMON自身を調べた実物です。他社の名前とサイト名は伏せ、末尾の案内欄は省いています。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- できること -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="tasks-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">What we do</p>
+      <h2 id="tasks-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">SAIMONがやること</h2>
+      <ul class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {tasks.map((t, i) => (
+          <li class="task">
+            <span class="fig" set:html={taskFigures[i]} />
+            <div class="task-body">
+              <h3 class="text-lg font-heading font-black text-navy">{t.title}</h3>
+              <p class="mt-2 text-base sm:text-[17px] leading-loose text-text-primary">{t.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 採用に使う場合 -->
+  <section id="recruit" class="saimon-section bg-white" aria-labelledby="recruit-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">For recruiting</p>
+      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <h2 id="recruit-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">採用に使う場合</h2>
+        <Fragment set:html={chara("rhino", "聞く人が変わるだけです。", { flip: true })} />
+      </div>
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-8 lg:gap-14">
+        <div>
+          <p class="text-base sm:text-[17px] leading-loose text-text-primary">2026年3月の調査では、就職活動で生成AIを使う学生は7割を超えました。AIで調べた学生の約9割は、そのあと会社の公式サイトや採用ページで事実を確かめています。AIの答えと、確かめに来たときに見るページ。その両方に届くよう、公式の情報を整えて出していきます。</p>
+          <p class="mt-3 text-sm leading-relaxed text-text-secondary">出典：<a href={surveyUrl} class="underline underline-offset-2" rel="noopener" target="_blank">ナイルのSEO相談室調べ</a>「就職活動での生成AI活用実態調査」（2026年3月25〜30日・就活生419人・インターネット調査）</p>
+          <a href={recruitHref} class="mt-6 inline-flex items-center gap-2 font-bold text-base text-navy underline underline-offset-4 decoration-teal decoration-2 hover:text-teal-dark" data-cta-source="ai-visibility-recruit">採用のために無料でチェックする<Fragment set:html={arrow} /></a>
+          <p class="mt-4 text-sm leading-relaxed text-text-secondary">料金は集客に使う場合と同じです。</p>
+        </div>
+        <ul class="recruit-list">
+          {recruitTasks.map((t) => (
+            <li>
+              <h3 class="text-base font-heading font-black text-navy">{t.title}</h3>
+              <p class="mt-1.5 text-base sm:text-[17px] leading-loose text-text-primary">{t.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="price-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Plans</p>
+      <div class="price-head">
+        <div>
+          <h2 id="price-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">料金とプラン</h2>
+          <p class="jp-budoux mt-4 text-base sm:text-[17px] leading-loose text-text-primary">最初に仕組みを作るところは同じです。そのあとの発信を、自社でするか、SAIMONに任せるかを選べます。</p>
+        </div>
+        <Fragment set:html={chara("rhino", "続けられるか不安なら、おまかせがおすすめ。", { flip: true })} />
+      </div>
+
+      <div class="setup">
+        <div class="setup-price">
+          <p class="price-step">最初に一度だけ</p>
+          <h3 class="price-name">構築費</h3>
+          <p class="price-num">30<small>万円</small></p>
+          <p class="price-note">どちらのプランも共通</p>
+        </div>
+        <ul class="setup-list">
+          {setup.map((pt) => (
+            <li><span class="plan-check" set:html={check} /><span class="jp-budoux">{pt}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <p class="price-plus"><span aria-hidden="true">＋</span>毎月は、どちらかを選ぶ</p>
+
+      <div class="plans">
+        {plans.map((p) => (
+          <section class:list={["plan", p.recommended && "plan-rec"]}>
+            <div class="plan-top">
+              <p class="price-step">{p.who}{p.recommended && <span class="plan-badge">おすすめ</span>}</p>
+              <h3 class="price-name">{p.name}</h3>
+              <p class="price-num"><span>月額</span>{p.price}<small>万円</small></p>
+              <p class="price-note">最低6ヶ月<span>最初の6ヶ月の合計 {p.total}<wbr /><span class="nb">（構築費込み）</span></span></p>
+            </div>
+            <div class="plan-body">
+              <p class="plan-summary jp-budoux">{p.summary}</p>
+              <dl class="plan-rows">
+                {p.rows.map((row, i) => (
+                  <div>
+                    <dt>{planRows[i]}</dt>
+                    <dd><b class:list={["by", row.by === "SAIMON" && "by-s"]}>{row.by}</b><span class="jp-budoux">{row.text}</span></dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div class="extra">
+        <h3>お客さまにご負担いただく費用</h3>
+        <ul>
+          <li><b>AIツールのアカウント料金</b><span class="jp-budoux">ChatGPT や Claude など、記事や動画を作るときに使うAIツールの料金です。上の料金には含みません。使うツールと料金の目安は、始める前にお伝えします。</span></li>
+          <li><b>サイトや各サービスの利用料</b><span class="jp-budoux">記事を載せるサイトの維持費や、動画を載せる各サービスの利用料も、上の料金には含みません。</span></li>
+        </ul>
+      </div>
+      <div class="extra">
+        <h3>お支払いと解約</h3>
+        <ul>
+          <li><b>お支払い</b><span class="jp-budoux">請求書をお送りし、銀行振込でお支払いいただきます。月額は前月末日までの前払いです。構築費と初回の月額の入金を確認してから始めます。</span></li>
+          <li><b>更新と解約</b><span class="jp-budoux">6ヶ月のあとは、1ヶ月ごとの自動更新です。前月末日までにご連絡いただければ解約できます。最初の6ヶ月のうちに解約する場合は、残りの期間の月額をお支払いいただきます。</span></li>
+        </ul>
+      </div>
+      <p class="mt-5 text-[15px] leading-relaxed text-text-secondary">金額はすべて税別です。採用に使う場合も料金は同じです。計測では、質問リストを ChatGPT と Google の AIモードに聞き、名前が出たか、AIがどこを参考にしたかを記録します。</p>
+    </div>
+  </section>
+
+  <!-- モニター募集 -->
+  <section class="bg-navy text-white py-11 sm:py-14" aria-labelledby="monitor-heading">
+    <div class="saimon-shell grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-8 items-center">
+      <div>
+        <p class="saimon-eyebrow !text-teal-light">Monitor</p>
+        <h2 id="monitor-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-white">モニターを3社募集しています</h2>
+        <p class="mt-4 text-base sm:text-[17px] leading-loose text-white/85">どちらのプランも、ご契約の順に3社まで、構築費を半額の15万円（税別）でお引き受けします。3社に達したら終了します。月額と最低契約期間（6ヶ月）は通常どおりです。条件は、始める前と後のAIの答えの変化を、SAIMON調査室で公開させていただくことです。社名を出すかどうかは、お選びいただけます。</p>
+      </div>
+      <div class="monitor-price" aria-label="モニター価格">
+        <p class="text-base font-bold text-white/70">構築費（税別）</p>
+        <p class="mt-2 flex items-baseline justify-center gap-3">
+          <span class="monitor-before">30万円</span>
+          <span aria-hidden="true" class="text-white/60">→</span>
+          <span class="monitor-after">15<small>万円</small></span>
+        </p>
+        <a href={monitorHref} class="mt-5 inline-flex items-center gap-2 bg-teal text-white font-bold text-base px-7 py-3 rounded-md hover:bg-teal-dark transition-colors" data-cta-source="ai-visibility-monitor">モニターに申し込む<Fragment set:html={arrow} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 進め方 -->
+  <section class="saimon-section bg-white" aria-labelledby="flow-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Flow</p>
+      <h2 id="flow-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">始めるまでの流れ</h2>
+      <ol class="flow mt-9">
+        {steps.map((s, i) => (
+          <li class="flow-step">
+            <span class="flow-no">{i + 1}</span>
+            <h3 class="mt-4 text-lg font-heading font-black text-navy">{s.title}</h3>
+            <p class="mt-2 text-base sm:text-[17px] leading-loose text-text-primary">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- よくある質問 -->
+  <section class="saimon-section bg-surface-dim" aria-labelledby="faq-heading">
+    <div class="saimon-shell max-w-4xl">
+      <p class="saimon-eyebrow">FAQ</p>
+      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <h2 id="faq-heading" class="jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy">よくある質問</h2>
+        <Fragment set:html={chara("tiger", "ほかの質問も、気軽に聞いてね。", { flip: true })} />
+      </div>
+      <div class="mt-7 border-t border-navy/15">
+        {faqs.map((f, i) => (
+          <details class="faq" open={i === 0}>
+            <summary><span class="faq-q">Q</span><span class="faq-title">{f.q}</span><span class="faq-mark" aria-hidden="true"></span></summary>
+            <p class="faq-a">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-navy-dark py-11 sm:py-14">
+    <div class="saimon-shell text-center">
+      <div class="duo" data-chara set:html={actor("rhino") + actor("tiger")} />
+      <h2 class="jp-budoux mt-3 text-xl sm:text-2xl font-heading font-black text-white">まずは、AIがいま何と答えるかを見てみませんか</h2>
+      <a href={contactHref} class="mt-6 inline-flex items-center gap-2 bg-teal text-white font-bold text-base px-8 py-3.5 rounded-md hover:bg-teal-dark transition-colors" data-cta-source="ai-visibility-bottom">
+        無料でチェックする<Fragment set:html={arrow} />
+      </a>
+    </div>
+  </section>
+
+  <CharaRuntime />
+  <Budoux />
+</SinglePageLayout>
+
+<style>
+  /* なぜいま：3つの時代（お客さまが見ている画面）。.scr は幅390pxの実寸、.ph で縮小 */
+  .era :global(svg), .ba :global(svg) { display: block; width: 100%; height: 100%; }
+  .era img, .ba img { display: block; object-fit: cover; max-width: none; }
+  .i18, .i20, .i22, .i24, .i26 { flex: none; display: block; }
+  .i18 { width: 18px; height: 18px; } .i20 { width: 20px; height: 20px; } .i22 { width: 22px; height: 22px; } .i24 { width: 24px; height: 24px; } .i26 { width: 26px; height: 26px; }
+  .eras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .era-stage { --z: 0.8; height: 616px; border-radius: 8px; overflow: hidden; display: flex; justify-content: center; padding-top: 28px; }
+  .era-1 .era-stage { background: #e4e8f7; }
+  .era-2 .era-stage { background: #ffe2a0; }
+  .era-3 .era-stage { background: var(--color-navy); }
+  .ph { flex: none; box-sizing: content-box; width: calc(390px * var(--z)); height: calc(760px * var(--z)); border: 7px solid #111218; border-bottom: 0; border-radius: 44px 44px 0 0; overflow: hidden; background: #fff; outline: 1px solid rgb(255 255 255 / 0.35); }
+  .scr { position: relative; width: 390px; height: 738px; transform: scale(var(--z)); transform-origin: 0 0; overflow: hidden; background: #fff; color: #0f1419; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 16px; line-height: 1.5; letter-spacing: 0; text-align: left; }
+  .scr p { margin: 0; }
+  .st { height: 54px; padding: 0 28px 0 40px; display: flex; align-items: center; justify-content: space-between; color: #000; }
+  .st :global(.st-time) { font-weight: 600; font-size: 17px; }
+  .st :global(.st-isl) { position: absolute; top: 12px; left: 135px; width: 120px; height: 34px; border-radius: 99px; background: #000; }
+  .st :global(.st-r) { display: flex; gap: 6px; align-items: center; }
+  .st :global(svg) { fill: currentColor; width: auto; height: 12px; }
+
+  /* 検索の画面 */
+  .g-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 0; color: #5f6368; }
+  .g-logo { width: 92px; height: 31px; margin-top: 4px; }
+  .g-me { width: 30px; height: 30px; border-radius: 50%; background: #0b57d0; color: #fff; font-size: 15px; text-align: center; line-height: 30px; }
+  .g-box { margin: 10px 14px 0; height: 46px; padding: 0 15px; display: flex; align-items: center; gap: 12px; border-radius: 99px; background: #fff; box-shadow: 0 1px 6px rgb(32 33 36 / 0.28); color: #70757a; }
+  .g-word { flex: 1; color: #202124; font-size: 16px; }
+  .g-box i { width: 1px; height: 24px; background: #dadce0; }
+  .g-blue { color: #4285f4; }
+  .g-tabs { margin-top: 12px; padding: 0 16px; display: flex; gap: 22px; border-bottom: 1px solid #dadce0; font-size: 14px; color: #5f6368; white-space: nowrap; }
+  .g-tabs > * { padding: 8px 0 10px; font-weight: 400; }
+  .g-tabs b { color: #202124; font-weight: 600; border-bottom: 3px solid #202124; }
+  .g-hit { padding: 15px 16px 16px; border-bottom: 7px solid #f1f3f4; }
+  .g-site { display: flex; align-items: center; gap: 11px; font-size: 14px; line-height: 1.35; color: #202124; }
+  .g-site div { flex: 1; }
+  .g-site img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e3e5e8; }
+  .g-url { font-size: 12px; color: #4d5156; }
+  .g-title { margin-top: 9px !important; font-size: 20px; line-height: 1.35; color: #1a0dab; white-space: nowrap; }
+  .g-body { margin-top: 7px; display: flex; gap: 14px; font-size: 14px; line-height: 1.6; color: #4d5156; }
+  .g-body p { flex: 1; }
+  .g-body img { width: 92px; height: 92px; border-radius: 8px; }
+  .g-bar { position: absolute; inset: auto 0 0; padding: 12px 20px 30px; display: flex; align-items: center; gap: 14px; background: rgb(255 255 255 / 0.94); color: #202124; border-top: 1px solid #e3e5e8; }
+  .g-addr { flex: 1; height: 42px; line-height: 42px; border-radius: 99px; background: #eef0f3; text-align: center; font-size: 15px; }
+
+  /* Instagram の画面 */
+  .n-top { display: flex; align-items: center; gap: 18px; padding: 4px 16px 8px; font-size: 18px; }
+  .n-top b { flex: 1; font-weight: 700; }
+  .n-prof { display: flex; align-items: center; gap: 18px; padding: 8px 16px 0; }
+  .n-prof > div { flex: 1; }
+  .n-ava { flex: none; padding: 3px; border-radius: 50%; background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #d62976, #fa7e1e, #feda75); }
+  .n-ava img { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #fff; }
+  .n-name { font-weight: 700; font-size: 15px; }
+  .n-nums { margin-top: 4px; display: flex; justify-content: space-between; padding-right: 8px; }
+  .n-nums p { font-size: 13px; line-height: 1.35; }
+  .n-nums b { display: block; font-size: 17px; font-weight: 700; }
+  .n-bio { padding: 10px 16px 0; font-size: 14px; line-height: 1.45; }
+  .n-cat { color: #737373; }
+  .n-btn { display: flex; gap: 6px; padding: 13px 16px 0; }
+  .n-btn b { flex: 1; height: 36px; line-height: 36px; border-radius: 9px; background: #eff0f3; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .n-btn .is-blue { background: #4a5df9; color: #fff; }
+  .n-tabs { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; color: #8e8e93; }
+  .n-tabs span { box-sizing: content-box; padding: 0 0 10px; }
+  .n-tabs span:first-child { color: #000; padding: 0 22px 10px; border-bottom: 2px solid #000; }
+  .n-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0; }
+  .n-grid li { position: relative; }
+  .n-grid img { width: 100%; height: 172px; }
+  .n-grid span { position: absolute; top: 7px; right: 7px; color: #fff; }
+  .n-nav { position: absolute; inset: auto 0 0; padding: 12px 28px 32px; display: flex; justify-content: space-between; background: #fff; border-top: 1px solid #ececec; }
+  .n-nav img { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #000; }
+
+  /* AIの答えの画面（.win はビフォーアフターの窓） */
+  .a-top { display: flex; align-items: center; gap: 16px; padding: 6px 18px 10px; color: #0d0d0d; }
+  .a-top b { flex: 1; font-size: 18px; font-weight: 600; }
+  .a-chat { padding: 10px 18px 0; font-size: 16px; line-height: 1.65; color: #0d0d0d; display: grid; gap: 14px; }
+  .a-chat b { font-weight: 700; }
+  .a-q { justify-self: end; width: fit-content; padding: 10px 17px; border-radius: 22px; background: #f3f3f3; line-height: 1.55; }
+  .a-chip { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 0 8px; height: 21px; border-radius: 99px; background: #f1f1f1; color: #6b6b6b; font-size: 11px; line-height: 21px; white-space: nowrap; vertical-align: 1px; }
+  .a-chip img { width: 14px; height: 14px; border-radius: 50%; }
+  .a-chip .logo { width: 11px; height: 11px; }
+  .a-chip em { font-style: normal; color: #6b6b6b; }
+  .a-pics { display: flex; gap: 6px; }
+  .a-pics img { width: 174px; height: 118px; border-radius: 14px; }
+  .a-list { display: grid; gap: 5px; }
+  .a-list li { position: relative; padding-left: 20px; }
+  .a-list li::before { content: ""; position: absolute; left: 5px; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: #0d0d0d; }
+  .a-acts { display: flex; align-items: center; gap: 16px; color: #5d5d5d; }
+  .a-srcs { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 8px; height: 30px; border-radius: 99px; border: 1px solid #e5e5e5; font-size: 13px; color: #3c3c3c; white-space: nowrap; }
+  .a-srcs img { width: 17px; height: 17px; border-radius: 50%; }
+  .a-srcs .logo { width: 15px; height: 15px; }
+  .a-comp { display: flex; align-items: center; gap: 8px; color: #0d0d0d; }
+  .scr .a-comp { position: absolute; inset: auto 0 0; padding: 12px 14px 32px; background: #fff; }
+  .a-plus { flex: none; width: 48px; height: 48px; padding: 12px; border-radius: 50%; border: 1px solid #e5e5e5; }
+  .a-comp > div { flex: 1; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 7px 0 18px; border-radius: 99px; border: 1px solid #e0e0e0; box-shadow: 0 2px 8px rgb(0 0 0 / 0.05); }
+  .a-comp > div > span:not([class*="i2"]):not(.a-voice) { flex: 1; min-width: 0; color: #6b6b6b; font-size: 16px; }
+  .a-comp > div > span { white-space: nowrap; }
+  .a-voice { flex: none; width: 36px; height: 36px; padding: 9px; border-radius: 50%; background: #0d0d0d; color: #fff; }
+
+  .era-when { margin-top: 20px; }
+  .era-when span { display: inline-block; padding: 3px 13px; border-radius: 99px; background: #e4e8f7; color: var(--color-navy); font-size: 15px; font-weight: 900; }
+  .era-2 .era-when span { background: #ffe2a0; color: #4a3300; }
+  .era-3 .era-when span { background: var(--color-navy); color: #fff; }
+  .era-title { margin-top: 10px; font-family: var(--font-heading); font-weight: 900; font-size: 22px; line-height: 1.5; color: var(--color-navy); }
+  .era-body { margin-top: 8px; font-size: 16px; line-height: 1.95; color: var(--color-text-primary); }
+  @media (max-width: 379px) { .era-stage { --z: 0.68; height: 530px; } }
+  @media (min-width: 900px) { .eras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+  @media (min-width: 900px) and (max-width: 1080px) { .era-stage { --z: 0.62; height: 490px; } }
+
+  /* ビフォーアフター：左は色を落とした灰色、右は紺の舞台で差を見せる */
+  .ba-grid { position: relative; margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ba-side { display: flex; flex-direction: column; padding: 22px 16px 20px; border-radius: 8px; background: #dcdee5; color: #3c4152; }
+  .ba-side.is-after { background: var(--color-navy); color: #fff; }
+  .ba-tag { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  .ba-tag b { padding: 2px 12px; border-radius: 99px; background: #6b7083; color: #fff; font-weight: 900; font-size: 15px; }
+  .is-after .ba-tag b { background: #ffe2a0; color: #4a3300; }
+  .ba-verdict { margin-top: 8px; font-family: var(--font-heading); font-weight: 900; font-size: clamp(25px, 7.4vw, 30px); line-height: 1.35; white-space: nowrap; }
+  .is-before .ba-verdict { color: #565c70; }
+  .ba-none { padding: 11px 12px; border: 2px dashed #c9432f; border-radius: 8px; color: #b03522; font-weight: 900; font-size: 16px; line-height: 1.5; text-align: center; }
+  .is-before .win-top, .is-before .win-list, .is-before .a-acts, .is-before .a-comp { filter: grayscale(1); opacity: 0.7; }
+  .ba-here { position: absolute; top: -13px; right: 12px; padding: 1px 12px; border-radius: 99px; background: #ffc83d; color: #2b1d00; font-size: 15px; font-weight: 900; line-height: 1.8; }
+  .win { margin-top: 16px; flex: 1; display: flex; flex-direction: column; border-radius: 8px; background: #fff; color: #0d0d0d; font-size: 16px; line-height: 1.7; }
+  .win-top { display: flex; align-items: center; gap: 16px; padding: 13px 18px; border-bottom: 1px solid #efefef; }
+  .win-top b { flex: 1; font-weight: 600; font-size: 16px; }
+  .win-chat { flex: 1; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .win-chat .a-q { align-self: flex-end; }
+  .win-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; counter-reset: n; }
+  .win-list li { counter-increment: n; position: relative; padding: 6px 10px 6px 32px; }
+  .win-list li::before { content: counter(n) "."; position: absolute; left: 10px; top: 6px; }
+  .win-list .is-me { display: flex; align-items: center; gap: 14px; background: #d9f5f3; outline: 3px solid var(--color-teal); border-radius: 8px; margin: 12px 0 8px; padding-top: 14px; padding-bottom: 12px; }
+  .win-list .is-me p { flex: 1; }
+  .win-list .is-me { align-items: flex-start; } .win-list .is-me::before { top: 14px; } .is-me .win-name { font-size: 18px; font-weight: 900; }
+  .is-me .a-chip { background: #fff; }
+  .win-name { font-weight: 700; }
+  .win-pic { flex: none; width: 92px; height: 92px; border-radius: 8px; }
+  .win .a-acts { margin-top: auto; justify-content: space-between; }
+  .win-ic { display: flex; gap: 14px; }
+  .win .a-comp { padding: 0 14px 14px; }
+  .ba-res { margin-top: 16px; display: grid; gap: 6px; font-size: 16px; line-height: 1.6; }
+  .ba-res div { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); gap: 10px; }
+  .ba-res dt { font-size: 15px; font-weight: 700; opacity: 0.85; }
+  .ba-res dd { margin: 0; font-weight: 700; }
+  .ba-arrow { z-index: 1; justify-self: center; margin: -30px 0; width: 58px; height: 58px; padding: 13px; border: 4px solid #fff; border-radius: 50%; background: var(--color-navy); color: #fff; transform: rotate(90deg); }
+  .ba-note { margin-top: 22px; font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); text-align: center; }
+  @media (max-width: 479px) { .win-pic { width: 54px; height: 54px; } .win-list .is-me { gap: 6px; } }
+  @media (max-width: 379px) { .ba .win-pic, .win-ic { display: none; } .win .a-comp > div { gap: 8px; padding-left: 12px; } .win .a-comp > div > span:not(.a-voice) { font-size: 16px; } .win .a-acts { justify-content: flex-end; } .ba-res div { grid-template-columns: minmax(0, 1fr); gap: 0; } .win-list li { padding-right: 0; } .win-ic { gap: 10px; } .a-srcs { gap: 3px; } .win .a-srcs { padding: 0 8px; } }
+  @media (min-width: 900px) {
+    .ba-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ba-side { padding: 26px 26px 24px; }
+    .ba-verdict { font-size: 32px; }
+    .ba-arrow { position: absolute; top: 50%; left: 50%; margin: -29px 0 0 -29px; transform: none; }
+  }
+
+  /* 何もしないと／いま始めれば */
+  .calm { margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .calm-title { font-family: var(--font-heading); font-weight: 900; font-size: clamp(25px, 7vw, 36px); line-height: 1.45; color: var(--color-navy); }
+  .calm-head { display: grid; gap: 18px; justify-items: start; }
+  .calm-body { font-size: 17px; line-height: 2; color: var(--color-text-primary); }
+  .fork { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fork-side { display: flex; flex-direction: column; padding: 26px 20px; border-radius: 8px; background: #eceef3; color: var(--color-text-primary); }
+  .fork-side.is-now { background: #dff5f3; }
+  .fork-title { font-size: 17px; font-weight: 900; color: #565c70; }
+  .is-now .fork-title { color: #0b6461; }
+  .fork-lead { margin-top: 6px; font-family: var(--font-heading); font-weight: 900; font-size: 21px; line-height: 1.55; color: var(--color-navy); }
+  .fork-side .stale-list { margin-top: 20px; gap: 0; flex: 1; font-size: 17px; font-weight: 700; line-height: 1.6; border-bottom: 1px solid rgb(30 41 59 / 0.18); }
+  .fork-side .stale-list li { display: flex; flex-wrap: wrap; align-items: center; align-content: center; padding: 14px 0 14px 1.3em; border-top: 1px solid rgb(30 41 59 / 0.18); }
+  .fork-side .stale-list li::before { top: 50%; margin-top: -4px; width: 8px; height: 8px; }
+  .fork-text { padding-top: 20px; font-size: 16px; line-height: 1.9; }
+  .fork-note { margin-top: auto; padding-top: 20px; font-size: 16px; line-height: 1.8; color: #3d4a5c; }
+  .keep { margin-top: 20px; display: grid; gap: 16px; }
+  .keep-cap { font-size: 16px; font-weight: 700; line-height: 1.7; }
+  .keep-row p { display: flex; align-items: baseline; justify-content: space-between; font-size: 16px; font-weight: 700; }
+  .keep-row b { font-family: var(--font-heading); font-weight: 900; font-size: 38px; line-height: 1.1; color: var(--color-navy); }
+  .keep-row small { font-size: 20px; }
+  .keep-bar { display: block; margin-top: 4px; height: 14px; border-radius: 3px; background: #fff; overflow: hidden; }
+  .keep-bar i { display: block; height: 100%; background: var(--color-teal-dark); }
+  .calm .nb, .fork .nb { white-space: nowrap; }
+  @media (min-width: 900px) {
+    .calm { margin-top: 88px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
+    .fork { margin-top: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fork-side { padding: 32px; }
+    .fork-lead { font-size: 23px; }
+  }
+  .stale-list { display: grid; gap: 6px; }
+  .stale-list :global(.nb) { white-space: nowrap; }
+  .ba :global(.nb) { white-space: nowrap; }
+  .stale-list li { position: relative; padding-left: 1.1em; }
+  .stale-list li::before { content: ""; position: absolute; left: 0.2em; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: #d4513b; }
+
+  /* ロゴ共通 */
+  .logo { display: inline-flex; width: 18px; height: 18px; flex: none; }
+  .logo :global(svg) { width: 100%; height: 100%; }
+
+  /* 測るAIと出す場所の帯 */
+  .logo-band { background: #fff; border-bottom: 1px solid rgb(13 0 132 / 0.1); }
+  .logo-band-inner { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; padding-top: 16px; padding-bottom: 16px; }
+  .lb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .lb-label { font-size: 13px; font-weight: 900; letter-spacing: 0.08em; color: var(--color-teal-dark); }
+  .lb-item { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; color: #1d1d2b; white-space: nowrap; }
+  .lb-item .logo { color: #1d1d2b; }
+
+  /* 実物の見本 */
+  .sc-steps { display: grid; grid-template-columns: 1fr; gap: 36px; counter-reset: none; }
+  .sc-step { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .sc-device { position: relative; width: 100%; max-width: 250px; aspect-ratio: 9 / 16; border: 7px solid #15172b; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px -22px rgb(13 0 132 / 0.45); }
+  .sc-device img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .sc-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgb(0 0 0 / 0.55); }
+  .sc-play::after { content: ""; position: absolute; left: 21px; top: 16px; border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .sc-num { margin-top: 18px; font-family: var(--font-heading); font-weight: 900; font-size: 16px; color: var(--color-navy); }
+  .sc-text { margin-top: 4px; font-size: 16px; line-height: 1.8; color: var(--color-text-primary); }
+  .is-ai { display: flex; flex-direction: column; text-align: left; background: #f6f8fc; }
+  .ai-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; background: #fff; border-bottom: 1px solid #e3e6ef; font-size: 15px; font-weight: 700; color: #1d1d2b; }
+  .ai-body { padding: 14px 12px; }
+  .ai-q { margin-left: auto; width: fit-content; max-width: 90%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: #e4e9f7; font-size: 14px; font-weight: 700; color: #1d1d2b; }
+  .ai-a-label { margin-top: 14px; font-size: 13px; font-weight: 700; color: #6b7080; }
+  .ai-src { margin-top: 6px; padding: 10px; border-radius: 10px; background: #fff; border: 1.5px solid var(--color-teal); }
+  .ai-src-site { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #3c4043; }
+  .ai-fav { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-navy); color: #fff; font-size: 9px; font-weight: 900; }
+  .ai-src-title { margin-top: 5px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #1a0dab; }
+  .ai-src-text { margin-top: 4px; font-size: 13px; line-height: 1.6; color: #4d5156; }
+  .ai-chat { margin-top: 6px; padding: 10px; border-radius: 10px; background: #fff; font-size: 13px; line-height: 1.7; color: #1d1d2b; }
+  .ai-chat mark { background: #fde68a; color: inherit; font-weight: 700; padding: 0 2px; }
+  @media (min-width: 900px) {
+    .sc-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .sc-step:not(:last-child)::after { content: ""; position: absolute; }
+    .sc-step { position: relative; }
+    .sc-step:not(:last-child)::before { content: ""; position: absolute; right: -18px; top: 38%; border-left: 12px solid rgb(13 0 132 / 0.35); border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+  }
+
+  /* くり返しの流れの図（AI顧問のページと同じ形） */
+  .cycle-ring { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin-inline: auto; }
+  .cycle-ring::before { content: ""; position: absolute; inset: 13%; border: 2px dashed rgb(13 0 132 / 0.25); border-radius: 50%; }
+  .cycle-core { position: absolute; inset: 30%; border-radius: 50%; background: var(--color-navy); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cycle-node { position: absolute; width: 46%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transform: translate(-50%, -50%); }
+  .cycle-node-1 { left: 50%; top: 11%; }
+  .cycle-node-2 { left: 89%; top: 50%; width: 30%; }
+  .cycle-node-3 { left: 50%; top: 89%; }
+  .cycle-node-4 { left: 11%; top: 50%; width: 30%; }
+  .cycle-no { width: 34px; height: 34px; border-radius: 50%; background: var(--color-teal); color: #fff; font-family: var(--font-heading, inherit); font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px #fff; }
+  .cycle-label { background: #fff; padding: 2px 6px; font-size: 16px; font-weight: 700; color: var(--color-navy); line-height: 1.4; }
+
+  /* 自社の結果の図 */
+  .proof { background: #fff; border: 1px solid rgb(13 0 132 / 0.12); border-radius: 8px; padding: 24px 22px; }
+  .proof-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 4.2em; align-items: center; gap: 12px; }
+  .proof-row + .proof-row { margin-top: 16px; }
+  .proof-date { font-size: 15px; font-weight: 700; color: var(--color-text-secondary); white-space: nowrap; }
+  .proof-bar { display: block; height: 22px; border-radius: 4px; background: #e8eaf6; overflow: hidden; }
+  .proof-fill { display: block; height: 100%; background: rgb(13 0 132 / 0.45); }
+  .proof-fill.is-after { background: var(--color-teal); }
+  .proof-num { font-family: var(--font-heading); font-weight: 900; font-size: 28px; line-height: 1; color: var(--color-navy); text-align: right; white-space: nowrap; }
+  .proof-num small { font-size: 15px; color: var(--color-text-secondary); margin-left: 2px; }
+
+  /* できること */
+  .task { background: #fff; border: 1px solid rgb(13 0 132 / 0.12); border-radius: 8px; overflow: hidden; }
+  .task-body { padding: 18px 22px 24px; }
+  .fig { display: block; background: #f1f3fb; padding: 14px 20px 10px; border-bottom: 1px solid rgb(13 0 132 / 0.08); }
+  .fig :global(svg) { display: block; width: 100%; max-width: 260px; height: auto; margin-inline: auto; }
+
+  /* 採用に使う場合 */
+  .recruit-list { display: grid; gap: 0; border-top: 1px solid rgb(13 0 132 / 0.15); }
+  .recruit-list li { padding: 18px 2px; border-bottom: 1px solid rgb(13 0 132 / 0.15); }
+
+  /* レポートの見本 */
+  .report { background: #e4e8f7; padding: 44px 0; }
+  .report-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .report-list { margin-top: 20px; border-top: 1px solid rgb(13 0 132 / 0.2); }
+  .report-list li { padding: 16px 0; border-bottom: 1px solid rgb(13 0 132 / 0.2); }
+  .report-list h3 { font-size: 18px; font-weight: 900; line-height: 1.6; color: var(--color-navy); }
+  .report-list p { margin-top: 2px; font-size: 16px; line-height: 1.8; }
+  .report-fig { max-width: 580px; width: 100%; margin-inline: auto; }
+  .report-fig a { display: block; }
+  .report-fig img { display: block; width: 100%; height: auto; border: 1px solid rgb(13 0 132 / 0.15); box-shadow: 0 20px 44px -24px rgb(13 0 132 / 0.5); }
+  .report-zoom { display: block; margin-top: 14px; text-align: center; font-size: 16px; font-weight: 700; color: var(--color-navy); text-decoration: underline; text-underline-offset: 4px; }
+  .report-fig figcaption { margin-top: 8px; font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); }
+  @media (min-width: 900px) { .report { padding: 60px 0; } .report-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; } }
+
+  /* 要点の帯 */
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts > div:nth-child(even) { border-left: 1px solid rgb(255 255 255 / 0.15); }
+  .facts > div:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 0.15); }
+  @media (min-width: 768px) {
+    .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .facts > div:nth-child(n) { border-top: 0; }
+    .facts > div + div { border-left: 1px solid rgb(255 255 255 / 0.15); }
+  }
+
+  /* 料金：共通の構築費 → 毎月のどちらか */
+  .price-head { display: grid; gap: 20px; }
+  .setup { margin-top: 32px; display: grid; background: #fff; border: 1px solid rgb(13 0 132 / 0.18); border-radius: 8px; overflow: hidden; }
+  .setup-price { padding: 24px 22px; background: #e4e8f7; }
+  .setup-list { padding: 24px 22px; display: grid; gap: 12px 32px; align-content: center; font-size: 16px; line-height: 1.65; }
+  .setup-list li { display: flex; gap: 9px; }
+  .plan-check { color: var(--color-teal-dark); }
+  .price-step { display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 15px; font-weight: 700; color: var(--color-teal-dark); }
+  .price-name { margin-top: 2px; font-family: var(--font-heading); font-size: 22px; font-weight: 900; line-height: 1.4; color: var(--color-navy); }
+  .price-num { margin-top: 10px; font-family: var(--font-heading); font-weight: 900; font-size: 60px; line-height: 1; color: var(--color-navy); white-space: nowrap; }
+  .price-num span { font-size: 18px; margin-right: 8px; }
+  .price-num small { font-size: 22px; margin-left: 4px; }
+  .price-note { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 2px 1em; font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--color-navy); }
+  .price-plus { margin: 22px 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: 900; color: var(--color-navy); }
+  .price-plus span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-navy); color: #fff; }
+  .price-note .nb { white-space: nowrap; }
+  .plans { display: grid; gap: 20px; }
+  .plan { background: #fff; border: 1px solid rgb(13 0 132 / 0.18); border-radius: 8px; overflow: hidden; }
+  .plan-top { padding: 24px 22px 22px; border-bottom: 1px solid rgb(13 0 132 / 0.12); }
+  .plan-rec { border: 2px solid var(--color-navy); }
+  .plan-rec .plan-top { background: var(--color-navy); }
+  .plan-rec .plan-top :is(.price-name, .price-num, .price-note) { color: #fff; }
+  .plan-rec .price-step { color: #8fe3dc; }
+  .plan-badge { background: #fff; color: var(--color-navy); font-size: 14px; line-height: 1.5; padding: 2px 10px; border-radius: 4px; }
+  .plan-body { padding: 20px 22px 10px; }
+  .plan-summary { font-size: 17px; font-weight: 700; line-height: 1.7; color: var(--color-navy); }
+  .plan-rows { margin-top: 12px; }
+  .plan-rows > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 10px; padding: 13px 0; border-top: 1px solid rgb(13 0 132 / 0.12); font-size: 16px; line-height: 1.6; }
+  .plan-rows dt { font-weight: 700; color: var(--color-navy); }
+  .plan-rows dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+  .by { flex: none; width: 76px; text-align: center; font-size: 14px; line-height: 24px; border-radius: 4px; border: 1px solid rgb(13 0 132 / 0.35); color: var(--color-navy); }
+  .by-s { background: var(--color-teal-dark); border-color: var(--color-teal-dark); color: #fff; }
+  @media (max-width: 479px) { .plan-rows dd { flex-direction: column; } }
+  .extra { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgb(13 0 132 / 0.2); }
+  .extra h3 { font-size: 18px; font-weight: 900; color: var(--color-navy); line-height: 1.6; }
+  .extra ul { margin-top: 12px; display: grid; gap: 16px 40px; font-size: 16px; line-height: 1.75; }
+  .extra b { display: block; color: var(--color-navy); }
+  @media (min-width: 640px) { .setup-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 768px) {
+    .setup { grid-template-columns: 260px minmax(0, 1fr); }
+    .plans, .extra ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .setup-price, .setup-list, .plan-top, .plan-body { padding-inline: 28px; }
+  }
+  @media (min-width: 1024px) { .price-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; } }
+
+  /* モニター価格 */
+  .monitor-price { text-align: center; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 8px; padding: 24px 20px; background: rgb(255 255 255 / 0.05); }
+  .monitor-before { font-weight: 700; font-size: 20px; color: rgb(255 255 255 / 0.6); text-decoration: line-through; }
+  .monitor-after { font-family: var(--font-heading); font-weight: 900; font-size: 48px; line-height: 1; color: #fff; }
+  .monitor-after small { font-size: 18px; margin-left: 2px; }
+
+  /* 流れ */
+  .flow { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  .flow-step { position: relative; }
+  .flow-no { position: relative; z-index: 1; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-navy); color: #fff; font-weight: 900; font-size: 18px; }
+  @media (min-width: 768px) {
+    .flow { grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .flow-step:not(:last-child)::after { content: ""; position: absolute; top: 21px; left: 56px; right: -36px; height: 2px; background: rgb(13 0 132 / 0.2); }
+  }
+
+  /* よくある質問 */
+  .faq { border-bottom: 1px solid rgb(13 0 132 / 0.15); }
+  .faq summary { display: flex; align-items: center; gap: 14px; padding: 18px 4px; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq-q { font-weight: 900; font-size: 18px; color: var(--color-teal-dark); }
+  .faq-title { flex: 1; font-weight: 900; font-size: 16px; line-height: 1.6; color: var(--color-navy); }
+  .faq-mark { position: relative; width: 16px; height: 16px; flex: none; }
+  .faq-mark::before, .faq-mark::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: var(--color-navy); transition: transform 0.2s; }
+  .faq-mark::after { transform: rotate(90deg); }
+  .faq[open] .faq-mark::after { transform: rotate(0deg); }
+  .faq-a { padding: 0 4px 20px 36px; font-size: 16px; line-height: 2; color: var(--color-text-primary, #222); }
+  .saimon-eyebrow { font-size: 14px; }
+  .win .a-chip { font-size: 13px; height: 24px; line-height: 24px; }
+  .win .a-srcs { font-size: 14px; }
+  /* 共通部品の小さい文字を、このページだけ大きくする */
+  :global(main .chara .chara-bubble) { font-size: 16px; }
+  :global(main .chara .chara-name) { font-size: 13px; }
+  :global(main nav ol.sh-crumbs.sh-crumbs) { font-size: 14px; }
+  :global(.chara-bubble .nb) { white-space: nowrap; }
+  @media (max-width: 379px) { :global(main .chara .chara-bubble) { font-size: 15px; } }
+  /* 見本画面は SAIMON 独自の見た目にする（Google・Instagram・ChatGPT の画面やロゴをまねない。各社の決まりを 2026-12-22 に確認） */
+  .g-top { padding: 12px 18px 0; color: var(--color-navy); }
+  .g-top b { font-size: 22px; font-weight: 900; }
+  .g-box { border-radius: 8px; box-shadow: none; border: 2px solid var(--color-navy); color: #565c70; }
+  .g-blue { color: var(--color-navy); }
+  .g-tabs { gap: 28px; font-size: 16px; }
+  .g-tabs b { color: var(--color-navy); border-bottom-color: var(--color-teal); font-weight: 700; }
+  .g-hit { border-bottom: 1px solid #dfe3ec; }
+  .g-site img { border-radius: 6px; }
+  .g-title { color: var(--color-navy); font-weight: 700; }
+  .g-addr { border-radius: 8px; }
+  .n-top { padding: 12px 16px 10px; border-bottom: 1px solid #dfe3ec; }
+  .n-prof { padding-top: 16px; }
+  .n-ava { padding: 0; background: none; }
+  .n-ava img { border: 0; border-radius: 8px; width: 96px; height: 96px; }
+  .n-nums { justify-content: flex-start; gap: 32px; }
+  .n-nums b { font-size: 22px; } .n-nums p { font-size: 14px; }
+  .n-bio { font-size: 15px; line-height: 1.6; }
+  .n-btn b { height: 42px; line-height: 42px; border-radius: 6px; background: #fff; border: 1px solid var(--color-navy); line-height: 40px; color: var(--color-navy); }
+  .n-btn .is-main { background: var(--color-navy); color: #fff; }
+  .n-tabs { grid-template-columns: repeat(2, 1fr); font-size: 15px; }
+  .n-tabs > * { width: 100%; text-align: center; padding: 8px 0 10px !important; border-bottom: 3px solid transparent !important; }
+  .n-tabs b { color: var(--color-navy); border-bottom-color: var(--color-teal) !important; }
+  .n-grid { gap: 6px; padding: 8px 8px 0; }
+  .n-grid img { height: 122px; border-radius: 6px; }
+  .n-nav { padding-inline: 48px; color: var(--color-navy); }
+  .a-top { padding: 14px 18px; color: var(--color-navy); border-bottom: 1px solid #dfe3ec; }
+  .a-top, .win-top { gap: 10px; }
+  .a-top b, .win-top b { font-weight: 900; }
+  .win-top { color: var(--color-navy); }
+  .a-q { border-radius: 8px; background: #e4e8f7; color: var(--color-navy); font-weight: 700; }
+  .a-pics img { border-radius: 8px; }
+  .a-srcs { gap: 7px; padding: 0; border: 0; border-radius: 0; font-weight: 700; }
+  .a-comp > div { border-radius: 8px; box-shadow: none; border: 2px solid #c9cee0; }
+  .a-voice { border-radius: 6px; background: var(--color-navy); }
+</style>
