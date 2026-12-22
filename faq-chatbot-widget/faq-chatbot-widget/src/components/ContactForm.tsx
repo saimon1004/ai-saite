@@ -21,27 +21,26 @@ export default function ContactForm({ onClose }: ContactFormProps) {
 
     setStatus('submitting')
 
-    const formData = new FormData()
-    formData.append('company_name', company)
-    formData.append('name', name)
-    formData.append('email', email)
-    formData.append('message', message)
-    formData.append('privacy_agree', 'on')
-    formData.append('_subject', 'SAIMONウェブサイトからのお問い合わせ')
-    formData.append('_captcha', 'false')
-    formData.append('_template', 'table')
-    formData.append('_honey', '')
-
-    try {
-      const response = await fetch('https://formsubmit.co/info@sai-mon.co.jp', {
+    // メール（自社サーバー）と、Notion・LINE に残す受付API の両方に送る。どちらかが通れば受付成功とする。
+    const post = (url: string, body: Record<string, unknown>) =>
+      fetch(url, {
         method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      })
-      setStatus(response.ok ? 'success' : 'error')
-    } catch {
-      setStatus('error')
-    }
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+        keepalive: true,
+      }).then((res) => res.ok, () => false)
+
+    const results = await Promise.all([
+      post('/api/contact-mail.php', {
+        topics: 'チャットボット', name, email, company_name: company, message, page: location.href,
+      }),
+      post('https://recruit-hp-form-api.vercel.app/api/contact', {
+        source: 'サイト問い合わせ', company, name, email,
+        challenges: `用件: チャットボットから\n${message}`,
+        consent: true, website: '', utmCampaign: 'site-chatbot', pageUrl: location.href,
+      }),
+    ])
+    setStatus(results.some(Boolean) ? 'success' : 'error')
   }, [company, name, email, message, privacyAgree])
 
   // 送信完了

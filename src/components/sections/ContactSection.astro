@@ -29,7 +29,7 @@ const topics = [
       <!-- 左: かんたんフォーム（必須はお名前とメールだけ） -->
       <div class="lg:col-span-3">
         <p class="text-white/80 text-base leading-relaxed mb-8">必須はお名前とメールアドレスだけです。内容が決まっていなくても、そのまま送れます。</p>
-        <form id="contact-form" action="https://formsubmit.co/info@sai-mon.co.jp" method="POST" class="space-y-7" novalidate>
+        <form id="contact-form" action="/api/contact-mail.php" method="POST" class="space-y-7" novalidate>
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" />
 
           <!-- 用件: 文章で書かず、押して選ぶ -->
@@ -192,8 +192,8 @@ const topics = [
   modalClose?.addEventListener("click", closeModal);
   modalBackdrop?.addEventListener("click", closeModal);
 
-  // メール（formsubmit）と、LINE通知つきの受付API の両方に送る。どちらかが通れば受付成功とする。
-  const MAIL_ENDPOINT = "https://formsubmit.co/ajax/info@sai-mon.co.jp";
+  // メール（自社サーバーの contact-mail.php）と、LINE通知つきの受付API の両方に送る。どちらかが通れば受付成功とする。
+  const MAIL_ENDPOINT = "/api/contact-mail.php";
   const NOTIFY_ENDPOINT = "https://recruit-hp-form-api.vercel.app/api/contact";
   const errorBox = document.getElementById("contact-error");
 
@@ -258,16 +258,13 @@ const topics = [
       const honey = String(data.get("_honey") || "");
       const sends = [
         postJson(MAIL_ENDPOINT, {
-          _subject: `SAIMONウェブサイトからのお問い合わせ（${topicText}）`,
-          _template: "table",
-          _captcha: "false",
           _honey: honey,
-          ご相談の内容: topicText,
-          お名前: name,
-          メールアドレス: email,
-          会社名: companyName || "（未記入）",
-          ひとこと: message || "（未記入）",
-          送信ページ: window.location.href,
+          topics: topicText,
+          name,
+          email,
+          company_name: companyName,
+          message,
+          page: window.location.href,
         }),
         postJson(NOTIFY_ENDPOINT, {
           source: "サイト問い合わせ",
@@ -282,7 +279,7 @@ const topics = [
           pageUrl: window.location.href,
         }),
       ];
-      // メールの中継は返事まで10秒ほどかかることがある。どちらかが通った時点で完了を出し、残りは裏で送り切る。
+      // どちらかが通った時点で完了を出し、残りは裏で送り切る。
       const anyOk = await new Promise<boolean>((resolve) => {
         let pending = sends.length;
         sends.forEach((p) =>

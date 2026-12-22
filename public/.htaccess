@@ -1,5 +1,10 @@
-# HTTPS強制リダイレクト
 RewriteEngine On
+
+# www あり → なしに統一（検索の評価と問い合わせの受付を1つにまとめる）
+RewriteCond %{HTTP_HOST} ^www\.sai-mon\.co\.jp$ [NC]
+RewriteRule ^ https://sai-mon.co.jp%{REQUEST_URI} [R=301,L]
+
+# HTTPS強制リダイレクト
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
