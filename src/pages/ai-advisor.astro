@@ -9,75 +9,29 @@ import { figures } from "../lib/figures";
 
 // AI顧問の専用ページ。2026-12-01 の30マス調査で「AI顧問とは」の質問に自社が出ず、
 // 紹介された会社はほぼ全社が専用ページ（内容・料金・条件が明記されたもの）を持っていたため作成。
-// 料金と条件は 2026-12-02 に齋本さんが決定（月3万・4万・5万／最低6ヶ月）。
+// 料金と条件は 2026-12-24 に齋本さんが改定（月3万・5万・10万／最低6ヶ月）。定例はプロだけ。ライトとスタンダードは相談できる人数（1名・5名）で分ける。
 
 const base = import.meta.env.BASE_URL;
 const pageUrl = `${company.url}/ai-advisor/`;
 const contactHref = "/contact/?topic=ai-advisor";
 
 const tasks = [
-  { title: "毎月の定例ミーティング", body: "月1回、オンラインで60分。先月試したことをふり返り、次に取り組むテーマを決めます。" },
+  { title: "オンライン面談", body: "チャットだけでは伝えにくいことは、必要に応じてオンラインでお話しします。プロプランには、毎月60分の定例があります。" },
   { title: "チャットでの相談", body: "「これはAIでできる？」「この指示の出し方で合っている？」といった日々の疑問に、チャットでお答えします。" },
-  { title: "仕組みを作ってお渡し", body: "毎月くり返す作業を、AIで回る仕組みにしてお渡しします。使い方の説明と、手直しまで含みます。" },
-  { title: "社内向けのミニ研修", body: "定例の時間を、社員のみなさん向けの短い勉強会に切り替えられます。新しいAIの使い方を、実際の業務を題材にお伝えします。" },
+  { title: "仕組みを作ってお渡し", body: "プロプランでは、毎月くり返す作業を、AIで回る仕組みにしてお渡しします。使い方の説明と、手直しまで含みます。" },
+  { title: "社内向けのミニ研修", body: "プロプランでは、定例の時間を、社員のみなさん向けの短い勉強会に切り替えられます。新しいAIの使い方を、実際の業務を題材にお伝えします。" },
 ];
 
 const plans = [
-  {
-    name: "ライト",
-    stage: "知る",
-    price: 30000,
-    priceLabel: "月額3万円",
-    summary: "まず自分で使えるようになりたい方へ",
-    lecture: "60分",
-    chat: "営業日24時間以内に返信",
-    practice: "宿題と添削",
-    review: "—",
-    system: "—",
-    hours: "月2〜3時間",
-  },
-  {
-    name: "スタンダード",
-    stage: "回せる",
-    price: 40000,
-    priceLabel: "月額4万円",
-    summary: "業務の中でAIを回せるようにしたい方へ",
-    lecture: "60分",
-    chat: "営業日24時間以内に返信",
-    practice: "毎月のテーマを、画面を共有しながら一緒に組む（60分）",
-    review: "月2件まで",
-    system: "—",
-    hours: "月4時間",
-    recommended: true,
-  },
-  {
-    name: "プロ",
-    stage: "持っている",
-    price: 50000,
-    priceLabel: "月額5万円",
-    summary: "自社専用の仕組みまで持ちたい方へ",
-    lecture: "60分",
-    chat: "急ぎは当日中に返信",
-    practice: "毎月のテーマを、画面を共有しながら一緒に組む（60分）",
-    review: "件数の上限なし",
-    system: "3ヶ月に1本、SAIMONが作って納品",
-    hours: "月6時間",
-  },
-];
-
-const rows: { label: string; key: keyof (typeof plans)[number] }[] = [
-  { label: "毎月の定例（ミニ研修に変更可）", key: "lecture" },
-  { label: "チャットでの相談", key: "chat" },
-  { label: "実践", key: "practice" },
-  { label: "資料や指示文の添削", key: "review" },
-  { label: "仕組みの納品", key: "system" },
-  { label: "稼働の目安", key: "hours" },
+  { name: "ライト", stage: "知る", price: 30000, summary: "まず自分で使えるようになりたい方へ" },
+  { name: "スタンダード", stage: "回せる", price: 50000, summary: "社内の数名で、AIを業務に使いたい会社へ", recommended: true },
+  { name: "プロ", stage: "持っている", price: 100000, summary: "自社専用の仕組みまで持ちたい方へ", hours: "月6時間" },
 ];
 
 const steps = [
   { title: "無料相談", body: "いまの業務と、AIでやってみたいことを30分ほど伺います。合いそうなプランをお伝えします。" },
   { title: "初回ミーティング", body: "最初の3ヶ月で取り組むテーマを決めます。使うAIツールは、いまお使いのものに合わせます。" },
-  { title: "毎月の伴走", body: "定例・チャット・実践を毎月くり返します。6ヶ月で、社内で回る状態を目指します。" },
+  { title: "毎月の伴走", body: "業務で試したことを、毎月見直します。チャットで相談でき、必要に応じてオンライン面談も行います。6ヶ月で、社内で回る状態を目指します。" },
 ];
 
 const examples = [
@@ -105,7 +59,7 @@ const faqs = [
   },
   {
     q: "AI研修を受けていなくても頼めますか？",
-    a: "はい。研修を受けていない会社でも始められます。最初の定例で、いまの使い方に合わせて進め方を決めます。",
+    a: "はい。研修を受けていない会社でも始められます。初回ミーティングで、いまの使い方に合わせて進め方を決めます。",
   },
   {
     q: "AI研修とAI顧問は、どう違いますか？",
@@ -135,7 +89,7 @@ const jsonLd = {
       alternateName: "AI活用の顧問・伴走支援",
       serviceType: "AI顧問",
       description:
-        "社外のAI担当として、月額で継続的に伴走するサービス。毎月の定例ミーティング、チャットでの相談、仕組みの作成と納品、社内向けのミニ研修を行う。",
+        "社外のAI担当として、月額で継続的に伴走するサービス。チャットでの相談とオンライン面談を基本に、プランに応じて毎月の定例、仕組みの作成と納品、社内向けのミニ研修を行う。",
       url: pageUrl,
       provider: { "@id": `${company.url}/#organization` },
       areaServed: { "@type": "Country", name: "日本" },
@@ -182,18 +136,18 @@ const facts = [
   { value: "6ヶ月", label: "最低契約期間" },
   { value: "3プラン", label: "段階で選べる" },
 ];
-const cycle = ["定例で決める", "業務で試す", "チャットで相談", "翌月に見直す"];
+const cycle = ["テーマを決める", "業務で試す", "チャットで相談", "翌月に見直す"];
 // プランごとの「できること」。上位プランは下位プランの内容を含む
 const planPoints: Record<string, string[]> = {
-  ライト: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（営業日24時間以内に返信）", "宿題と添削"],
-  スタンダード: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（営業日24時間以内に返信）", "毎月のテーマを画面共有で一緒に組む 60分", "資料や指示文の添削 月2件まで"],
-  プロ: ["毎月の定例 60分（ミニ研修に変更可）", "チャット相談（急ぎは当日中に返信）", "毎月のテーマを画面共有で一緒に組む 60分", "資料や指示文の添削 上限なし", "仕組みを作って納品 3ヶ月に1本"],
+  ライト: ["チャット相談 1名まで<wbr />（営業日<span class='no-break'>24時間以内に返信）</span>", "オンライン面談（必要に応じて）", "宿題の添削"],
+  スタンダード: ["チャット相談 5名まで<wbr />（営業日<span class='no-break'>24時間以内に返信）</span>", "オンライン面談（必要に応じて）", "資料や指示文の添削 月2件まで"],
+  プロ: ["チャット相談 5名まで<wbr /><span class='no-break'>（急ぎは当日中に返信）</span>", "毎月の定例 60分（ミニ研修に変更可）", "毎月のテーマを画面共有で<wbr /><span class='no-break'>一緒に組む 60分</span>", "資料や指示文の添削 上限なし", "仕組みを作って納品 3ヶ月に1本"],
 };
 ---
 
 <SinglePageLayout
   title="AI顧問｜月額3万円からの伴走支援"
-  description="株式会社SAIMONのAI顧問。社外のAI担当として、毎月の定例・チャット相談・仕組みの作成と納品・社内向けミニ研修で、AI活用の定着まで伴走します。月額3万円・4万円・5万円（税別）の3プラン、最低契約6ヶ月。"
+  description="株式会社SAIMONのAI顧問。社外のAI担当として、チャット相談とオンライン面談を基本に、プロプランでは仕組みの作成と納品まで行います。月額3万円・5万円・10万円（税別）の3プラン、最低契約6ヶ月。"
   jsonLd={jsonLd}
 >
   <ServiceHero
@@ -313,10 +267,10 @@ const planPoints: Record<string, string[]> = {
             <p class="plan-summary">{p.summary}</p>
             <ul class="plan-points">
               {planPoints[p.name].map((pt) => (
-                <li><span class="plan-check" set:html={check} /><span>{pt}</span></li>
+                <li><span class="plan-check" set:html={check} /><span set:html={pt} /></li>
               ))}
             </ul>
-            <p class="plan-hours">稼働の目安：{p.hours}</p>
+            {p.hours && <p class="plan-hours">稼働の目安：{p.hours}</p>}
           </section>
         ))}
       </div>
@@ -443,6 +397,7 @@ const planPoints: Record<string, string[]> = {
   .plan-summary { margin-top: 12px; padding-bottom: 16px; border-bottom: 1px solid rgb(13 0 132 / 0.12); font-size: 14px; line-height: 1.7; color: var(--color-text-secondary, #555); }
   .plan-points { margin-top: 16px; display: grid; gap: 11px; font-size: 14px; line-height: 1.65; flex: 1; align-content: start; }
   .plan-points li { display: flex; gap: 9px; }
+  .plan-points :global(.no-break) { white-space: nowrap; }
   .plan-check { color: var(--color-teal-dark); }
   .plan-hours { margin-top: 20px; padding: 9px 12px; background: var(--color-surface-dim); border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--color-navy); }
 

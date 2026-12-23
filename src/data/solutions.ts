@@ -103,7 +103,7 @@ export const delegateSolutions: Solution[] = [
   {
     title: "顧問・伴走支援",
     serviceName: "AI顧問",
-    description: "社外のAI担当として、月額で継続サポート。毎月の定例・チャット相談・仕組みの作成まで、AI活用の定着に伴走します。",
+    description: "社外のAI担当として、月額で継続サポート。チャット相談とオンライン面談を基本に、プロプランでは仕組みの作成まで行います。",
     image: "solutions/solution-advisor.jpg",
     href: "/ai-advisor/",
     target: "AI活用を社内に定着させたい企業",
