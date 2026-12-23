@@ -81,6 +81,16 @@ export const delegateSolutions: Solution[] = [
     subLinks: [{ label: "人材紹介会社向けOEMプラン", href: "/subsc-design/partner/" }],
   },
   {
+    title: "AIさん、うち出てる？",
+    serviceName: "AIさん、うち出てる？（AIに紹介されるための記事・動画づくりと計測）",
+    description: "ChatGPTとGoogleのAIモードで自社の名前が出るかを測り、AIが読める記事と動画を出して、測り直します。集客にも採用にも使えます。",
+    image: "ai-visibility/card.webp",
+    href: "/ai-visibility/",
+    target: "AIに聞いて探す人に、見つけてもらいたい会社・お店",
+    price: "月額3万円〜＋構築費30万円（税別・最低6ヶ月）",
+    badge: { label: "NEW", tone: "new" },
+  },
+  {
     title: "顔の見えるFAQ",
     serviceName: "顔の見えるFAQ（動画FAQチャットボット）",
     description: "よくある質問に、担当者が動画で答えるFAQチャットボット。タグを貼るだけで設置でき、動画の制作はSAIMONが引き受けます。",

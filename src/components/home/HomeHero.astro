@@ -14,9 +14,10 @@ import { actor } from "../../lib/chara";
         <a href="#services" class="hh-btn is-primary" data-cta-source="home-hero-services">サービスを見る</a>
         <a href="/contact/" class="hh-btn is-ghost" data-cta-source="home-hero-contact">相談する（無料）</a>
       </div>
+      <a href="/ai-visibility/" class="hh-ai" data-nav-source="home-hero-ai-visibility"><span class="nb">AIに自社の名前が出るか、</span><wbr /><span class="nb">無料で調べる →</span></a>
     </div>
     <div class="hh-cast" data-chara aria-hidden="true">
-      <p class="hh-bubble">インスタも、デザインも、AI研修も。</p>
+      <p class="hh-bubble">AIさん、うち出てる？</p>
       <div class="hh-slot hh-rhino" set:html={actor("rhino")} />
       <div class="hh-slot hh-tiger" set:html={actor("tiger")} />
     </div>
@@ -42,6 +43,9 @@ import { actor } from "../../lib/chara";
   .hh-btn.is-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); background: #fff; }
   .hh-btn.is-ghost:hover { background: var(--color-navy); color: #fff; }
   .hh-btn:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+  .hh-ai { display: inline-block; margin-top: 22px; font-size: 0.9375rem; font-weight: 700; line-height: 1.7; color: var(--color-navy); text-decoration: underline; text-decoration-color: var(--color-teal); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .hh-ai:hover { color: var(--color-teal-dark); }
+  .hh-ai:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
   .hh-cast { position: relative; height: 380px; }
   .hh-bubble { position: absolute; left: 8%; top: 8px; background: #fff; border: 2px solid var(--color-navy); border-radius: 8px; padding: 10px 16px; font-weight: 900; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 var(--color-navy); }
   .hh-bubble::after { content: ""; position: absolute; left: 36px; bottom: -11px; width: 18px; height: 18px; background: #fff; border-right: 2px solid var(--color-navy); border-bottom: 2px solid var(--color-navy); transform: rotate(45deg); }
@@ -57,7 +61,7 @@ import { actor } from "../../lib/chara";
     .hh-title { font-size: 2.25rem; }
     .hh-lead { font-size: 0.9375rem; }
     .hh-btn { flex: 1 1 auto; height: 48px; padding: 0 18px; }
-    .hh-cast { height: 200px; width: 100%; max-width: 300px; margin-inline: auto; }
+    .hh-cast { margin-top: 14px; height: 200px; width: 100%; max-width: 300px; margin-inline: auto; }
     .hh-bubble { font-size: 0.8125rem; padding: 6px 10px; left: 2%; top: 0; }
     .hh-slot { bottom: 28px; }
     .hh-tiger { bottom: 25px; }

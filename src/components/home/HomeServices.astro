@@ -18,6 +18,7 @@ const lanes = [
     items: [
       { name: "おまかせグラム", kind: "飲食店のインスタ運用", s: pick("/insta-auto/"), fig: figures.insta },
       { name: "サブスクデザイン", kind: "デザインとSNS運営", s: pick("/subsc-design/"), fig: figures.design },
+      { name: "AIさん、うち出てる？", kind: "AIに紹介されるための発信", s: pick("/ai-visibility/"), fig: figures.aiCheck },
     ],
   },
   {
@@ -28,10 +29,11 @@ const lanes = [
     items: [
       { name: "AI IMPACT LAB", kind: "企業向けAI研修", s: pick("/ai-training/"), fig: figures.seminar },
       { name: "AI顧問", kind: "AI活用の相談と伴走", s: pick("/ai-advisor/"), fig: figures.chat },
+      { name: "採用HP内製化", kind: "採用HPを自社で更新", s: pick("/recruit-hp/"), fig: figures.site },
     ],
   },
 ];
-const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].map(pick).filter(Boolean);
+const others = ["/video-faq/", "/subsidy-plan/", "/ishigaki/"].map(pick).filter(Boolean);
 ---
 
 <section id="services" class="hs saimon-section scroll-mt-20" aria-labelledby="services-title">
@@ -49,7 +51,7 @@ const others = ["/recruit-hp/", "/video-faq/", "/subsidy-plan/", "/ishigaki/"].m
           <ul class="hs-rows">
             {lane.items.map((m) => (
               <li>
-                <a href={m.s.href} class="hs-row" data-cta-source={`home-services-${m.s.href.replaceAll("/", "")}`}>
+                <a href={m.s.href} class="hs-row" data-nav-source={`home-services-${m.s.href.replaceAll("/", "")}`}>
                   <span class="hs-fig" set:html={m.fig} />
                   <span class="hs-body">
                     <span class="hs-kind">{m.kind}</span>

@@ -206,6 +206,17 @@ const jsonLd = {
             <dd class="jp-budoux">計測の結果と、その間に改善したこと。何をしたら何マス増えたのか（増えなかったのか）を、動画とnoteで報告します。</dd>
           </div>
         </dl>
+
+        <div class="lab-ask rv">
+          <div>
+            <p class="lab-ask-q"><span class="nb">あなたの会社は、</span><wbr /><span class="nb">出ていますか？</span></p>
+            <p class="lab-ask-d jp-budoux">5つの質問を2つのAIに聞き、結果を1枚のレポートにしてお渡しします。</p>
+          </div>
+          <div class="lab-ask-cta">
+            <a class="btn-blue" href="/contact/?topic=ai-check" data-nav-source="lab-ai-check">無料で調べる<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            <a class="lab-ask-more" href="/ai-visibility/" data-nav-source="lab-ai-visibility">サービスを見る →</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -858,6 +869,19 @@ const jsonLd = {
 
   /* ---------- ふたり ---------- */
   .member-role { display: inline-block; font-size: 0.8125rem; font-weight: 900; color: #fff; background: var(--blue); padding: 3px 10px; border-radius: 4px; }
+
+  /* ---------- 無料チェックへの入口 ---------- */
+  .lab-ask { margin-top: 44px; padding: 26px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; background: #fffdf7; border: 2px solid var(--ink); border-radius: 8px; }
+  .lab-ask-q { font-size: 1.625rem; font-weight: 900; line-height: 1.4; }
+  .lab-ask-d { margin-top: 6px; line-height: 1.8; color: var(--sub); }
+  .lab-ask-cta { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .lab-ask .btn-blue { margin-top: 0; }
+  .lab-ask-more { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .lab-ask-more:hover { color: var(--blue); }
+  @media (max-width: 767px) {
+    .lab-ask { padding: 22px 20px; flex-direction: column; align-items: flex-start; }
+    .lab-ask-q { font-size: 1.375rem; }
+  }
 
   /* ---------- 問い合わせ ---------- */
   .cta {
