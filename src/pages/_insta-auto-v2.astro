@@ -1,0 +1,12 @@
+---
+// おまかせグラム 新デザイン版（2026-11-09 試験公開。反応を見て判断する）
+// 本体は src/raw/insta-auto-v2.html（~/Claude Code/layouts/saimon-otaku-style/src/insta5.html から build4.py で生成した本番用）。
+//
+// 元のページに戻すとき：
+//   このファイルを消し、src/pages/_insta-auto-classic.astro を insta-auto.astro に名前を戻す。
+//   （先頭の「_」が付いたファイルはページとして公開されない）
+//   差し替え前の状態には git タグ insta-auto-classic-20261109 を付けてある。
+import html from "../raw/insta-auto-v2.html?raw";
+const body = html.replace(/^<!doctype html>\s*/i, "");
+---
+<Fragment set:html={body} />

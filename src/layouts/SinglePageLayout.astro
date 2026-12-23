@@ -11,9 +11,11 @@ interface Props {
   jsonLd?: object;
   /** FAQ動画チャットボットを出すか（BaseLayout に渡す） */
   chatbot?: boolean;
+  /** ヘッダーの「無料で相談」の行き先。ページ内に専用フォームがあるときに渡す */
+  contactHref?: string;
 }
 
-const { title, description, ogImage, canonicalUrl, jsonLd, chatbot } = Astro.props;
+const { title, description, ogImage, canonicalUrl, jsonLd, chatbot, contactHref } = Astro.props;
 ---
 
 <BaseLayout
@@ -32,7 +34,7 @@ const { title, description, ogImage, canonicalUrl, jsonLd, chatbot } = Astro.pro
     メインコンテンツへスキップ
   </a>
 
-  <Header />
+  <Header contactHref={contactHref} />
 
   <main id="main-content" class="flex-1">
     <slot />

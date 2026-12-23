@@ -1,12 +1,846 @@
 ---
-// おまかせグラム 新デザイン版（2026-11-09 試験公開。反応を見て判断する）
-// 本体は src/raw/insta-auto-v2.html（~/Claude Code/layouts/saimon-otaku-style/src/insta5.html から build4.py で生成した本番用）。
-//
-// 元のページに戻すとき：
-//   このファイルを消し、src/pages/_insta-auto-classic.astro を insta-auto.astro に名前を戻す。
-//   （先頭の「_」が付いたファイルはページとして公開されない）
-//   差し替え前の状態には git タグ insta-auto-classic-20261109 を付けてある。
-import html from "../raw/insta-auto-v2.html?raw";
-const body = html.replace(/^<!doctype html>\s*/i, "");
+// おまかせグラム（2026-12-23 作り直し）。AI顧問・AIさん、うち出てる？と同じ部品（共通ヘッダー・サイとモン・白い背景）で組んだ版。
+// 文章・料金・数字は、2026-11-09 の試験公開版（_insta-auto-v2.astro ＋ src/raw/insta-auto-v2.html）から引き継いだ。
+// 前の版に戻すとき: このファイルを消し、_insta-auto-v2.astro を insta-auto.astro に戻す（「_」で始まるファイルは公開されない）。
+import SinglePageLayout from "../layouts/SinglePageLayout.astro";
+import ServiceHero from "../components/common/ServiceHero.astro";
+import Budoux from "../components/common/Budoux.astro";
+import CharaRuntime from "../components/common/CharaRuntime.astro";
+import MetaPixel from "../components/common/MetaPixel.astro";
+import { company } from "../data/company";
+import { actor, chara } from "../lib/chara";
+import { figures } from "../lib/figures";
+
+const base = import.meta.env.BASE_URL;
+const img = (name: string) => `${base}insta-auto/assets/${name}`;
+const pageUrl = `${company.url}/insta-auto/`;
+
+const industries = ["カフェ", "居酒屋", "ラーメン", "美容室", "ネイル", "雑貨店", "農産物・特産品"];
+const facts = [
+  { value: "0円", label: "初期費用" },
+  { value: "1.5万円〜", label: "月額（税別）・1店舗" },
+  { value: "承認制", label: "承認前は非公開" },
+];
+
+const replies = [
+  { time: "21:12", text: "何を出すか、決まらなくて…" },
+  { time: "21:40", text: "撮ったけど、時間がなくて…" },
+  { time: "23:58", text: "すみません、明日やります" },
+];
+const prepared = ["撮るものは、約900店のデータで決めてあります", "文章とタグは、AIが仕上げてあります", "お店は、承認するだけです"];
+
+const dataNums = [
+  { value: "約900", unit: "店", label: "飲食・美容・物販" },
+  { value: "約8.1", unit: "万", label: "分析した投稿" },
+  { value: "約5,400", unit: "枚", label: "表紙の写真も1枚ずつ分類" },
+];
+const bars = [
+  { name: "美容", width: 100, value: "約5割高い", same: "90%" },
+  { name: "飲食", width: 60, value: "約3割高い", same: "85%" },
+  { name: "物販", width: 30, value: "約1〜2割高い", same: "76%" },
+];
+const findings = [
+  { diff: "約3〜4割", dir: "高い", tone: "up", title: "1枚より、複数枚の写真", where: "飲食・美容で確認", action: "何を何枚撮るかを指定します" },
+  { diff: "約1割", dir: "低い", tone: "down", title: "同じ日の2本目", where: "飲食・物販で確認", action: "投稿は1日1本までにします" },
+  { diff: "約1割", dir: "低い", tone: "down", title: "営業案内だけの投稿", where: "飲食・物販で確認", action: "お知らせにも、ひとことを足します" },
+  { diff: "差なし", dir: "1割未満", tone: "flat", title: "曜日による違い", where: "3業種で確認", action: "曜日はお店の都合で入れ替えて大丈夫です" },
+];
+
+const menu = [
+  { day: "月", type: "人の話", title: "仕込みの手元と、店主のひとこと", shots: ["手元", "料理の寄り", "店主"], ask: "この料理で、いちばん手間をかけているところは？" },
+  { day: "水", type: "複数枚", title: "今週のおすすめを3枚で見せる", shots: ["引き", "寄り", "断面"] },
+  { day: "金", type: "お知らせ＋ひとこと", title: "週末の営業時間と、スタッフのひとこと", shots: ["スタッフ", "店内"] },
+];
+
+const steps = [
+  { fig: figures.shoot, title: "メニューどおりに撮って送る", body: "アプリで投稿の種類を選び、写真か動画を送ります。料理はメニューから選ぶと、料理名が正確になります。" },
+  { fig: figures.compose, title: "AIが加工と文章を用意する", body: "料理に寄せてトリミングし、明るさと色みを控えめに整えます。写真をAIで描き換えることはしません。文章とハッシュタグも一緒に作ります。" },
+  { fig: figures.approve, title: "承認すると、決めた時間に投稿", body: "届いた投稿案を確認して承認します。文章はその場で直せます。承認していない投稿案が公開されることはありません。" },
+];
+
+const report = [
+  { label: "投稿した数", before: "6件", after: "29件" },
+  { label: "保存", before: "1件", after: "6件" },
+  { label: "プロフィールへのアクセス", before: "19件", after: "49件", note: "+158%" },
+  { label: "フォロワー", before: "—", after: "59人", note: "月初から+27人" },
+];
+const posts = [
+  { src: "post-1.jpg", alt: "枝になった青いレモンを手で示す投稿の写真", title: "ハリ弾ける島レモン", views: "2,085人" },
+  { src: "post-2.jpg", alt: "生産者が笑顔で果実を収穫している投稿の写真", title: "手に包む、旬の恵み", views: "1,659人" },
+  { src: "post-3.jpg", alt: "木に登って柑橘を収穫している投稿の写真", title: "旬のカーブチー", views: "1,474人" },
+];
+const next = ["収穫の現場の出来事を、投稿の文章に一言添える", "商品紹介は、写真より短い動画を中心にする", "文章の最後の定型の告知を控えめにする"];
+
+const hits = [
+  { value: "91", unit: "%", label: "グルメ系インフルエンサーの投稿のうち、お店の紹介だった割合" },
+  { value: "52", unit: "/69店", label: "紹介されたお店のうち、フォロワー1万人未満だったお店" },
+  { value: "最大40", unit: "倍超", label: "紹介投稿の「いいね」が、その人のふだんの投稿より伸びた倍率。5倍以上は44本" },
+  { value: "週0.6", unit: "回", label: "紹介される前の90日間の、お店の投稿の頻度（中央値）" },
+];
+
+const common = [
+  "店舗アプリ（写真の送信・投稿案の承認・予定と履歴）",
+  "AIによる画像の加工と、文章・ハッシュタグの作成",
+  "承認後の予約投稿と自動投稿（失敗時の再試行と通知を含む）",
+];
+const plans = [
+  {
+    name: "店長モードあり", price: "30,000", raw: 30000, summary: "何を投稿するかまで、データで決めたいお店に", recommended: true,
+    points: ["店長モード（今週の投稿メニュー・撮影の指示・作り手への質問）", "毎月のレポートと、来月の施策のご提案", ...common],
+  },
+  { name: "店長モードなし", price: "15,000", raw: 15000, summary: "投稿する内容は、お店で決めたいお店に", points: common },
+];
+
+const features = [
+  "店長モード（今週の投稿メニュー）",
+  "フィード・カルーセル・リールの投稿",
+  "お店のプロフィールに沿った文章とハッシュタグ",
+  "料理に寄せたトリミングと控えめな補正",
+  "メニュー名と価格の登録と、自動での照合",
+  "予約投稿・日時の変更・取り消し",
+  "投稿に失敗したときの自動再試行と通知",
+  "毎月のレポート",
+];
+
+const faqs = [
+  { q: "勝手に投稿されることはありませんか？", a: "ありません。お店が承認した投稿案だけが、決めた時間に投稿されます。" },
+  { q: "何を撮ればいいかわからなくても大丈夫ですか？", a: "大丈夫です。店長モードが、今週の投稿ごとに撮る場面と枚数、作り手に聞く質問まで出します。" },
+  { q: "使えば、必ずフォロワーや来店は増えますか？", a: "お約束はできません。他店のデータで反応が高かった投稿の型を使い、お店の数字を毎月見ながら、続けるかどうかを決めていきます。" },
+  { q: "店長モードなしでも使えますか？", a: "使えます。月額15,000円（税別）のプランで、写真の加工・文章の作成・承認後の自動投稿をご利用いただけます。何を投稿するかは、お店で決めていただきます。" },
+  { q: "料理の写真をAIが描き換えたりしませんか？", a: "しません。行うのは、トリミング、明るさと色みの調整、お店が登録した装飾テンプレートでの文字入れです。来店したときに「写真と違う」と思われないようにしています。" },
+  { q: "飲食店以外でも使えますか？", a: "使えます。店長モードのデータは、飲食・美容・物販の3業種で作っています。" },
+  { q: "Instagramのアカウントは何が必要ですか？", a: "Instagramのビジネスアカウントと、連携するFacebookページです。接続の手順はお申し込み後にご案内します。" },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "おまかせグラム",
+      alternateName: "飲食店のインスタ運用代行",
+      serviceType: "Instagram運用代行",
+      url: pageUrl,
+      description: "飲食店のInstagram運用を、写真を送るのと承認するのだけに。AIが加工と文章を用意し、承認すると決めた時間に投稿されます。初期費用0円、月額15,000円（税別）から。",
+      areaServed: { "@type": "Country", name: "日本" },
+      audience: { "@type": "BusinessAudience", audienceType: "飲食店" },
+      provider: { "@id": `${company.url}/#organization` },
+      offers: [...plans].reverse().map((p) => ({
+        "@type": "Offer",
+        name: p.name,
+        price: String(p.raw),
+        priceCurrency: "JPY",
+        url: pageUrl,
+        priceSpecification: { "@type": "UnitPriceSpecification", price: String(p.raw), priceCurrency: "JPY", unitText: "月・1店舗", valueAddedTaxIncluded: false },
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "ホーム", item: `${company.url}/` },
+        { "@type": "ListItem", position: 2, name: "サービス一覧", item: `${company.url}/services/` },
+        { "@type": "ListItem", position: 3, name: "おまかせグラム", item: pageUrl },
+      ],
+    },
+  ],
+};
+
+const check = `<svg class="mt-0.5 w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`;
+const arrow = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>`;
+const h2 = "jp-budoux mt-2 text-2xl sm:text-3xl font-heading font-black text-navy";
+const cta = "inline-flex items-center gap-2 bg-teal text-white font-bold text-sm px-8 py-3.5 rounded-md hover:bg-teal-dark transition-colors";
 ---
-<Fragment set:html={body} />
+
+<SinglePageLayout
+  title="おまかせグラム｜飲食店のインスタ運用代行（写真を送って承認するだけ）"
+  description="おまかせグラムは、写真を送って承認するだけでInstagramに投稿できるサービスです。店長モードなら、約900店・約8.1万投稿の分析から「今週なにを投稿するか」までお届けします。初期費用0円、月額15,000円（税別）から。"
+  jsonLd={jsonLd}
+  chatbot={false}
+  contactHref="#contact"
+>
+  <MetaPixel />
+
+  <div id="top" data-view>
+    <ServiceHero
+      eyebrow="お店のInstagram運用／おまかせグラム"
+      title="今日の分、"
+      mark="もう投稿した？"
+      lead="お店は、写真を送って承認するだけ。月額1.5万円から使えます。月額3万円の店長モードなら、約900店の分析から「今週なにを投稿するか」までお届けします。"
+      bubble="何を出すか、決まらなくて…"
+      primary={{ label: "無料で相談する", href: "#contact" }}
+      secondary={{ label: "料金を見る", href: "#price" }}
+      breadcrumb={[{ label: "ホーム", href: "/" }, { label: "サービス一覧", href: "/services/" }, { label: "おまかせグラム" }]}
+      source="insta-auto"
+    />
+  </div>
+
+  <div class="bg-white">
+    <div class="saimon-shell kinds">
+      <p class="kinds-label">使える業種</p>
+      <ul class="kinds-list">{industries.map((i) => <li>{i}</li>)}</ul>
+    </div>
+  </div>
+
+  <section class="bg-navy-dark text-white" aria-label="おまかせグラムの要点">
+    <div class="saimon-shell">
+      <dl class="grid grid-cols-3 divide-x divide-white/15">
+        {facts.map((f) => (
+          <div class="fact px-1 sm:px-2 py-5 sm:py-7 text-center">
+            <dd class="font-heading font-black text-xl sm:text-3xl whitespace-nowrap">{f.value}</dd>
+            <dt class="mt-1 text-[11px] sm:text-sm text-white/70">{f.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- 夜の返信と、翌朝の投稿案 -->
+  <section class="saimon-section bg-white" id="problem" data-view aria-labelledby="problem-heading">
+    <div class="saimon-shell">
+      <h2 id="problem-heading" class={`${h2} !mt-0 text-center`}>写真を送って、承認するだけ</h2>
+      <div class="swap mt-8">
+        <div class="swap-side swap-before">
+          <p class="swap-tag">これまで</p>
+          <p class="swap-ask"><b>店長</b><time>21:04</time><span>今日の分、もう投稿した？</span></p>
+          <ul class="swap-replies" aria-label="担当者の返信">
+            {replies.map((r) => <li><time>{r.time}</time><span>{r.text}</span></li>)}
+          </ul>
+        </div>
+        <span class="swap-arrow" aria-hidden="true" set:html={arrow} />
+        <div class="swap-side swap-after">
+          <p class="swap-tag">おまかせグラムなら</p>
+          <div class="notice">
+            <p class="notice-head"><b>おまかせグラム</b><time>翌朝 8:00</time></p>
+            <p class="notice-title"><span class="jp-budoux">今日の投稿案が届きました</span></p>
+            <div class="notice-body">
+              <img src={img("post-1.jpg")} alt="届いた投稿案の写真。島レモンの投稿" width="270" height="480" loading="lazy" decoding="async" />
+              <ul>{prepared.map((t) => <li><span class="text-teal-dark" set:html={check} /><span class="jp-budoux">{t}</span></li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fine mt-3 sm:text-right">撮るものの提案は、「店長モードあり」のプランでお届けします。</p>
+    </div>
+  </section>
+
+  <!-- 約900店の分析 -->
+  <section class="saimon-section bg-surface-dim" id="data" data-view aria-labelledby="data-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Data</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="data-heading" class={h2}><span class="nb">約900店の投稿で、</span><wbr /><span class="nb">反応が高い投稿を</span><wbr /><span class="nb">調べました</span></h2>
+        <Fragment set:html={chara("rhino", "<span style=\"white-space:nowrap\">3業種とも、</span><wbr /><span style=\"white-space:nowrap\">「人の話」が</span><wbr /><span style=\"white-space:nowrap\">強いですね。</span>", { flip: true })} />
+      </div>
+      <p class="mt-5 max-w-3xl text-base leading-loose text-text-primary">2026年10月、日本のInstagramの公開投稿を、飲食・美容・物販の3業種で分析しました。人気店かどうかの差を持ち込まないよう、同じお店の投稿どうしで比べています。</p>
+      <dl class="nums mt-7">
+        {dataNums.map((n) => <div><dd>{n.value}<small>{n.unit}</small></dd><dt>{n.label}</dt></div>)}
+      </dl>
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+        <div>
+          <h3 class="jp-budoux text-lg font-heading font-black text-navy"><span class="nb">3業種すべてで、</span><wbr /><span class="nb">「人の話」がある投稿は</span><wbr /><span class="nb">反応が高かった</span></h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-secondary">人の話＝店の人の声、作り手のひとこと、お客さんとのやりとりなど</p>
+          <ul class="bars mt-6">
+            {bars.map((b) => (
+              <li>
+                <span class="bar-name">{b.name}</span>
+                <span class="bar-track" aria-hidden="true"><i style={`width:${b.width}%`} /></span>
+                <span class="bar-value">{b.value}</span>
+                <span class="bar-same">同じ傾向だったお店 {b.same}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="jp-budoux text-lg font-heading font-black text-navy">ほかに分かったことと、投稿への生かし方</h3>
+          <ul class="finds mt-4">
+            {findings.map((f) => (
+              <li>
+                <p class={`find-diff is-${f.tone}`}>{f.diff}<small>{f.dir}</small></p>
+                <div>
+                  <p class="find-title">{f.title}<small>{f.where}</small></p>
+                  <p class="find-action"><i aria-hidden="true">→</i><span class="jp-budoux">{f.action}</span></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="fine mt-8">投稿の分類はAIが行いました。「同じ傾向だったお店」は、比較できた各業種約250店のうちの割合です。ここでの反応は、いいね・コメントの数で、売上や来店の数ではありません。他店の傾向なので、同じ結果をお約束するものではありません。</p>
+    </div>
+  </section>
+
+  <!-- 店長モード -->
+  <section class="saimon-section bg-white" id="menu" data-view aria-labelledby="menu-heading">
+    <div class="saimon-shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div>
+        <p class="saimon-eyebrow">店長モード</p>
+        <h2 id="menu-heading" class={h2}>アプリを開くと、今週の投稿メニュー</h2>
+        <p class="mt-5 text-base leading-loose text-text-primary">調べてわかったことを、そのまま今週の投稿にします。何を撮るか、何枚撮るか、作り手に何を聞くかまでわかるので、迷う時間がなくなります。</p>
+        <ol class="loop mt-7" aria-label="毎月くり返す流れ">
+          <li>今週の<wbr />メニュー</li><li>毎月の<wbr />レポート</li><li>メニューを<wbr />見直す</li>
+        </ol>
+        <p class="mt-4 text-sm font-bold text-teal-dark"><span class="jp-budoux">他店の傾向で終わらせず、お店の数字で毎月確かめます</span></p>
+        <div class="mt-7" set:html={chara("tiger", "<span style=\"white-space:nowrap\">撮るものが</span><wbr /><span style=\"white-space:nowrap\">決まってると、</span><wbr /><span style=\"white-space:nowrap\">すぐ動けるよ！</span>")} />
+      </div>
+      <figure>
+        <div class="app">
+          <p class="app-head">今週の投稿メニュー<span>店長モード</span></p>
+          <ul>
+            {menu.map((m, i) => (
+              <li class:list={[i === 0 && "is-today"]}>
+                <span class="app-day">{m.day}</span>
+                <div>
+                  <span class="app-type">{m.type}</span>
+                  <p class="app-title"><span class="jp-budoux">{m.title}</span></p>
+                  <p class="app-shots">{m.shots.map((s) => <span>{s}</span>)}</p>
+                  {m.ask && <p class="app-ask"><small>店主に聞く質問</small><span class="jp-budoux">{m.ask}</span></p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <figcaption class="fine mt-3">画面はイメージです。メニューの内容はお店の業種と登録内容で変わります。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 使い方 -->
+  <section class="saimon-section bg-surface-dim" id="how" data-view aria-labelledby="how-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">How it works</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <h2 id="how-heading" class={h2}>お店の作業は、送って承認するだけ</h2>
+        <p class="cut"><span><b>7</b>これまでの工程</span><i aria-hidden="true" set:html={arrow} /><span class="is-now"><b>2</b>お店がやること</span></p>
+      </div>
+      <ol class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {steps.map((s, i) => (
+          <li class="task">
+            <span class="fig" set:html={s.fig} />
+            <div class="task-body">
+              <h3 class="flex gap-3 text-lg font-heading font-black text-navy"><span class="step-no">{i + 1}</span><span class="jp-budoux">{s.title}</span></h3>
+              <p class="mt-3 text-sm leading-loose text-text-primary">{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 月次レポート -->
+  <section class="saimon-section bg-white" id="result" data-view aria-labelledby="result-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Report</p>
+      <h2 id="result-heading" class={h2}>導入1か月目の月次レポート</h2>
+      <p class="mt-5 max-w-3xl text-base leading-loose text-text-primary">毎月、数字と「来月やってみること」をお届けします。沖縄で農産物を扱う地域商社さまの、導入1か月目のレポートです。月次レポートは「店長モードあり」のプランに含まれます。</p>
+      <div class="rep mt-8">
+        <p class="rep-head">沖縄の地域商社さま（農産物）<span>2026.10</span></p>
+        <div class="rep-grid">
+          <div>
+            <p class="rep-cap">投稿を見た人の数（9月→10月）</p>
+            <p class="sr-only">9月は837人、10月は13,091人</p>
+            <p class="rep-big" aria-hidden="true"><s>837</s><i aria-hidden="true" set:html={arrow} /><b>13,091</b><small>人</small></p>
+            <table class="rep-table">
+              <thead><tr><th><span class="sr-only">項目</span></th><th>9月</th><th>10月</th></tr></thead>
+              <tbody>{report.map((r) => <tr><th scope="row">{r.label}</th><td>{r.before}</td><td><b>{r.after}</b>{r.note && <small>{r.note}</small>}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="rep-sub">よく見られた投稿</h3>
+            <ol class="rep-posts">
+              {posts.map((p) => <li><img src={img(p.src)} alt={p.alt} width="270" height="480" loading="lazy" decoding="async" /><b class="jp-budoux">{p.title}</b><span>見た人 {p.views}</span></li>)}
+            </ol>
+          </div>
+        </div>
+        <div class="rep-grid rep-foot">
+          <div>
+            <h3 class="rep-sub">来月やってみること</h3>
+            <ol class="rep-next">{next.map((n) => <li><span class="jp-budoux">{n}</span></li>)}</ol>
+          </div>
+          <div>
+            <h3 class="rep-sub">お店の様子も伺います</h3>
+            <p class="mt-3 text-sm leading-loose text-text-primary">来店や問い合わせが増えたか、「インスタを見て来た」お客さまがいたか。Instagramの数字だけでは見えない変化を、次のレポートに生かします。</p>
+          </div>
+        </div>
+      </div>
+      <p class="fine mt-4">「見た人の数」「保存」は投稿ごとの数字の合計です（公開から7日後の値）。1社の1か月の結果で、同じ結果をお約束するものではありません。施策は4週間ずつ試して、続けるかを数字で決めます。</p>
+      <p class="mt-8"><a href="#contact" class={cta} data-spot="result">無料で相談する<Fragment set:html={arrow} /></a></p>
+    </div>
+  </section>
+
+  <!-- 紹介された日 -->
+  <section class="saimon-section bg-navy text-white" id="hit" data-view aria-labelledby="hit-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow !text-teal-light">When it hits</p>
+      <h2 id="hit-heading" class={`${h2} !text-white`}><span class="nb">紹介された日に、</span><wbr /><span class="nb">投稿が止まっていたら</span><wbr /><span class="nb">もったいない</span></h2>
+      <p class="mt-5 max-w-3xl text-base leading-loose text-white/85">グルメ系インフルエンサー10人の直近の投稿を調べると、紹介されていたお店の多くは、フォロワー1万人未満の小さなお店でした。ところが、紹介される前の投稿の頻度は、真ん中のお店でも週1回に届いていませんでした。</p>
+      <dl class="hits mt-8">
+        {hits.map((h) => <div><dd>{h.value}<small>{h.unit}</small></dd><dt>{h.label}</dt></div>)}
+      </dl>
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div>
+          <h3 class="jp-budoux text-xl font-heading font-black leading-relaxed">紹介を見た人が最初に開くのは、お店のプロフィールです</h3>
+          <p class="mt-3 text-sm leading-loose text-white/85">いつ紹介されるかは、お店には選べません。最後の投稿が数か月前だと、いまも営業しているのか、何が食べられるのかが伝わらず、せっかく来てくれた人が離れていきます。</p>
+        </div>
+        <div class="versus">
+          <div class="is-stop"><h4>止まっているお店</h4><p>最後の投稿が数か月前。今のメニューも営業時間もわからない</p></div>
+          <div class="is-go"><h4>続けているお店</h4><p>今週の料理と、作り手の顔がすぐに見える</p></div>
+        </div>
+      </div>
+      <p class="fine mt-8 !text-white/65">2026年11月5日時点で、公開されているビジネス／クリエイターアカウントのフィード投稿を集計したものです（ストーリーズは含みません）。倍率は、紹介したアカウントの「いいね」の数の中央値と比べたもので、PR表記のない紹介が対象です。毎日投稿すれば紹介されやすくなる、という意味ではありません。</p>
+    </div>
+  </section>
+
+  <!-- 月額の2つの性質 -->
+  <section class="saimon-section bg-white" id="value" data-view aria-labelledby="value-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Value</p>
+      <h2 id="value-heading" class={h2}><span class="nb">月額は、</span><wbr /><span class="nb">コスト削減と</span><wbr /><span class="nb">いざという時への投資</span></h2>
+      <p class="mt-5 max-w-3xl text-base leading-loose text-text-primary">おまかせグラムの月額には、ふたつの性質があります。毎月の手間と外注費を減らしながら、紹介される日に備えておけます。</p>
+      <div class="values mt-8">
+        <article>
+          <p class="value-tag">コスト削減</p>
+          <h3 class="jp-budoux">投稿にかかる時間と外注費を減らす</h3>
+          <p>考える、直す、書く。これまでお店が抱えていた投稿の作業を、データとAIが引き受けます。撮影はお店でお願いします。運用代行に頼むよりも、ずっと小さな費用で続けられます。</p>
+          <dl>
+            <div><dd>25→5<small>分</small></dd><dt>投稿1本あたりのお店の作業時間</dt></div>
+            <div><dd>20〜50<small>万円</small></dd><dt>運用代行の月額の相場</dt></div>
+          </dl>
+        </article>
+        <article>
+          <p class="value-tag">いざという時への投資</p>
+          <h3 class="jp-budoux">紹介された日の受け皿を、毎日つくっておく</h3>
+          <p>いつ紹介されるかは、お店には選べません。毎日の投稿は、その日に来てくれた人を取りこぼさないための準備です。続けていれば、チャンスが来た日にそのまま生かせます。</p>
+          <a href="#hit" class="value-link">紹介された日のデータを見る</a>
+        </article>
+      </div>
+      <p class="fine mt-6">作業時間はSAIMONの目安です（投稿1本の作業を、撮影・選定・加工・文章・投稿で計算）。運用代行の相場は、NTT東日本の公開情報によります。</p>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section class="saimon-section bg-surface-dim" id="price" data-view aria-labelledby="price-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Price</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h2 id="price-heading" class={h2}>料金</h2>
+          <p class="mt-4 text-base leading-relaxed text-text-primary">初期費用は0円です。店長モードを使うかどうかで、2つのプランから選べます。</p>
+        </div>
+        <Fragment set:html={chara("rhino", "何を撮るか迷うお店は、「あり」がおすすめです。", { flip: true })} />
+      </div>
+      <div class="mt-9 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        {plans.map((p) => (
+          <section class:list={["plan", p.recommended && "plan-rec"]}>
+            {p.recommended && <span class="plan-badge">おすすめ</span>}
+            <h3 class="plan-name">{p.name}</h3>
+            <p class="plan-price">{p.price}<span>円</span></p>
+            <p class="plan-unit">月額（税別）・1店舗</p>
+            <p class="plan-summary"><span class="jp-budoux">{p.summary}</span></p>
+            <ul class="plan-points">{p.points.map((t) => <li><span class="text-teal-dark" set:html={check} /><span class="jp-budoux">{t}</span></li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <p class="fine mt-5">複数店舗でのご利用は個別にお見積もりします。Instagramのビジネスアカウント（と連携するFacebookページ）はお客様でご用意ください。</p>
+      <p class="fine mt-1">月の途中で始めた場合も、日割りにはなりません。解約は、希望する月の前月末日までにご連絡ください。くわしくは<a href="/insta-auto/terms/">利用規約</a>と<a href="/insta-auto/tokushoho/">特定商取引法に基づく表記</a>をご覧ください。</p>
+      <p class="mt-7"><a href="#contact" class={cta} data-spot="price">無料で相談する<Fragment set:html={arrow} /></a></p>
+    </div>
+  </section>
+
+  <!-- いまできること -->
+  <section class="saimon-section bg-white" id="status" data-view aria-labelledby="status-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">Features</p>
+      <h2 id="status-heading" class={h2}>いまできること</h2>
+      <ul class="feats mt-6">
+        {features.map((f, i) => <li><span class="text-teal-dark" set:html={check} /><span><span class="jp-budoux">{f}</span>{i === 0 && <em>NEW</em>}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- よくある質問 -->
+  <section class="saimon-section bg-white !pt-0" id="faq" data-view aria-labelledby="faq-heading">
+    <div class="saimon-shell">
+      <p class="saimon-eyebrow">FAQ</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="faq-heading" class={h2}>よくあるご質問</h2>
+        <Fragment set:html={chara("tiger", "ほかの質問も、気軽に聞いてね。", { flip: true })} />
+      </div>
+      <div class="mt-7 border-t border-navy/15">
+        {faqs.map((f, i) => (
+          <details class="faq" open={i === 0}>
+            <summary><span class="faq-q">Q</span><span class="faq-title jp-budoux">{f.q}</span><span class="faq-mark" aria-hidden="true"></span></summary>
+            <p class="faq-a">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 無料相談 -->
+  <section class="bg-navy-dark py-11 sm:py-15 text-white" id="contact" data-view aria-labelledby="contact-heading">
+    <div class="saimon-shell grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-8 lg:gap-16 items-start">
+      <div class="contact-copy">
+        <p class="saimon-eyebrow !text-teal-light">Contact</p>
+        <h2 id="contact-heading" class={`${h2} !text-white`}>まず、お店の状況を聞かせてください</h2>
+        <p class="mt-5 text-base leading-loose text-white/85">いまの投稿の頻度と、どこで止まっているかを伺えれば、どこまで任せられるかをお伝えできます。実際の画面をご覧いただくこともできます。</p>
+        <p class="mt-3 text-sm leading-loose text-white/75">1営業日以内に担当よりご連絡します。「うちの店でも使えるか知りたい」だけのご相談でも構いません。</p>
+        <div class="duo contact-duo mt-6" data-chara set:html={actor("rhino") + actor("tiger")} />
+      </div>
+      <form class="form" id="lead-form" method="post" novalidate>
+        <h3 class="form-title">無料相談フォーム</h3>
+        <label>業種<select name="industry"><option>飲食</option><option>美容</option><option>物販・特産品</option><option>その他</option></select></label>
+        <label><span>店舗名・会社名<b>必須</b></span><input type="text" name="company" autocomplete="organization" required /></label>
+        <label><span>お名前<b>必須</b></span><input type="text" name="name" autocomplete="name" required /></label>
+        <label><span>メールアドレス<b>必須</b></span><input type="email" name="email" autocomplete="email" required /></label>
+        <label>電話番号<input type="tel" name="phone" autocomplete="tel" /></label>
+        <label>ご相談内容<textarea name="challenges" rows="3" placeholder="例：月に数回しか投稿できていない"></textarea></label>
+        <label class="form-consent"><input type="checkbox" name="consent" value="yes" required /><span><a href="/privacy-policy/" target="_blank" rel="noopener">個人情報の取り扱い</a>に同意して送信します</span></label>
+        <label class="form-hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        <button type="submit" id="lead-submit" disabled>相談を送る</button>
+        <noscript><p class="form-fb ng">このフォームは、JavaScriptを有効にすると使えます。info@sai-mon.co.jp へのメールでもご相談いただけます。</p></noscript>
+        <p class="form-fb" id="form-feedback" role="status"></p>
+      </form>
+    </div>
+    <div class="saimon-shell legal">
+      <p><a href="/insta-auto/terms/">おまかせグラム 利用規約</a><a href="/insta-auto/tokushoho/">特定商取引法に基づく表記</a></p>
+      <p>Instagram、Facebook は Meta Platforms, Inc. の商標です。</p>
+    </div>
+  </section>
+
+  <CharaRuntime />
+  <Budoux />
+</SinglePageLayout>
+
+<script>
+  // 無料相談フォーム。前の版と同じAPI・同じ獲得経路で、同じNotionの一覧に入る
+  const w = window as any;
+  const ga = (name: string, label?: string) => {
+    try { w.gtag?.("event", name, { event_category: "insta_auto_v3", ...(label ? { event_label: label } : {}) }); } catch { /* 計測の失敗で画面を止めない */ }
+  };
+  const form = document.getElementById("lead-form") as HTMLFormElement;
+  const feedback = document.getElementById("form-feedback") as HTMLElement;
+  const button = document.getElementById("lead-submit") as HTMLButtonElement;
+  const ENDPOINT = "https://recruit-hp-form-api.vercel.app/api/contact";
+  const live = /(^|\.)sai-mon\.co\.jp$/.test(location.hostname);
+  const cookie = (n: string) => {
+    try {
+      const m = document.cookie.match(new RegExp("(^|;\\s*)" + n + "=([^;]*)"));
+      return m ? decodeURIComponent(m[2]) : "";
+    } catch { return ""; } // 計測用なので、読めなくても相談の送信は続ける
+  };
+  const say = (kind: "" | "ok" | "ng", text: string) => { feedback.className = `form-fb ${kind}`; feedback.textContent = text; };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!live) { say("ng", "確認用のページのため、送信はしていません。"); return; }
+    button.disabled = true;
+    button.textContent = "送信中…";
+    say("", "");
+    try {
+      const d = new FormData(form);
+      const q = new URLSearchParams(location.search);
+      let fbc = cookie("_fbc");
+      if (!fbc && q.get("fbclid")) fbc = `fb.1.${Date.now()}.${q.get("fbclid")}`;
+      const eventId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
+      const memo = String(d.get("challenges") || "").trim();
+      const payload = {
+        source: "おまかせグラム相談",
+        company: d.get("company"), name: d.get("name"), email: d.get("email"), phone: d.get("phone"),
+        challenges: `【業種】${d.get("industry")}${memo ? `\n${memo}` : ""}`,
+        consent: d.get("consent") === "yes", website: d.get("website") || "",
+        utmSource: q.get("utm_source") || "", utmCampaign: q.get("utm_campaign") || "insta-auto-lp-v3",
+        eventId, pageUrl: location.href, fbp: cookie("_fbp"), fbc,
+      };
+      const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const b = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(b.error || "送信に失敗しました");
+      say("ok", b.message || "お問い合わせを受け付けました。1営業日以内にご連絡いたします。");
+      form.reset();
+      button.textContent = "送信しました";
+      try { w.gtag?.("event", "generate_lead", { event_category: "form", event_label: payload.source }); } catch { /* 同上 */ }
+      try { w.fbq?.("track", "Lead", { content_name: "omakasegram-contact" }, { eventID: eventId }); } catch { /* 同上 */ }
+    } catch (err) {
+      say("ng", `${(err as Error).message || "送信に失敗しました"}。お手数ですが info@sai-mon.co.jp まで直接ご連絡ください。`);
+      button.disabled = false;
+      button.textContent = "相談を送る";
+    }
+  });
+
+  button.disabled = false; // 送信の準備ができてから押せるようにする（HTML では無効にしてある）
+
+  // 計測: どこまで読まれたか（view_◯◯）、どのボタンが押されたか（cta_click）
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    ga(`view_${en.target.id}`);
+    io.unobserve(en.target);
+  }), { rootMargin: "-40% 0px -40% 0px" });
+  document.querySelectorAll("[data-view]").forEach((s) => io.observe(s));
+  document.querySelectorAll<HTMLElement>('a[href="#contact"]').forEach((a) => a.addEventListener("click", () => ga("cta_click", `insta-auto-${a.dataset.spot || a.dataset.navSource || "hero"}`)));
+  form.addEventListener("focusin", () => ga("form_start"), { once: true });
+</script>
+
+<style>
+  section[id], div[id] { scroll-margin-top: 72px; }
+  .nb { white-space: nowrap; }
+  p, li, dt { text-wrap: pretty; }
+  .fine { font-size: 12px; line-height: 1.9; color: var(--color-text-secondary); }
+  .fine a { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* 使える業種 */
+  .kinds { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; padding-block: 16px; }
+  .kinds-label { font-size: 13px; font-weight: 900; color: var(--color-teal-dark); }
+  .kinds-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 15px; font-weight: 700; color: var(--color-navy); }
+  .kinds-list li { white-space: nowrap; }
+  .fact dt { text-wrap: balance; word-break: auto-phrase; }
+
+  /* 夜の返信と翌朝の投稿案 */
+  .swap { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; }
+  .swap-side { padding: 24px 28px 28px; border-radius: 8px; }
+  .swap-before { background: #e3e6ee; margin-right: -14px; padding-right: 40px; }
+  .swap-after { background: var(--color-navy); margin-left: -14px; padding-left: 40px; }
+  .swap-tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #64748b; color: #fff; }
+  .swap-after .swap-tag { background: #ffcf55; color: var(--color-navy); }
+  .swap-arrow { z-index: 1; align-self: center; justify-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-navy); border: 3px solid #fff; color: #fff; }
+  .swap time { font-size: 12px; color: #55617a; font-variant-numeric: tabular-nums; }
+  .swap-ask { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; justify-items: start; color: var(--color-text-primary); }
+  .swap-ask b { font-size: 13px; }
+  .swap-ask span { grid-column: 1 / -1; background: #fff; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 16px; }
+  .swap-replies { margin-top: 16px; display: grid; gap: 10px; }
+  .swap-replies li { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .swap-replies span { background: #cdd3e0; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 15px; color: #334155; }
+  .notice { margin-top: 18px; background: #fff; border-radius: 8px; padding: 16px 18px 18px; }
+  .notice-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--color-teal-dark); }
+  .notice-title { margin-top: 6px; font-size: 19px; font-weight: 900; color: var(--color-navy); }
+  .notice-body { margin-top: 12px; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .notice-body img { width: 96px; height: 128px; object-fit: cover; border-radius: 6px; }
+  .notice-body ul { display: grid; gap: 9px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--color-text-primary); }
+  .notice-body li { display: flex; gap: 8px; }
+
+  /* 分析 */
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid rgb(13 0 132 / 0.15); }
+  .nums > div { padding: 18px 12px; text-align: center; }
+  .nums > div + div { border-left: 1px solid rgb(13 0 132 / 0.15); }
+  .nums dd, .hits dd { font-family: var(--font-heading); font-weight: 900; font-size: 34px; line-height: 1.2; white-space: nowrap; color: var(--color-navy); }
+  .nums small, .hits small { font-size: 0.5em; margin-left: 2px; }
+  .nums dt { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--color-text-secondary); text-wrap: balance; word-break: auto-phrase; }
+  .bars { display: grid; gap: 20px; }
+  .bars li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 108px; align-items: center; gap: 4px 12px; }
+  .bar-name { font-weight: 900; color: var(--color-navy); }
+  .bar-track { height: 26px; background: #dfe4ef; border-radius: 4px; overflow: hidden; }
+  .bar-track i { display: block; height: 100%; background: var(--color-teal); }
+  .bar-value { font-weight: 900; font-size: 15px; color: var(--color-navy); white-space: nowrap; }
+  .bar-same { grid-column: 2 / -1; font-size: 12px; color: var(--color-text-secondary); }
+  .finds li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgb(13 0 132 / 0.15); }
+  .find-diff { font-weight: 900; font-size: 20px; line-height: 1.3; white-space: nowrap; color: var(--color-text-secondary); }
+  .find-diff small { display: block; font-size: 12px; }
+  .find-diff.is-up { color: var(--color-teal-dark); }
+  .find-diff.is-down { color: #be123c; }
+  .find-title { font-weight: 900; font-size: 16px; line-height: 1.5; color: var(--color-navy); }
+  .find-title small { margin-left: 10px; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; }
+  .find-action { margin-top: 2px; display: flex; gap: 6px; font-size: 14px; line-height: 1.7; color: var(--color-text-primary); }
+  .find-action i { font-style: normal; color: var(--color-teal-dark); font-weight: 900; }
+
+  /* 店長モード */
+  .loop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .loop li { position: relative; display: grid; place-items: center; min-height: 58px; padding: 8px 6px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color-navy); background: #eef0fb; border-radius: 6px; word-break: keep-all; }
+  .loop li:not(:last-child)::after { content: ""; position: absolute; right: -17px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--color-navy); border-right: 2px solid var(--color-navy); transform: translateY(-50%) rotate(45deg); }
+  .app { border: 2px solid var(--color-navy); border-radius: 8px; overflow: hidden; background: #fff; }
+  .app-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 20px; background: var(--color-navy); color: #fff; font-weight: 900; }
+  .app-head span { font-size: 12px; font-weight: 700; color: var(--color-teal-light); }
+  .app li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 16px 20px; }
+  .app li + li { border-top: 1px solid rgb(13 0 132 / 0.12); }
+  .app-day { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: #eef0fb; font-weight: 900; color: var(--color-navy); }
+  .is-today .app-day { background: var(--color-navy); color: #fff; }
+  .app-type { display: inline-block; padding: 1px 8px; border: 1px solid var(--color-teal-dark); border-radius: 4px; font-size: 12px; font-weight: 700; color: var(--color-teal-dark); }
+  .app-title { margin-top: 5px; font-weight: 900; font-size: 16px; line-height: 1.6; color: var(--color-navy); }
+  .app-shots { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .app-shots span { padding: 1px 9px; background: #f1f3f8; border-radius: 4px; font-size: 13px; }
+  .app-ask { margin-top: 10px; padding: 9px 12px; background: #e6f7f6; border-radius: 6px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--color-navy); }
+  .app-ask small { display: block; font-size: 12px; color: var(--color-teal-dark); }
+
+  /* 使い方 */
+  .cut { display: flex; align-items: center; gap: 14px; color: var(--color-navy); }
+  .cut span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--color-text-secondary); }
+  .cut b { font-family: var(--font-heading); font-weight: 900; font-size: 40px; line-height: 1; }
+  .cut .is-now { color: var(--color-navy); }
+  .cut .is-now b { color: var(--color-teal-dark); }
+  .task { background: #fff; border: 1px solid rgb(13 0 132 / 0.12); border-radius: 8px; overflow: hidden; }
+  .task-body { padding: 18px 22px 24px; }
+  .fig { display: block; background: #f1f3fb; padding: 14px 20px 10px; border-bottom: 1px solid rgb(13 0 132 / 0.08); }
+  .fig :global(svg) { display: block; width: 100%; max-width: 260px; height: auto; margin-inline: auto; }
+  .step-no { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-navy); color: #fff; font-size: 14px; }
+
+  /* 月次レポート */
+  .rep { border: 1px solid rgb(13 0 132 / 0.25); border-radius: 8px; overflow: hidden; }
+  .rep-head { display: flex; justify-content: space-between; gap: 12px; padding: 13px 28px; background: #eef0fb; font-weight: 900; font-size: 15px; color: var(--color-navy); }
+  .rep-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 56px; padding: 26px 28px; }
+  .rep-foot { border-top: 1px solid rgb(13 0 132 / 0.15); }
+  .rep-cap { font-size: 14px; font-weight: 700; color: var(--color-text-secondary); }
+  .rep-big { margin-top: 4px; display: flex; align-items: baseline; gap: 10px; font-family: var(--font-heading); font-weight: 900; color: var(--color-navy); }
+  .rep-big s { text-decoration: none; font-size: 26px; color: #6b7a90; }
+  .rep-big i { align-self: center; }
+  .rep-big b { font-size: 54px; line-height: 1.1; color: var(--color-teal-dark); }
+  .rep-big small { margin-left: -6px; font-size: 18px; }
+  .rep-table { margin-top: 14px; width: 100%; font-size: 14px; }
+  .rep-table th, .rep-table td { padding: 10px 4px; border-bottom: 1px solid rgb(13 0 132 / 0.12); text-align: right; vertical-align: baseline; white-space: nowrap; }
+  .rep-table thead th { font-size: 12px; color: var(--color-text-secondary); }
+  .rep-table tbody th { text-align: left; font-weight: 500; white-space: normal; }
+  .rep-table td b { font-size: 16px; color: var(--color-navy); }
+  .rep-table td small { display: block; font-size: 12px; font-weight: 700; color: var(--color-teal-dark); }
+  .rep-sub { font-weight: 900; font-size: 16px; color: var(--color-navy); }
+  .rep-posts { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .rep-posts img { width: 100%; aspect-ratio: 3 / 4.6; object-fit: cover; border-radius: 6px; }
+  .rep-posts b { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--color-navy); }
+  .rep-posts span { font-size: 12px; font-weight: 700; color: var(--color-teal-dark); }
+  .rep-next { margin-top: 12px; padding-left: 1.4em; list-style: decimal; display: grid; gap: 7px; font-size: 14px; line-height: 1.8; }
+  .rep-next li::marker { font-weight: 900; color: var(--color-teal-dark); }
+
+  /* 紹介された日 */
+  .hits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid rgb(255 255 255 / 0.25); }
+  .hits > div { padding: 20px 20px 22px; }
+  .hits > div:first-child { padding-left: 0; }
+  .hits > div + div { border-left: 1px solid rgb(255 255 255 / 0.25); }
+  .hits dd { color: var(--color-teal-light); }
+  .hits dt { margin-top: 6px; font-size: 13px; line-height: 1.7; color: rgb(255 255 255 / 0.88); }
+  .versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .versus > div { padding: 18px 18px 20px; border-radius: 8px; font-size: 14px; line-height: 1.8; }
+  .versus h4 { margin-bottom: 6px; font-weight: 900; font-size: 16px; }
+  .versus .is-stop { background: rgb(255 255 255 / 0.12); }
+  .versus .is-go { background: #fff; color: var(--color-text-primary); }
+  .versus .is-go h4 { color: var(--color-navy); }
+
+  /* 月額の2つの性質 */
+  .values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; border-top: 2px solid var(--color-navy); }
+  .values article { padding-top: 22px; font-size: 15px; line-height: 2; }
+  .value-tag { font-size: 14px; font-weight: 900; color: var(--color-teal-dark); }
+  .values h3 { margin: 4px 0 10px; font-weight: 900; font-size: 20px; line-height: 1.6; color: var(--color-navy); }
+  .values dl { margin-top: 18px; display: flex; gap: 40px; }
+  .values dd { font-family: var(--font-heading); font-weight: 900; font-size: 32px; line-height: 1.2; color: var(--color-navy); white-space: nowrap; }
+  .values dd small { font-size: 0.5em; margin-left: 2px; }
+  .values dt { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+  .value-link { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--color-navy); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--color-teal); }
+
+  /* 料金 */
+  .plan { position: relative; background: #fff; border: 1px solid rgb(13 0 132 / 0.18); border-radius: 8px; padding: 30px 28px 28px; }
+  .plan-rec { border: 2px solid var(--color-teal); box-shadow: 0 14px 30px -18px rgb(13 0 132 / 0.45); }
+  .plan-badge { position: absolute; top: -13px; left: 26px; background: var(--color-teal); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+  .plan-name { font-size: 20px; font-weight: 900; color: var(--color-navy); }
+  .plan-price { margin-top: 10px; font-family: var(--font-heading); font-weight: 900; font-size: 48px; line-height: 1; color: var(--color-navy); }
+  .plan-price span { font-size: 20px; margin-left: 4px; }
+  .plan-unit { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
+  .plan-summary { margin-top: 14px; padding-bottom: 16px; border-bottom: 1px solid rgb(13 0 132 / 0.12); font-size: 15px; font-weight: 700; color: var(--color-navy); }
+  .plan-points { margin-top: 16px; display: grid; gap: 11px; font-size: 14px; line-height: 1.7; }
+  .plan-points li, .feats li { display: flex; gap: 9px; }
+
+  .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; font-size: 15px; font-weight: 700; line-height: 1.7; }
+  .feats li { padding: 11px 0; border-bottom: 1px solid rgb(13 0 132 / 0.12); }
+  .feats em { margin-left: 8px; padding: 1px 7px; border-radius: 4px; background: #ffcf55; font-size: 11px; font-style: normal; font-weight: 900; color: var(--color-navy); }
+
+  /* よくある質問 */
+  .faq { border-bottom: 1px solid rgb(13 0 132 / 0.15); }
+  .faq summary { display: flex; align-items: center; gap: 14px; padding: 18px 4px; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq-q { font-weight: 900; font-size: 18px; color: var(--color-teal-dark); }
+  .faq-title { flex: 1; font-weight: 900; font-size: 16px; line-height: 1.6; color: var(--color-navy); }
+  .faq-mark { position: relative; width: 16px; height: 16px; flex: none; }
+  .faq-mark::before, .faq-mark::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: var(--color-navy); transition: transform 0.2s; }
+  .faq-mark::after { transform: rotate(90deg); }
+  .faq[open] .faq-mark::after { transform: rotate(0deg); }
+  .faq-a { padding: 0 4px 20px 36px; font-size: 15px; line-height: 2; }
+
+  /* フォーム */
+  .contact-duo { justify-content: flex-start; gap: 12px; }
+  .contact-duo :global(.actor) { width: 190px; height: 190px; }
+  .form { display: grid; gap: 16px; padding: 28px 30px 30px; background: #fff; border-radius: 8px; color: var(--color-text-primary); }
+  .form-title { font-weight: 900; font-size: 19px; color: var(--color-navy); }
+  .form label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+  .form label b { margin-left: 8px; font-size: 12px; color: #be123c; }
+  .form :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; font: inherit; font-size: 16px; font-weight: 500; color: inherit; }
+  .form label select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230d0084' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  .form :is(input, select, textarea, button):focus-visible { outline: 3px solid var(--color-teal); outline-offset: 1px; }
+  .form .form-consent { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .form-consent input { width: 20px; height: 20px; flex: none; accent-color: var(--color-navy); }
+  .form-consent a { font-weight: 700; color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
+  .form .form-hp { position: absolute; left: -9999px; }
+  .form button { height: 54px; border-radius: 6px; background: var(--color-navy); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 0 #f2b705; transition: transform 0.12s, box-shadow 0.12s; }
+  .form button:hover { transform: translateY(2px); box-shadow: 0 2px 0 #f2b705; }
+  .form button:disabled { opacity: 0.65; cursor: default; }
+  .form-fb { font-size: 14px; font-weight: 700; line-height: 1.7; }
+  .form-fb:empty { display: none; }
+  .form-fb.ok { color: #166534; }
+  .form-fb.ng { color: #be123c; }
+  .legal { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: 12px; color: rgb(255 255 255 / 0.7); }
+  .legal a { margin-right: 20px; text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 1023px) {
+    .hits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hits > div { padding: 18px 16px; }
+    .hits > div:nth-child(odd):nth-child(n) { padding-left: 0; border-left: 0; }
+    .hits > div:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 0.25); }
+  }
+  @media (max-width: 767px) {
+    .kinds { padding-block: 14px; }
+    .kinds-list { gap: 2px 14px; font-size: 14px; }
+    .swap { grid-template-columns: minmax(0, 1fr); }
+    .swap-side { padding: 20px 18px 26px; margin: 0; }
+    .swap-after { padding-top: 32px; }
+    .swap-arrow { margin-block: -14px; transform: rotate(90deg); }
+    .notice { padding: 14px; }
+    .notice-body { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .notice-body img { width: 80px; height: 116px; }
+    .nums dd { font-size: 23px; }
+    .hits dd { font-size: 29px; }
+    .nums > div { padding: 14px 4px; }
+    .nums dt { font-size: 12px; }
+    .bars li { grid-template-columns: 36px minmax(0, 1fr) 96px; gap: 4px 8px; }
+    .bar-value { font-size: 14px; }
+    .finds li { grid-template-columns: 82px minmax(0, 1fr); gap: 10px; }
+    .find-diff { font-size: 18px; }
+    .find-title small { display: block; margin-left: 0; }
+    .loop { gap: 20px; }
+    .loop li { font-size: 13px; }
+    .loop li:not(:last-child)::after { right: -14px; }
+    .app li { padding: 14px; gap: 12px; }
+    .app-head { padding-inline: 14px; }
+    .cut { gap: 10px; }
+    .cut span { font-size: 13px; gap: 6px; }
+    .cut b { font-size: 32px; }
+    .rep-head { padding-inline: 16px; }
+    .rep-grid { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+    .rep-big b { font-size: 44px; }
+    .rep-posts { gap: 8px; }
+    .rep-posts b { font-size: 13px; }
+    .versus { gap: 8px; }
+    .versus > div { padding: 14px; }
+    .values { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .values article + article { border-top: 1px solid rgb(13 0 132 / 0.2); }
+    .values dl { gap: 24px; }
+    .values dd { font-size: 28px; }
+    .plan { padding: 28px 20px 24px; }
+    .plan-price { font-size: 42px; }
+    .feats { grid-template-columns: minmax(0, 1fr); }
+    .form { padding: 22px 18px 24px; }
+    .contact-duo { justify-content: center; }
+    .contact-duo :global(.actor) { width: 104px; height: 104px; }
+  }
+  @media (max-width: 359px) {
+    .fact dd { font-size: 17px; }
+    .nums dd { font-size: 19px; }
+    .hits dd { font-size: 25px; }
+    .swap-replies span { font-size: 13px; padding-inline: 10px; }
+    .notice-body { grid-template-columns: 60px minmax(0, 1fr); }
+    .notice-body img { width: 60px; height: 90px; }
+    .versus > div { padding: 12px 10px; }
+    .versus h4 { font-size: 13px; }
+    .rep-head { font-size: 13px; }
+    .rep-big b { font-size: 38px; }
+    .cut { gap: 6px; }
+    .cut span { font-size: 12px; }
+  }
+</style>

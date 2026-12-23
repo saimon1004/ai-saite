@@ -4,6 +4,7 @@
 import Logo from "./Logo.astro";
 import { headerServices, headerLinks } from "../../data/navigation";
 
+const { contactHref = "/contact/" } = Astro.props as { contactHref?: string };
 const base = import.meta.env.BASE_URL;
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const isHere = (href: string) => (path === href ? ("page" as const) : undefined);
@@ -39,7 +40,7 @@ const inServices = path === "/services/" || headerServices.some((g) => g.items.s
       {headerLinks.map((l) => (
         <a href={l.href} class="sh-link" aria-current={isHere(l.href)} data-nav-source={`header-${l.key}`}>{l.label}</a>
       ))}
-      <a href="/contact/" class="sh-cta" data-nav-source="header-contact">無料で相談</a>
+      <a href={contactHref} class="sh-cta" data-nav-source="header-contact">無料で相談</a>
     </nav>
 
     <button type="button" id="mobile-menu-toggle" class="sh-burger" aria-label="メニューを開く" aria-expanded="false" aria-controls="mobile-menu">
@@ -74,7 +75,7 @@ const inServices = path === "/services/" || headerServices.some((g) => g.items.s
         <li><a href={l.href} aria-current={isHere(l.href)} data-nav-source={`menu-${l.key}`}>{l.label}</a></li>
       ))}
     </ul>
-    <a href="/contact/" class="mm-cta" data-nav-source="menu-contact">無料で相談</a>
+    <a href={contactHref} class="mm-cta" data-nav-source="menu-contact">無料で相談</a>
   </nav>
 </div>
 
