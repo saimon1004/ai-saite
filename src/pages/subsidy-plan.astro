@@ -22,6 +22,7 @@ interface Course {
   totalHours: string;
   hoursBreakdown: string;
   practiceRatio?: string;
+  scheduleNote?: string;
   practiceRatioNote?: string;
   purposes: string[];
   targets: string[];
@@ -106,53 +107,52 @@ const courses: Course[] = [
     id: "advanced",
     label: "アドバンスドコース",
     level: "ADVANCED",
-    summary: "ビギナーコース修了者、または既にAIツールを業務で活用している方向けの実装フォーカス型プログラム。最新トレンドのキャッチアップから自社業務への組み込み・実装までを2日間で完結します。",
+    summary: "ビギナーコース修了者、または既にAIツールを業務で活用している方向けの実践プログラム。AIエージェントや自動化ツールを使いこなす知識と技能を、演習中心の計10時間で習得します。",
     totalHours: "計10時間 / 2日間",
+    scheduleNote: "標準は5時間×2日です。科目と合計時間を変えずに、2時間×5日に分けて受講することもできます。",
     hoursBreakdown: "5h ＋ 5h",
     practiceRatio: "20 ： 80",
-    practiceRatioNote: "実装ハンズオン中心。研修内で動く成果物を完成させます。",
+    practiceRatioNote: "演習中心の構成。練習用の題材で手を動かし、設計・実装・検証の技能を身につけます。",
     purposes: [
-      "既存のAI活用を一段階引き上げ、業務の本格的な改善・自動化を実現する",
-      "自社固有の業務課題にAIを組み込み、実装まで手を動かして完了する",
-      "社内展開・運用設計まで含む、実装リーダー人材を育成する",
+      "AIエージェントと外部ツール連携の仕組みを理解し、職務に合わせて使い分けられるようになる",
+      "作業を工程に分け、AIへの指示と自動化の手順を自分で設計・実装できるようになる",
+      "AIの出力を検証し、誤りを見つけて修正できるようになる",
     ],
     targets: ["ビギナーコース修了者", "既にAIを業務活用している方・DX推進担当者・部門リーダー"],
     tools: ["Claude Code", "Manus", "Make", "n8n", "Dify", "MCP", "NotebookLM", "Notion AI"],
     days: [
       {
         day: "DAY 1",
-        title: "知る ＋ 考える — 最新トレンドのキャッチアップと自社業務への適用設計",
+        title: "知る ＋ 考える ＋ 実践① — AIエージェントの仕組みと、作業手順の設計",
         duration: "5時間（休憩は適宜）",
         goals: [
-          "最新のAIツール・トレンドを体系的にキャッチアップする",
-          "他社の活用事例から自社への応用ポイントを抽出する",
-          "自社業務に対するAI適用案を構造化し、優先順位付けする",
+          "AIエージェントと外部ツール連携（MCP）の仕組みを説明できる",
+          "職種ごとの活用例をもとに、使うツールと手法を選べる",
+          "作業を工程に分け、AIに任せる部分と人が確認する部分を設計できる",
         ],
         schedule: [
-          { time: "13:00 - 13:15", topic: "オリエンテーション・自社状況のシェア" },
-          { time: "13:15 - 14:15", topic: "【知る】最新AIトレンド総ざらい（LLM最新動向・AIエージェント・MCP・ノーコード統合）" },
-          { time: "14:15 - 15:00", topic: "【知る】業界・職種別の他社活用事例ショーケース" },
-          { time: "15:00 - 16:00", topic: "【考える】自社業務の棚卸しワーク（バリューチェーン・タスクマッピング）" },
-          { time: "16:00 - 17:00", topic: "【考える】AI適用ポイントの抽出・優先順位付け（インパクト × 実現性）" },
-          { time: "17:00 - 18:00", topic: "【考える】改善プロトタイプの企画書化（プロンプト設計・ツール選定まで）" },
+          { time: "13:00 - 13:15", topic: "【知る】オリエンテーション（学ぶ内容と到達点の確認）" },
+          { time: "13:15 - 14:00", topic: "【知る】最新AIトレンド（AIエージェント・MCP・ノーコード連携の仕組み）" },
+          { time: "14:00 - 15:00", topic: "【知る】職種別の活用事例（練習用の題材で、同じ操作を試す演習）" },
+          { time: "15:00 - 16:00", topic: "【考える】業務の棚卸し（職種別の練習課題を工程に分け、AIに任せる処理と人が検証する箇所を決める演習）" },
+          { time: "16:00 - 17:00", topic: "【考える】AI適用ポイントの設計（指示書を作り、結果の安定を確かめる演習）" },
+          { time: "17:00 - 18:00", topic: "【実践】実装ハンズオン①（基本ワークフローの構築）" },
         ],
       },
       {
         day: "DAY 2",
-        title: "実践する — 自社向けAI実装ハンズオン",
+        title: "実践する — AI実装ハンズオン",
         duration: "5時間（休憩は適宜）",
         goals: [
-          "DAY 1 で設計したプランを実装し、動く成果物を完成させる",
-          "LLM・エージェント・ノーコード・統合ツールを駆使して業務に組み込む",
-          "社内展開・運用設計まで落とし込んだロードマップを持ち帰る",
+          "練習用の題材で、基本的なワークフローを組み立てられる",
+          "AIエージェントと外部ツールをつなぎ、自動化の流れを作れる",
+          "出力を検証し、指示と手順を改善できる",
         ],
         schedule: [
-          { time: "13:00 - 13:30", topic: "DAY 1 振り返り・実装プラン最終確認" },
-          { time: "13:30 - 15:00", topic: "【実践】実装ハンズオン①（基本ワークフロー構築・プロンプト・データ接続）" },
-          { time: "15:00 - 16:15", topic: "【実践】実装ハンズオン②（AIエージェント・自動化フロー組み込み）" },
-          { time: "16:15 - 17:15", topic: "【実践】検証・チューニング・成果物の磨き込み" },
-          { time: "17:15 - 17:45", topic: "チーム発表・相互フィードバック" },
-          { time: "17:45 - 18:00", topic: "社内展開ロードマップ策定・Q&A" },
+          { time: "13:00 - 14:00", topic: "【実践】実装ハンズオン①（プロンプト・データ接続、動作の確認）" },
+          { time: "14:00 - 16:00", topic: "【実践】実装ハンズオン②（AIエージェントと自動化）" },
+          { time: "16:00 - 17:45", topic: "【実践】検証・磨き込み（出力の誤りを見つけ、指示を手直しする演習）" },
+          { time: "17:45 - 18:00", topic: "発表と講評" },
         ],
       },
     ],
@@ -375,16 +375,16 @@ const features = [
 function buildOverview(course: Course): [string, string, string][] {
   return [
     ["研修時間", course.totalHours, course.hoursBreakdown],
-    ["実施形式", "オンライン or 対面", "Google Meet またはご訪問"],
+    ["実施形式", "オンライン or 対面", "Google Meet（同時双方向）またはご訪問"],
     ["講義 ：実習", course.practiceRatio ?? "30 ： 70", "実習中心の構成"],
-    ["研修費", "¥400,000 / 人", "助成金活用で実質 ¥100,000〜"],
+    ["研修費", "¥400,000 / 人", "助成金の支給後 実質 ¥100,000〜（審査あり）"],
   ];
 }
 ---
 
 <BaseLayout
   title="助成金活用プラン | AI IMPACT LAB | 株式会社SAIMON"
-  description="人材開発支援助成金（リスキリング支援コース）を活用したAI研修パッケージ。計11時間／3日間で、実践型AI研修とHP制作内製化研修により社内DX推進人材を育成します。"
+  description="人材開発支援助成金（事業展開等リスキリング支援コース）を活用したAI研修パッケージ。計10時間以上の4コースから、職務に合わせて実践的なAI活用の技能を習得できます。"
 >
   <Header />
 
@@ -505,7 +505,7 @@ function buildOverview(course: Course): [string, string, string][] {
               <div class="text-center mb-7">
                 <p class="saimon-eyebrow">カリキュラム（{course.totalHours}）</p>
                 <h3 class="mt-2 text-xl sm:text-2xl font-heading font-black text-navy">研修スケジュール</h3>
-                <p class="mt-3 max-w-2xl mx-auto text-xs text-text-secondary leading-relaxed">実施時間帯は平日9:00〜21:00の間で、受講日と開始時刻はお申し込み時に決定し、受講申込書に記載します。<wbr /><span class="whitespace-nowrap">タイムスケジュールの時刻は一例です。</span></p>
+                <p class="mt-3 max-w-2xl mx-auto text-xs text-text-secondary leading-relaxed">実施時間帯は平日9:00〜21:00の間で、受講日と開始時刻はお申し込み時に決定し、受講申込書に記載します。{course.scheduleNote}<wbr /><span class="whitespace-nowrap">タイムスケジュールの時刻は一例です。</span></p>
               </div>
 
               <div class="space-y-5">
@@ -560,7 +560,7 @@ function buildOverview(course: Course): [string, string, string][] {
         <div class="text-center mb-10">
           <p class="saimon-eyebrow">料金 ／ 助成金</p>
           <h2 class="mt-3 text-2xl sm:text-3xl font-heading font-black text-navy">
-            助成金活用で、実質 <span class="text-teal">¥100,000〜／人</span>。
+            助成金が支給された場合、実質 <span class="text-teal">¥100,000〜／人</span>。
           </h2>
         </div>
 
@@ -574,8 +574,8 @@ function buildOverview(course: Course): [string, string, string][] {
                 <span class="text-2xl font-heading font-black text-navy">¥400,000</span>
               </div>
               <div class="flex justify-between items-baseline pb-3 border-b border-border">
-                <span class="text-sm text-teal font-bold">助成金（厚労省から後日受給）</span>
-                <span class="text-2xl font-heading font-black text-teal">−¥300,000</span>
+                <span class="text-sm text-teal font-bold">助成金（支給時）</span>
+                <span class="whitespace-nowrap text-2xl font-heading font-black text-teal">−¥300,000</span>
               </div>
               <div class="flex justify-between items-baseline pt-1">
                 <span class="text-sm font-bold text-text-primary">実質負担</span>
@@ -583,7 +583,7 @@ function buildOverview(course: Course): [string, string, string][] {
               </div>
             </div>
             <p class="mt-4 text-[11px] text-text-secondary leading-relaxed">
-              ※ 助成金額は企業規模・申請内容により異なります。中小企業の場合、経費助成率 75%、1人あたり上限 30万円が目安です。
+              ※ 助成金額は企業規模・申請内容により異なります。中小企業の場合、経費助成率 75%、1人あたり上限 30万円が目安です。支給の可否と金額は労働局の審査で決まり、支給されない場合もあります。研修費は助成金の利用や支給の有無にかかわらず同額で、先に全額をお支払いいただきます。
             </p>
           </div>
 
@@ -605,10 +605,10 @@ function buildOverview(course: Course): [string, string, string][] {
               </li>
             </ul>
             <p class="mt-5 text-xs text-white/76 leading-relaxed">
-              本研修は <strong class="text-white">計 11 時間／3 日間</strong> の構成で、助成金要件（10時間以上）を満たします。賃金助成 1,000 円／時間も併用可能です。
+              各コースの研修時間は <strong class="text-white">計 10〜11 時間</strong> です。所定労働時間内の受講は、賃金助成（中小企業 1,000 円／時間）の対象になる場合があります。
             </p>
             <p class="mt-3 text-xs text-white/55">
-              申請テンプレ一式（訓練計画届・受講者名簿・実施報告書）を無償提供し、事務負荷を最小化します。
+              申請は事業主様が行います。受講案内・受講証明書など、研修実施者が用意する書類は当社が発行します。
             </p>
           </div>
         </div>
@@ -621,8 +621,8 @@ function buildOverview(course: Course): [string, string, string][] {
         <p class="saimon-eyebrow">CONTACT</p>
         <h2 class="mt-3 text-2xl sm:text-3xl font-heading font-black text-white">まずはお気軽にご相談ください</h2>
         <p class="mt-4 text-sm text-white/68">
-          助成金の申請手続きサポートから、貴社に最適な研修プランのご提案まで丁寧にご対応します。<br />
-          スケジュール・カリキュラムは業種・レベルに合わせて柔軟にカスタマイズ可能です。
+          助成金の制度と必要書類のご案内から、コース選びのご相談まで丁寧にご対応します。<br />
+          受講日程と演習の題材は、職種に合わせてご相談いただけます。
         </p>
         <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a href="/#contact" class="inline-flex items-center justify-center rounded-md bg-teal px-7 py-3 text-sm font-bold text-white hover:bg-teal-dark transition-colors">
@@ -649,6 +649,7 @@ function buildOverview(course: Course): [string, string, string][] {
         item.classList.toggle("text-white", active);
         item.classList.toggle("bg-white", !active);
         item.classList.toggle("text-navy", !active);
+        item.classList.toggle("hover:bg-surface-dim", !active);
         item.setAttribute("aria-pressed", active ? "true" : "false");
       });
       document.querySelectorAll<HTMLElement>("[data-tab-content]").forEach((content) => {
