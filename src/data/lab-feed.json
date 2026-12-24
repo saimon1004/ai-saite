@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 13,
+      "series": "メモ",
+      "title": "インスタの投稿文に、社名と地域名の1行を足した理由",
+      "summary": "SAIMON調査室のインスタは、投稿10本のうち8本に、どこの会社か書いていませんでした。",
+      "researchedOn": null,
+      "youtubeId": "mc7lxPY7-eY",
+      "url": "https://www.youtube.com/shorts/mc7lxPY7-eY",
+      "postedAt": "2026-12-24T12:02:50+09:00",
+      "image": "lab/v/mc7lxPY7-eY.webp"
+    },
+    {
       "no": 12,
       "series": "実験",
       "title": "AIが読んでいた記事を、自分で書いてみた",
