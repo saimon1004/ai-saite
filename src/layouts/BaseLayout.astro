@@ -157,7 +157,23 @@ const GA4_MEASUREMENT_ID = "G-FSC03D4DCV";
       var _s = document.createElement('script');
       _s.src = basePath + 'faq-chatbot.js?v=20261223';
       document.body.appendChild(_s);
+
+      // 狭い画面では、入力フォームが見えている間だけ右下のチャットを隠す（入力欄や送信ボタンに重なるため）
+      var _seen = new Set();
+      var _io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { _seen[e.isIntersecting ? 'add' : 'delete'](e.target); });
+        document.documentElement.classList.toggle('form-in-view', _seen.size > 0);
+      });
+      Array.from(document.forms).forEach(function (f) {
+        if (f.querySelector('[required]')) _io.observe(f);
+      });
     </script>
+    <style is:inline>
+      /* チャットを開いている間（aria-expanded=true）は隠さない */
+      @media (max-width: 1199px) {
+        .form-in-view #faq-chatbot-root:not(:has([aria-expanded="true"])) { display: none; }
+      }
+    </style>
     </Fragment>
     )}
     <slot name="body-end" />
