@@ -1,11 +1,11 @@
 """コラムのサムネ（1200x630）を作る。調査室の og.png と同じ作り。"""
-import subprocess, pathlib
+import subprocess, pathlib, sys  # 引数に slug を渡すと、その1枚だけ作る
 here = pathlib.Path(__file__).parent
 lab = (here / "../../public/lab").resolve()
 out_dir = (here / "../../public/column").resolve(); out_dir.mkdir(exist_ok=True)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 items = [
-  ("ai-training-cost-subsidy", 'AI研修の<mark>費用相場</mark>と、<br>使える助成金', "公式サイトの料金を、9社分確かめました"),
+  ("ai-training-cost-subsidy", 'AI研修の<mark>費用相場</mark>と、<br>使える助成金', "公式サイトの料金を、8社分確かめました"),
   ("instagram-agency-cost", 'インスタ運用代行の<br><mark>料金相場</mark>', "公式サイトの料金を、19社分確かめました"),
   ("index", 'よく聞かれる質問に、<br><mark>数字と出典</mark>で答える', "AI研修・インスタ運用代行・チラシ・採用サイト"),
   ("ai-training-subsidy", 'AI研修に使える<br><mark>助成金</mark>と条件', "制度の選び方・申請の流れ・対象外になる例"),
@@ -32,6 +32,7 @@ p{position:absolute;left:78px;font-weight:700;font-size:27px;line-height:1.45;co
 .r{right:255px}.t{right:40px;height:265px}
 """
 for slug, title, sub in items:
+    if sys.argv[1:] and slug not in sys.argv[1:]: continue
     one = "one" if "<br>" not in title else ""
     ptop = 378 if not one else 330
     html = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
