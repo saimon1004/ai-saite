@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 15,
+      "series": "実験",
+      "title": "社名で聞いたら、ChatGPTが聞き返さなくなった",
+      "summary": "「株式会社SAIMONはどんな会社？」と、ChatGPTとGoogleのAIモードに聞きました。",
+      "researchedOn": null,
+      "youtubeId": "SMyRxDlGWdo",
+      "url": "https://www.youtube.com/shorts/SMyRxDlGWdo",
+      "postedAt": "2026-12-28T19:05:52+09:00",
+      "image": "lab/v/SMyRxDlGWdo.webp"
+    },
+    {
       "no": 14,
       "series": "メモ",
       "title": "問い合わせフォームを名前とメールだけにしたら、何が届いた？",
