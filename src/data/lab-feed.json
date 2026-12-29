@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 16,
+      "series": "メモ",
+      "title": "AIの答えに名前が出ても、おすすめとは限らない",
+      "summary": "12月19日、15の質問をChatGPTとGoogleのAIモードに聞いて、SAIMONの名前が5回出ました。",
+      "researchedOn": null,
+      "youtubeId": "NzOeq2nPEZw",
+      "url": "https://www.youtube.com/shorts/NzOeq2nPEZw",
+      "postedAt": "2026-12-29T12:02:38+09:00",
+      "image": "lab/v/NzOeq2nPEZw.webp"
+    },
+    {
       "no": 15,
       "series": "実験",
       "title": "社名で聞いたら、ChatGPTが聞き返さなくなった",
