@@ -1,0 +1,117 @@
+{
+ "pages": {
+  "https://sai-mon.co.jp/": {
+   "sig": "5d639b65539aeb9c",
+   "lastmod": "2026-12-29T12:03:49+09:00"
+  },
+  "https://sai-mon.co.jp/ai-advisor/": {
+   "sig": "686a30ad8dca7d62",
+   "lastmod": "2026-12-24T08:14:34+09:00"
+  },
+  "https://sai-mon.co.jp/ai-training/": {
+   "sig": "9bbc3fd4bc515b94",
+   "lastmod": "2026-12-26T15:13:55+09:00"
+  },
+  "https://sai-mon.co.jp/ai-training/osaka/": {
+   "sig": "a66fd8852752b775",
+   "lastmod": "2026-12-04T17:07:07+09:00"
+  },
+  "https://sai-mon.co.jp/ai-training/tokyo/": {
+   "sig": "44f298b2d2aafaf6",
+   "lastmod": "2026-12-04T17:07:07+09:00"
+  },
+  "https://sai-mon.co.jp/ai-visibility/": {
+   "sig": "8b96e0a490317e5e",
+   "lastmod": "2026-12-23T07:48:45+09:00"
+  },
+  "https://sai-mon.co.jp/cases/": {
+   "sig": "fbc1a27035373824",
+   "lastmod": "2026-12-04T16:43:12+09:00"
+  },
+  "https://sai-mon.co.jp/column/": {
+   "sig": "d2d42bd6f82152f4",
+   "lastmod": "2026-12-26T15:13:55+09:00"
+  },
+  "https://sai-mon.co.jp/column/ai-rules-before-use/": {
+   "sig": "b842b1417e6ced14",
+   "lastmod": "2026-12-21T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/ai-training-cost-subsidy/": {
+   "sig": "7e09b956029e0bf0",
+   "lastmod": "2026-12-25T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/ai-training-subsidy/": {
+   "sig": "1f4fac9e5f7a1b78",
+   "lastmod": "2026-12-19T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/flyer-design-cost/": {
+   "sig": "c4f44ba6fec729c5",
+   "lastmod": "2026-12-19T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/instagram-agency-cost/": {
+   "sig": "2aab6eca1363708b",
+   "lastmod": "2026-12-04T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/recruit-site-company/": {
+   "sig": "4aeb345c7aa979ae",
+   "lastmod": "2026-12-19T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/column/what-is-ai-advisor/": {
+   "sig": "2d106f83250fc4ad",
+   "lastmod": "2026-12-24T00:00:00+09:00"
+  },
+  "https://sai-mon.co.jp/company/": {
+   "sig": "ee44629ffa2f5674",
+   "lastmod": "2026-12-23T10:31:41+09:00"
+  },
+  "https://sai-mon.co.jp/contact/": {
+   "sig": "4aa38bf7e8521327",
+   "lastmod": "2026-12-23T07:48:45+09:00"
+  },
+  "https://sai-mon.co.jp/insta-auto/": {
+   "sig": "afde7326991842cf",
+   "lastmod": "2026-12-23T11:07:07+09:00"
+  },
+  "https://sai-mon.co.jp/ishigaki/": {
+   "sig": "03e7c3ad1f7742a6",
+   "lastmod": "2026-12-04T17:07:07+09:00"
+  },
+  "https://sai-mon.co.jp/lab/": {
+   "sig": "7b3eabba28b55df3",
+   "lastmod": "2026-12-29T12:03:49+09:00"
+  },
+  "https://sai-mon.co.jp/privacy-policy/": {
+   "sig": "81f1676f4327d10d",
+   "lastmod": "2026-02-21T14:27:26+09:00"
+  },
+  "https://sai-mon.co.jp/recruit-hp/": {
+   "sig": "988c39e104243d7b",
+   "lastmod": "2026-12-04T17:10:17+09:00"
+  },
+  "https://sai-mon.co.jp/services/": {
+   "sig": "32600c873f3874c5",
+   "lastmod": "2026-12-24T08:14:34+09:00"
+  },
+  "https://sai-mon.co.jp/subsc-design/": {
+   "sig": "c7e9ba8faa400350",
+   "lastmod": "2026-12-29T12:03:49+09:00"
+  },
+  "https://sai-mon.co.jp/subsc-design/partner/": {
+   "sig": "0d725ebb8d3e43f5",
+   "lastmod": "2026-12-04T16:43:12+09:00"
+  },
+  "https://sai-mon.co.jp/subsidy-plan/": {
+   "sig": "cc20fbfb5cbad9ae",
+   "lastmod": "2026-12-24T14:57:04+09:00"
+  },
+  "https://sai-mon.co.jp/video-faq/": {
+   "sig": "f53c66e24c7b529a",
+   "lastmod": "2026-08-05T18:58:01+09:00"
+  },
+  "https://sai-mon.co.jp/video-faq/samples/": {
+   "sig": "58591b014d0a07f1",
+   "lastmod": "2026-08-01T14:41:51+09:00"
+  }
+ },
+ "pending": []
+}

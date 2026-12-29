@@ -5,12 +5,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 続けて push されたとき、公開を1つずつ順番に行う（古い版が後から上書きするのを防ぐ）
+concurrency:
+  group: deploy-xserver
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}  # 順番が前後しても、常にその時点の最新版を公開する
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -54,6 +61,16 @@ jobs:
           [ "$fail" -eq 0 ] || { echo "計測タグが欠けているためデプロイを中止します"; exit 1; }
           echo "✅ 計測タグのスモークテスト通過"
 
+      # 前回の公開の記録と比べ、中身が変わったページだけサイトマップの更新日を変える。
+      # 失敗しても公開は止めない（サイトマップと記録は前回のまま残し、次の公開で追いつく）
+      - name: Set sitemap lastmod
+        id: freshness
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          node --test scripts/freshness.test.mjs
+          node scripts/freshness.mjs prepare
+
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -75,7 +92,21 @@ jobs:
 
       - name: Deploy via rsync
         run: |
-          rsync -avz --delete \
+          KEEP=()
+          if [ "${{ steps.freshness.outcome }}" != "success" ]; then
+            KEEP=(--exclude=/sitemap-0.xml --exclude=/freshness-state.json)
+          fi
+          rsync -avz --delete "${KEEP[@]}" \
             -e "ssh -p ${{ secrets.XSERVER_PORT }}" \
             ./dist/ \
+            ${{ secrets.XSERVER_USER }}@${{ secrets.XSERVER_HOST }}:~/sai-mon.co.jp/public_html/
+
+      # 中身が変わったページだけを Bing に知らせ、送れたら記録の「未送信」を空にする
+      - name: Notify Bing (IndexNow)
+        if: steps.freshness.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          node scripts/freshness.mjs notify --send
+          rsync -az -e "ssh -p ${{ secrets.XSERVER_PORT }}" dist/freshness-state.json \
             ${{ secrets.XSERVER_USER }}@${{ secrets.XSERVER_HOST }}:~/sai-mon.co.jp/public_html/
