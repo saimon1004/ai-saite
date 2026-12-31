@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 17,
+      "series": "メモ",
+      "title": "18日あけてAIに聞き直したら、挙がる会社の半分以上が入れ替わった",
+      "summary": "同じ質問を、12月1日と12月19日にChatGPTとGoogleのAIモードに聞きました。会社を探す6つの質問（おすすめ・相談先・大阪で頼める会社など）で、挙がった会社を比べました。",
+      "researchedOn": null,
+      "youtubeId": "rjiokv7XDgw",
+      "url": "https://www.youtube.com/shorts/rjiokv7XDgw",
+      "postedAt": "2026-12-31T12:02:39+09:00",
+      "image": "lab/v/rjiokv7XDgw.webp"
+    },
+    {
       "no": 16,
       "series": "メモ",
       "title": "AIの答えに名前が出ても、おすすめとは限らない",
