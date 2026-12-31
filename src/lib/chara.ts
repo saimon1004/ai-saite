@@ -10,8 +10,9 @@ const faces: Record<Who, string> = { rhino: rhinoFace, tiger: tigerFace };
 const names: Record<Who, string> = { rhino: "サイ", tiger: "モン" };
 const base = import.meta.env.BASE_URL;
 
-export const actor = (who: Who) =>
-  `<span class="actor actor-${who}" role="img" aria-label="${names[who]}"><span class="actor-body"><img src="${base}characters/${who}-base.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />${faces[who]}</span></span>`;
+// layers: 体の後ろ・前に重ねる絵（季節の小物など。src/lib/seasons.ts）
+export const actor = (who: Who, layers: { back?: string; front?: string } = {}) =>
+  `<span class="actor actor-${who}" role="img" aria-label="${names[who]}"><span class="actor-body">${layers.back ?? ""}<img src="${base}characters/${who}-base.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />${faces[who]}${layers.front ?? ""}</span></span>`;
 
 export const chara = (who: Who, line: string, opts: { flip?: boolean } = {}) =>
   `<div class="chara${opts.flip ? " chara-flip" : ""}" data-chara>${actor(who)}<p class="chara-bubble"><span class="chara-name">${names[who]}</span>${line}</p></div>`;

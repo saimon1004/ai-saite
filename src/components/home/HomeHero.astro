@@ -1,7 +1,11 @@
 ---
 // トップのヒーロー（2026-12-05 組み直し）。実写・実写風の素材は使わず、サイとモンを置く。
 // 何の会社かを1画面で言い切る。ページに <CharaRuntime /> が必要。
+// 小物・地面・吹き出しは季節で変わる（src/lib/seasons.ts）。JavaScript が動かないときは、季節なしの見た目になる。
 import { actor } from "../../lib/chara";
+import { calendar, scenes, propsFor, floorStyle } from "../../lib/seasons";
+const seasons = Object.entries(scenes);
+const lines = Object.fromEntries(seasons.map(([key, s]) => [key, s.line]));
 ---
 
 <section class="hh soft-grid" aria-labelledby="home-title">
@@ -17,13 +21,34 @@ import { actor } from "../../lib/chara";
       <a href="/ai-visibility/" class="hh-ai" data-nav-source="home-hero-ai-visibility"><span class="nb">AIに自社の名前が出るか、</span><wbr /><span class="nb">無料で調べる →</span></a>
     </div>
     <div class="hh-cast" data-chara aria-hidden="true">
+      {seasons.map(([key, s]) => <div class="hh-props" data-season={key} set:html={s.props} />)}
       <p class="hh-bubble">AIさん、うち出てる？</p>
-      <div class="hh-slot hh-rhino" set:html={actor("rhino")} />
-      <div class="hh-slot hh-tiger" set:html={actor("tiger")} />
+      <div class="hh-slot hh-rhino" set:html={actor("rhino", propsFor("rhino"))} />
+      <div class="hh-slot hh-tiger" set:html={actor("tiger", propsFor("tiger"))} />
     </div>
   </div>
   <div class="hh-floor" aria-hidden="true"></div>
+  {seasons.map(([key, s]) => <div class="hh-ground" data-season={key} style={floorStyle(s.floor)} aria-hidden="true" />)}
 </section>
+
+<!-- 描画の前に季節を決める（後から変わってちらつかないよう、ここでそのまま実行する） -->
+<script is:inline define:vars={{ calendar, lines }}>
+  {
+    const hero = document.querySelector(".hh");
+    const bubble = hero.querySelector(".hh-bubble");
+    const jst = new Date(Date.now() + 9 * 3600 * 1000);
+    const today = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
+    const asked = new URLSearchParams(location.search).get("season");
+    const season = Object.hasOwn(lines, asked) ? asked : calendar.findLast(([start]) => start <= today)[1];
+    const usual = bubble.textContent;
+    hero.dataset.now = season;
+    bubble.textContent = lines[season];
+    // 季節のひと言と、いつもの「AIさん、うち出てる？」を交互に出す
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => { bubble.textContent = bubble.textContent === usual ? lines[season] : usual; }, 6000);
+    }
+  }
+</script>
 
 <style>
   .hh { position: relative; overflow: hidden; background-color: var(--color-surface-dim); color: var(--color-navy); }
@@ -55,16 +80,31 @@ import { actor } from "../../lib/chara";
   .hh-tiger { right: 0; width: 47%; bottom: 36px; }
   .hh-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #e6f7f6; border-top: 3px solid rgba(49, 185, 181, 0.55); }
 
+  /* 季節: 今の季節のものだけを出す */
+  .hh :global([data-season]) { display: none; }
+  .hh[data-now="newyear"] :global([data-season="newyear"]), .hh[data-now="winter"] :global([data-season="winter"]), .hh[data-now="spring"] :global([data-season="spring"]), .hh[data-now="summer"] :global([data-season="summer"]), .hh[data-now="autumn"] :global([data-season="autumn"]) { display: block; }
+  .hh[data-now] .hh-floor { display: none; }
+  .hh-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; }
+  .hh-slot :global(.hh-prop) { overflow: visible; }
+  .hh-props { position: absolute; inset: 0; }
+  .hh-props :global(.hh-air) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hh-props :global(.hh-item) { position: absolute; bottom: 46px; height: auto; overflow: visible; }
+  .hh-props :global(.hh-item.is-sun) { bottom: 57px; }
+
   @media (max-width: 767px) {
     .hh-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .hh-copy { padding: 36px 0 8px; }
     .hh-title { font-size: 2.25rem; }
     .hh-lead { font-size: 0.9375rem; }
     .hh-btn { flex: 1 1 auto; height: 48px; padding: 0 18px; }
-    .hh-cast { margin-top: 14px; height: 200px; width: 100%; max-width: 300px; margin-inline: auto; }
+    .hh-cast { margin-top: 14px; height: 236px; width: 100%; max-width: 300px; margin-inline: auto; }
     .hh-bubble { font-size: 0.8125rem; padding: 6px 10px; left: 2%; top: 0; }
+    .hh-bubble::after { left: 26px; bottom: -7.5px; width: 11px; height: 11px; }
     .hh-slot { bottom: 28px; }
     .hh-tiger { bottom: 25px; }
     .hh-floor { height: 40px; }
+    .hh-ground { height: 64px; }
+    .hh-props :global(.hh-item) { bottom: 32px; }
+    .hh-props :global(.hh-item.is-sun) { bottom: 41px; }
   }
 </style>
