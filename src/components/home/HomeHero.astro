@@ -39,7 +39,8 @@ const lines = Object.fromEntries(seasons.map(([key, s]) => [key, s.line]));
     const jst = new Date(Date.now() + 9 * 3600 * 1000);
     const today = (jst.getUTCMonth() + 1) * 100 + jst.getUTCDate();
     const asked = new URLSearchParams(location.search).get("season");
-    const season = Object.hasOwn(lines, asked) ? asked : calendar.findLast(([start]) => start <= today)[1];
+    // 古いブラウザでも動く書き方にする（findLast や Object.hasOwn は使わない）
+    const season = Object.keys(lines).includes(asked) ? asked : calendar.filter(([start]) => start <= today).pop()[1];
     const usual = bubble.textContent;
     hero.dataset.now = season;
     bubble.textContent = lines[season];
