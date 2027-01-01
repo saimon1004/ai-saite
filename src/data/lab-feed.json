@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "no": 18,
+      "series": "お役立ち",
+      "title": "自分の会社がAIに出るか、5分で確かめる方法",
+      "summary": "自分の会社がAIに紹介されるか、5分で確かめる方法です。",
+      "researchedOn": null,
+      "youtubeId": "N78oRFYBQPY",
+      "url": "https://www.youtube.com/shorts/N78oRFYBQPY",
+      "postedAt": "2027-01-01T12:00:07+09:00",
+      "image": "lab/v/N78oRFYBQPY.webp"
+    },
+    {
       "no": 17,
       "series": "メモ",
       "title": "18日あけてAIに聞き直したら、挙がる会社の半分以上が入れ替わった",
