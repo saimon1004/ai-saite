@@ -82,6 +82,13 @@ export const labEpisodes: LabEpisode[] = feed.videos;
 /** 新しい順 */
 export const labNotes: LabNote[] = feed.notes;
 
+/** 「まず見てほしい3本」。手で選ぶ（url は lab-feed.json にあるもの。見つからない回は表示しない）。結果の回が新しく出たら見直す */
+export const labPicks = [
+  { label: "始まり", url: "https://www.youtube.com/shorts/l6K18wWO8uE" },
+  { label: "結果", url: "https://www.youtube.com/shorts/yB--_h5NOh0" },
+  { label: "自分で試す", url: "https://www.youtube.com/shorts/N78oRFYBQPY" },
+];
+
 // 挑戦編の計測（同じ15の質問を、ChatGPT と Google のAIモードに聞く＝30マス）
 // 記録: ~/projects/saimon/saimon-kouhou/data/ai-check/ 、経緯: ~/Claude Code/tasks/saimon-kaizen-log.md
 export const labVisibility = {

@@ -7,7 +7,7 @@ import SinglePageLayout from "../layouts/SinglePageLayout.astro";
 import Budoux from "../components/common/Budoux.astro";
 import { siX, siYoutube, siInstagram, siNote } from "simple-icons";
 import { company } from "../data/company";
-import { labChannels, labEpisodes, labNotes, labVisibility, labBoard } from "../data/lab";
+import { labChannels, labEpisodes, labNotes, labPicks, labVisibility, labBoard } from "../data/lab";
 import LabBoard from "../components/lab/LabBoard.astro";
 import CharaRuntime from "../components/common/CharaRuntime.astro";
 import { actor } from "../lib/chara";
@@ -29,6 +29,10 @@ const records = [
   ...labEpisodes.map((e) => ({ kind: "動画" as const, no: e.no, label: e.series, title: e.title, url: e.url, date: e.postedAt, image: e.image })),
   ...labNotes.map((n) => ({ kind: "note" as const, no: n.no, label: "", title: n.title, url: n.url, date: n.publishedAt, image: n.image })),
 ].sort((a, b) => b.date.localeCompare(a.date));
+// 一覧は最新6件まで出し、残りはボタンで開く（2027-01-02 齋本さん決定）。全件のリンクは HTML に残す
+const SHOWN = 6;
+const picks = labPicks.flatMap((p) => { const r = records.find((x) => x.url === p.url); return r ? [{ ...r, pick: p.label }] : []; });
+const kinds = [["すべて", records.length], ["動画", labEpisodes.length], ["note", labNotes.length]] as const;
 
 const nextMd = labVisibility.next.slice(5).split(".").map((x) => String(Number(x))).join("/");
 const prevMd = labVisibility.prevOn.slice(5).split(".").map((x) => String(Number(x))).join("/");
@@ -399,10 +403,33 @@ const jsonLd = {
         </div>
       </div>
       <div class="wrap records">
-        <h3 class="records-title">これまでの記録<span>{records.length}件</span></h3>
-        <ol class="records-list">
+        {picks.length > 0 && (
+          <div class="picks">
+            <h3 class="records-title">まず見てほしい{picks.length}本</h3>
+            <ol class="picks-list">
+              {picks.map((r) => (
+                <li>
+                  <a class="pick" href={r.url} target="_blank" rel="noopener">
+                    <span class={`record-thumb is-${r.kind === "動画" ? "video" : "note"}`}><img src={`${base}${r.image}?v=${ver(r.image)}`} alt="" width={r.kind === "動画" ? 540 : 800} height={r.kind === "動画" ? 960 : 419} loading="lazy" /></span>
+                    <span class="pick-body">
+                      <span class="pick-label">{r.pick}</span>
+                      <span class="pick-title jp-budoux">{r.title}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        <div class="records-head">
+          <h3 class="records-title">これまでの記録<span>{records.length}件</span></h3>
+          <div class="records-filter" role="group" aria-label="記録の種類で絞り込む">
+            {kinds.map(([k, n], i) => <button type="button" data-kind={k} aria-pressed={i === 0 ? "true" : "false"}>{k}<small>{n}</small></button>)}
+          </div>
+        </div>
+        <ol class="records-list is-short" id="records-list" data-shown={SHOWN}>
           {records.map((r) => (
-            <li>
+            <li data-kind={r.kind}>
               <a class="record" href={r.url} target="_blank" rel="noopener">
                 <span class={`record-thumb is-${r.kind === "動画" ? "video" : "note"}`}><img src={`${base}${r.image}?v=${ver(r.image)}`} alt="" width={r.kind === "動画" ? 540 : 800} height={r.kind === "動画" ? 960 : 419} loading="lazy" /></span>
                 <span class="record-meta">
@@ -416,6 +443,8 @@ const jsonLd = {
             </li>
           ))}
         </ol>
+        {records.length > SHOWN && <button type="button" class="records-more" aria-controls="records-list" aria-expanded="false">残り{records.length - SHOWN}件を見る</button>}
+        <noscript><style is:inline>.records-list.is-short > li { display: list-item !important; } .records-more, .records-filter { display: none !important; }</style></noscript>
       </div>
     </section>
 
@@ -777,6 +806,30 @@ const jsonLd = {
   .records-title span { font-size: 0.875rem; font-weight: 700; color: var(--sub); }
   .records-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
   .records-list > li { border-bottom: 1px solid var(--rule); }
+  .records-list.is-short > li:nth-child(n + 7) { display: none; }
+  .records-list > li[hidden] { display: none; }
+  .picks { margin-bottom: 56px; }
+  .picks-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .pick { display: block; color: var(--ink); }
+  .pick .record-thumb { border-width: 2px; transition: transform 0.2s ease; }
+  .pick:hover .record-thumb { transform: translateY(-4px); }
+  .pick:hover .pick-title { color: var(--blue); }
+  .pick:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .pick-body { display: block; margin-top: 12px; }
+  .pick-label { display: block; width: max-content; font-size: 0.8125rem; font-weight: 900; line-height: 1.4; background: #ffcf55; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+  .pick-title { display: block; font-weight: 700; line-height: 1.7; }
+  .records-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-bottom: 14px; }
+  .records-head .records-title { margin-bottom: 0; }
+  .records-filter { display: flex; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #fffdf7; }
+  .records-filter button { min-height: 44px; padding: 0 16px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--ink); background: none; border: 0; cursor: pointer; white-space: nowrap; }
+  .records-filter button + button { border-left: 2px solid var(--ink); }
+  .records-filter button small { margin-left: 6px; font-size: 0.75rem; font-weight: 700; }
+  .records-filter button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .records-filter button:focus-visible { outline: 3px solid var(--blue); outline-offset: -5px; }
+  .records-more { display: block; min-height: 48px; margin: 28px auto 0; padding: 0 32px; font: inherit; font-weight: 700; color: var(--ink); background: #fffdf7; border: 2px solid var(--ink); border-radius: 8px; cursor: pointer; }
+  .records-more:hover { background: var(--ink); color: #fff; }
+  .records-more:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .records-more[hidden] { display: none; }
   .record {
     display: grid;
     grid-template-columns: 200px 13rem minmax(0, 1fr) 24px;
@@ -799,6 +852,15 @@ const jsonLd = {
   .record-title { font-weight: 700; line-height: 1.7; }
   @media (max-width: 640px) {
     .records { margin-top: 44px; }
+    .picks { margin-bottom: 44px; }
+    .picks-list { grid-template-columns: 1fr; gap: 0; border-top: 2px solid var(--ink); }
+    .picks-list > li { border-bottom: 1px solid var(--rule); }
+    .pick { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 4px; }
+    .pick .record-thumb { border-width: 1.5px; }
+    .pick-body { margin-top: 0; }
+    .records-filter { width: 100%; }
+    .records-filter button { flex: 1; padding: 0 8px; }
+    .records-more { width: 100%; }
     .record { grid-template-columns: 116px minmax(0, 1fr); gap: 6px 14px; padding: 14px 4px; }
     .record-thumb { grid-row: span 2; }
     .record .ledger-arrow { display: none; }
@@ -1491,6 +1553,34 @@ const jsonLd = {
     // 3) 今日の曜日
     const today = ["日", "月", "火", "水", "木", "金", "土"][new Date().getDay()];
     lab.querySelector(`.day[data-day="${today}"]`)?.classList.add("is-today");
+
+    // 3-2) これまでの記録：種類で絞り込み、最新の数件だけ出して残りはボタンで開く
+    const list = lab.querySelector<HTMLElement>("#records-list");
+    const more = lab.querySelector<HTMLButtonElement>(".records-more");
+    if (list && more) {
+      const shown = Number(list.dataset.shown);
+      const items = [...list.children] as HTMLElement[];
+      const tabs = [...lab.querySelectorAll<HTMLButtonElement>(".records-filter button")];
+      let kind = "すべて", open = false;
+      const draw = () => {
+        const hit = items.filter((li) => kind === "すべて" || li.dataset.kind === kind);
+        items.forEach((li) => { const i = hit.indexOf(li); li.hidden = i < 0 || (!open && i >= shown); });
+        list.classList.remove("is-short");
+        tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.kind === kind)));
+        more.hidden = hit.length <= shown;
+        more.textContent = open ? "最新だけにする" : `残り${hit.length - shown}件を見る`;
+        more.setAttribute("aria-expanded", String(open));
+        return hit;
+      };
+      tabs.forEach((t) => t.addEventListener("click", () => { kind = t.dataset.kind || "すべて"; open = false; draw(); }));
+      more.addEventListener("click", () => {
+        open = !open;
+        const hit = draw();
+        if (open) hit[shown]?.querySelector("a")?.focus({ preventScroll: true });
+        else lab.querySelector(".records-head")?.scrollIntoView({ block: "center" });
+      });
+      draw();
+    }
 
     // 4) スマホを傾ける・目でカーソルを追う（マウスのときだけ）
     if (fine && !reduce) {
