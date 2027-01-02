@@ -1,6 +1,8 @@
 ---
 // SAIMON調査室（広報）の入口ページ。全SNSのプロフィールのリンク先をここにそろえる。
 // 見た目は動画・SNSヘッダーと同じ「生成り×ドット方眼×ネイビー×青」。中身は src/data/lab.ts。
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import SinglePageLayout from "../layouts/SinglePageLayout.astro";
 import Budoux from "../components/common/Budoux.astro";
 import { siX, siYoutube, siInstagram, siNote } from "simple-icons";
@@ -17,6 +19,9 @@ const latest = labEpisodes[0];
 const youtube = labChannels.find((c) => c.key === "youtube")!;
 const latestUrl = latest?.url ?? youtube.url;
 const latestNote = labNotes[0];
+
+// 画像の中身から付ける版番号。同じ名前で入れ替えても、サーバーやブラウザに前の画像が残らないようにする
+const ver = (path: string) => createHash("sha1").update(readFileSync(`public/${path}`)).digest("hex").slice(0, 8);
 
 // これまでの記録（動画と note を新しい順に。投稿ツールが自動で更新する lab-feed.json から）
 const ymd = (iso: string) => iso.slice(0, 10).replaceAll("-", ".");
@@ -399,7 +404,7 @@ const jsonLd = {
           {records.map((r) => (
             <li>
               <a class="record" href={r.url} target="_blank" rel="noopener">
-                <span class={`record-thumb is-${r.kind === "動画" ? "video" : "note"}`}><img src={`${base}${r.image}`} alt="" width={r.kind === "動画" ? 540 : 800} height={r.kind === "動画" ? 960 : 419} loading="lazy" /></span>
+                <span class={`record-thumb is-${r.kind === "動画" ? "video" : "note"}`}><img src={`${base}${r.image}?v=${ver(r.image)}`} alt="" width={r.kind === "動画" ? 540 : 800} height={r.kind === "動画" ? 960 : 419} loading="lazy" /></span>
                 <span class="record-meta">
                   <span class={`record-kind is-${r.kind === "動画" ? "video" : "note"}`}>{r.kind}</span>
                   {(r.no || r.label) && <span class="nb">{r.no ? `#${r.no} ` : ""}{r.label}</span>}
